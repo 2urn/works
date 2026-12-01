@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261201151014";window.__VERSION__="0.9.133";window.__NOTES__=[{"v": "0.9.133", "date": "1 Dec 2026", "items": [{"kind": "", "text": "**Transitions leave unchanged squares alone.** A square whose mark did not change during a roll, a new size or a new scale stays perfectly still; only the squares that really change flip, shrink, slide or fade. (The cube and the whole-grid push still move everything, since they turn or carry the entire grid.)"}]}]</script>
+<script>window.__BUILD__="20261201151317";window.__VERSION__="0.9.134";window.__NOTES__=[{"v": "0.9.134", "date": "1 Dec 2026", "items": [{"kind": "", "text": "**A new transition, Dice.** Each square that changes tips over as its own little cube: the old mark rolls away and the new one rolls up in its place. Squares that do not change stay still. Choose it per kind of change in Display, Rhythms, Change transitions."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -3577,12 +3577,12 @@ var MORPHBUSY='',MORPHOV=null;
 function DOTS(){const d=document.createElement('i');d.className='dots';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b>';return d}
 /* CHANGES ON THE GRID ANIMATE (Dimitry, 1 Dec). One engine, chosen per kind of change in Display > Rhythms. Push (the whole grid moves on by one) is for scene changes only; Slide (each square slides) suits dice rolls. trans() snapshots the grid, runs the change (draw is synchronous), then plays old into new on an overlay that never takes a click. */
 var TRN={roll:'slide',size:'scale',notes:'morph',scene:'push'},TRBUSY=null,TRIN=false;
-const TRSTY=[['off','Off'],['flap','Flap'],['scale','Scale'],['morph','Morph'],['slide','Slide'],['cube','Cube'],['push','Push']];
+const TRSTY=[['off','Off'],['flap','Flap'],['scale','Scale'],['morph','Morph'],['slide','Slide'],['cube','Cube'],['dice','Dice'],['push','Push']];
 const TRKIND=[['roll','New roll'],['size','Rows and columns'],['notes','Scale, root, tuning'],['scene','Scene']];
 const trOK=(k,v)=>v!=='push'||k==='scene';
 const TRPRE={'Stage':{roll:'slide',size:'scale',notes:'morph',scene:'push'},'Departure board':{roll:'flap',size:'flap',notes:'flap',scene:'flap'},'Soft':{roll:'scale',size:'scale',notes:'morph',scene:'morph'},'Cube':{roll:'cube',size:'cube',notes:'cube',scene:'cube'},'Still':{roll:'off',size:'off',notes:'off',scene:'off'}};
 try{const q=JSON.parse(localStorage.getItem('battanboo.trans')||'null');if(q)for(const k in TRN)if(TRSTY.some(x=>x[0]===q[k])&&trOK(k,q[k]))TRN[k]=q[k]}catch(_){}
-const trDur={flap:640,scale:540,morph:500,slide:560,cube:760,push:560};
+const trDur={flap:640,scale:540,morph:500,slide:560,cube:760,dice:720,push:560};
 const trEase=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function trRects(g,W,H){if(!g||g.fam!=='cart'||!g.xs||!g.ys||!g.w||!g.h)return null;const kx=W/g.w,ky=H/g.h,a=[];for(let i=0;i<g.xs.length-1;i++){a[i]=[];for(let j=0;j<g.ys.length-1;j++)a[i][j]={x:g.xs[i]*kx,y:g.ys[j]*ky,w:(g.xs[i+1]-g.xs[i])*kx,h:(g.ys[j+1]-g.ys[j])*ky}}return a}
 function trCube(c,so,sn,u,vert,sgn,W,H){const th=trEase(u)*Math.PI/2,n=vert?H:W,R=n/2,D=n*2.6,step=2;c.fillStyle='#000';c.fillRect(0,0,W,H);
@@ -3590,6 +3590,11 @@ function trCube(c,so,sn,u,vert,sgn,W,H){const th=trEase(u)*Math.PI/2,n=vert?H:W,
       if(vert){c.drawImage(snap,0,p,W,step,W/2-W*s/2,H/2+X*s-w/2,W*s,w);c.fillStyle='rgba(0,0,0,'+(.6*(1-co))+')';c.fillRect(W/2-W*s/2,H/2+X*s-w/2,W*s,w)}
       else{c.drawImage(snap,p,0,step,H,W/2+X*s-w/2,H/2-H*s/2,w,H*s);c.fillStyle='rgba(0,0,0,'+(.6*(1-co))+')';c.fillRect(W/2+X*s-w/2,H/2-H*s/2,w,H*s)}}};
   face(so,th);face(sn,th-Math.PI/2)}
+/* one square as its own little cube: the old mark tips away over the bottom edge, the new one rolls up from the top */
+function trDie(c,so,o,sn,r,u){const th=trEase(u)*Math.PI/2,n=r.h,R=n/2,D=n*3,step=2,cx=r.x+r.w/2,cy=r.y+r.h/2;
+  const face=(snap,s0,a)=>{const co=Math.cos(a);if(co<=.002)return;for(let p=0;p<n;p+=step){const q=p+step/2-n/2,Y=q*co+R*Math.sin(a),Z=R*co-q*Math.sin(a),k=(D-R)/(D-Z),h=step*co*k+1,w=r.w*k,sy=s0.y+p*(s0.h/n);
+      c.drawImage(snap,s0.x,sy,s0.w,Math.max(1,step*s0.h/n),cx-w/2,cy+Y*k-h/2,w,h);if(co<.98){c.fillStyle='rgba(0,0,0,'+(.6*(1-co))+')';c.fillRect(cx-w/2,cy+Y*k-h/2,w,h)}}};
+  c.save();c.beginPath();c.rect(r.x-r.w*.04,r.y-r.h*.25,r.w*1.08,r.h*1.5);c.clip();c.fillStyle='#000';c.fillRect(r.x,r.y,r.w,r.h);face(so,o,th);face(sn,r,th-Math.PI/2);c.restore()}
 function trans(kind,change,dir){
   const st=TRN[kind],reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(TRBUSY){try{TRBUSY.end()}catch(_){}}
@@ -3601,7 +3606,7 @@ function trans(kind,change,dir){
   const W=cv.width,H=cv.height,sn=document.createElement('canvas');sn.width=W;sn.height=H;sn.getContext('2d').drawImage(cv,0,0);
   const gN={xs:G.xs&&G.xs.slice(),ys:G.ys&&G.ys.slice(),w:G.w,h:G.h,fam:G.fam};
   const ov=document.createElement('canvas');ov.className='trov';ov.setAttribute('aria-hidden','true');ov.width=W;ov.height=H;ov.style.cssText='position:absolute;left:'+cv.offsetLeft+'px;top:'+cv.offsetTop+'px;width:'+cv.style.width+';height:'+cv.style.height+';z-index:4;pointer-events:none';
-  const c=ov.getContext('2d'),sgn=(dir||1)<0?-1:1,rO=trRects(gO,W,H),rN=trRects(gN,W,H),cells=!!(rO&&rN&&rN.length&&rN[0].length),cellSt=st==='flap'||st==='scale'||st==='morph'||st==='slide';
+  const c=ov.getContext('2d'),sgn=(dir||1)<0?-1:1,rO=trRects(gO,W,H),rN=trRects(gN,W,H),cells=!!(rO&&rN&&rN.length&&rN[0].length),cellSt=st==='flap'||st==='scale'||st==='morph'||st==='slide'||st==='dice';
   c.drawImage(so,0,0);cv.parentNode.appendChild(ov);
   let t0=0,raf=0,over=false;const DUR=trDur[st]||520;
   const end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);try{ov.remove()}catch(_){}if(TRBUSY&&TRBUSY.ov===ov)TRBUSY=null};TRBUSY={end,ov};
@@ -3621,6 +3626,7 @@ function trans(kind,change,dir){
         if(st==='flap'){const half=v<.5,k=Math.max(.02,Math.abs(Math.cos(v*Math.PI))),src=half?so:sn,s=half?o:r,cy=r.y+r.h/2,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x,cy-h/2,r.w,h)}
         else if(st==='scale'){const half=v<.5,k=Math.max(.02,half?1-trEase(v*2):trEase(v*2-1)),src=half?so:sn,s=half?o:r,w=r.w*k,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h)}
         else if(st==='morph'){const q=trEase(v),lift=r.h*.3;c.save();c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.globalAlpha=1-q;c.drawImage(so,o.x,o.y,o.w,o.h,r.x,r.y-q*lift,r.w,r.h);c.globalAlpha=q;c.drawImage(sn,r.x,r.y,r.w,r.h,r.x,r.y+(1-q)*lift,r.w,r.h);c.restore()}
+        else if(st==='dice')trDie(c,so,o,sn,r,v);
         else{const q=trEase(v);c.save();c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.drawImage(so,o.x,o.y,o.w,o.h,r.x+sgn*q*r.w,r.y,r.w,r.h);c.drawImage(sn,r.x,r.y,r.w,r.h,r.x-sgn*(1-q)*r.w,r.y,r.w,r.h);c.restore()}}
     }else{/* rings, or a grid whose squares cannot be matched: whole-picture crossfade with a little zoom */const e=trEase(u);c.globalAlpha=1-e;c.drawImage(so,-W*.04*e,-H*.04*e,W*(1+.08*e),H*(1+.08*e));c.globalAlpha=e;c.drawImage(sn,W*.04*(1-e),H*.04*(1-e),W*(1-.08*(1-e)),H*(1-.08*(1-e)))}
     c.globalAlpha=1;if(u<1)raf=requestAnimationFrame(frame);else end()};
