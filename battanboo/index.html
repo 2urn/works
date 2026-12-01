@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261130214826";window.__VERSION__="0.9.118";window.__NOTES__=[{"v": "0.9.118", "date": "30 Nov 2026", "items": [{"kind": "", "text": "**The play lines can no longer be silenced by a busy screen.** On a phone, a few moments of heavy drawing kept lowering the number of sounds allowed at once, down to 8, and the phone remembered it; the field's long sounds then took all 8 and every grid note was skipped (no sound, no rain, no bar). The limit now stops at 14 on touch screens and 16 elsewhere, climbs back four times faster, and the grid keeps six places of its own beyond it, taking the oldest sound's place if it must."}, {"kind": "", "text": "**Notes folded into the Bed light their column's bar at half height**, since you hear them there."}]}]</script>
+<script>window.__BUILD__="20261201032929";window.__VERSION__="0.9.119";window.__NOTES__=[{"v": "0.9.119", "date": "30 Nov 2026", "items": [{"kind": "", "text": "**Choosing a Beats pattern no longer blanks the grid.** The button you tapped shows three pulsing dots while the new design is worked out, the grid as it was stays on screen, and when the new one is ready the old columns slide and stretch into the new step lengths and fade away."}, {"kind": "", "text": "**The version number is in the Colophon**, at the end, with the time it was built."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -106,6 +106,7 @@ body.hudon #edTools,body.hudon .side .brush,body.hudon .bar>.brush,body.hudon #f
 .fly button.chip[aria-pressed="true"]{background:var(--accent,#FFCC00);color:#15171A}.fly button.chip:disabled{opacity:.4}
 .chip.okd,button.okd{background:#2e9e57!important;border-color:#2e9e57!important;color:#fff!important}
 .fly .fnote{grid-column:1/-1;width:0;min-width:100%;margin:2px 8px 4px;font:500 11.5px/1.35 var(--ui);white-space:normal;opacity:.85}.fly .fnote[data-state=fold]{color:var(--accent)}#gsSpk{margin:6px 0 2px}#gsSpk[data-state=fold]{color:var(--accent)}#gsSpkRow .chip{display:inline-flex;align-items:center;gap:6px}#gsSpkRow .chip svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+button.chip.busy{position:relative;opacity:.9}.chip .dots{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}.chip .dots b{width:5px;height:5px;border-radius:50%;background:currentColor;animation:dotp 1s ease-in-out infinite}.chip .dots b:nth-child(2){animation-delay:.16s}.chip .dots b:nth-child(3){animation-delay:.32s}@keyframes dotp{0%,70%,100%{opacity:.25;transform:scale(.7)}35%{opacity:1;transform:scale(1.15)}}@media (prefers-reduced-motion:reduce){.chip .dots b{animation:none;opacity:.8}}
 .fly .fhd{grid-column:1/-1;margin:4px 8px 0;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.65}.fly .fhd:first-child{border-top:0;padding-top:0;margin-top:2px}
 .fly input[type=range]{grid-column:1/-1;width:calc(100% - 16px);height:36px;margin:0 8px;padding:0;box-sizing:border-box;--fillc:var(--accent,#FFCC00)}
 /* FLUID MIXER PADS (Dimitry, 11 Nov): the pads fill the rectangle the pane gives them; the number of columns is chosen from the pad count so each pad is as near a tall rectangle as the room allows (padFit sets --pc) */
@@ -3550,8 +3551,34 @@ var CHR=[];
 function chipsFor(boxId,selId){const box=$(boxId),sel=$(selId);if(!box||!sel)return;box.innerHTML='';[...sel.options].forEach(op=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=op.value;b.textContent=(op.textContent.split(':')[0]||op.value).trim()||'None';b.onclick=()=>{sel.value=op.value;sel.dispatchEvent(new Event('change'));chAll()};box.appendChild(b)});if(!CHR.some(r=>r[0]===boxId))CHR.push([boxId,selId])}
 function chAll(){(CHR||[]).forEach(([b,sl])=>{const sel=$(sl),box=$(b);if(!sel||!box)return;box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===sel.value)))})}
 function nvChips(){const box=$('hNv');if(!box)return;box.innerHTML='';[2,3,4,5,6,8].forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.dataset.n=n;b.setAttribute('aria-pressed',String(S.nV===n));b.onclick=()=>{$('nv').value=n;$('nv').dispatchEvent(new Event('input'));nvChips()};box.appendChild(b)})}
+/* A CHANGE THAT TAKES A WHILE KEEPS THE OLD GRID ON SCREEN (Dimitry, 30 Nov: choosing a Beats pattern blanked the grid for a long time and looked dead). The button shows three pulsing dots; the grid as it was stays up as a picture; when the new one is drawn underneath, the picture's columns slide and stretch to the new beat lengths and fade out, so the old design morphs into the new one. */
+var MORPHBUSY='',MORPHOV=null;
+function DOTS(){const d=document.createElement('i');d.className='dots';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b>';return d}
+function morphLayout(key,change){
+  if(MORPHOV){try{MORPHOV.remove()}catch(_){}MORPHOV=null}
+  const old={xs:G.xs&&G.xs.slice(),ys:G.ys&&G.ys.slice(),w:G.w,h:G.h,fam:G.fam};let snap=null,ov=null;
+  try{snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);
+    ov=document.createElement('canvas');ov.className='morphov';ov.style.cssText='position:absolute;left:'+cv.offsetLeft+'px;top:'+cv.offsetTop+'px;width:'+cv.style.width+';height:'+cv.style.height+';z-index:4;pointer-events:none';ov.width=cv.width;ov.height=cv.height;ov.getContext('2d').drawImage(snap,0,0);cv.parentNode.appendChild(ov);MORPHOV=ov}catch(_){snap=null;ov=null}
+  MORPHBUSY=key;beatsBuild();
+  const done=()=>{MORPHBUSY='';try{beatsBuild()}catch(_){}if(ov){try{ov.remove()}catch(_){}}if(MORPHOV===ov)MORPHOV=null};
+  /* let the dots paint before the heavy part runs */
+  requestAnimationFrame(()=>setTimeout(()=>{
+    try{change()}catch(e){done();throw e}
+    if(MORPHOV!==ov||!ov||!snap){done();return}
+    /* the new grid is drawn under the picture; wait two frames so it is really there, then morph */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const nw={xs:G.xs,ys:G.ys},reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const ok=old.fam==='cart'&&G.fam==='cart'&&old.xs&&old.ys&&nw.xs&&nw.ys&&old.xs.length===nw.xs.length&&old.ys.length===nw.ys.length&&ov.width===cv.width&&ov.height===cv.height;
+      const c=ov.getContext('2d'),sk=snap.width/(old.w||1),sj=snap.height/(old.h||1),dk=ov.width/(G.w||1),dj=ov.height/(G.h||1),t0=performance.now(),DUR=reduce?1:520;
+      const step=now=>{if(MORPHOV!==ov)return;const u=Math.min(1,(now-t0)/DUR),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+        c.clearRect(0,0,ov.width,ov.height);c.globalAlpha=Math.max(0,1-u*u*u);
+        if(ok){const X=old.xs.map((v,i)=>v+(nw.xs[i]-v)*e),Y=old.ys.map((v,i)=>v+(nw.ys[i]-v)*e);
+          for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){const sw=old.xs[i+1]-old.xs[i],sh=old.ys[j+1]-old.ys[j],dw=X[i+1]-X[i],dh=Y[j+1]-Y[j];if(sw<=0||sh<=0||dw<=0||dh<=0)continue;c.drawImage(snap,old.xs[i]*sk,old.ys[j]*sj,sw*sk,sh*sj,X[i]*dk,Y[j]*dj,dw*dk,dh*dj)}}
+        else c.drawImage(snap,0,0,ov.width,ov.height);
+        c.globalAlpha=1;if(u<1)requestAnimationFrame(step);else done()};
+      requestAnimationFrame(step)}))},0))}
 function beatsBuild(){const box=$('hBeats');if(!box)return;box.innerHTML='';Object.keys(BEATS).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(S.beats===k));b.title=BEATS[k]?'Step lengths '+BEATS[k].join('-')+', repeated across the steps':'Every step the same length';
-    b.onclick=()=>{S.beats=k;try{localStorage.setItem('dicescore.beats',k)}catch(e){}beatsBuild();layout();$('status').textContent=BEATS[k]?'Beats '+k+': steps last '+BEATS[k].join('-')+', repeating.':'Beats even: every step lasts the same.'};box.appendChild(b)})}
+    b.onclick=()=>{if(S.beats===k)return;morphLayout(k,()=>{S.beats=k;try{localStorage.setItem('dicescore.beats',k)}catch(e){}beatsBuild();layout()});$('status').textContent=BEATS[k]?'Beats '+k+': steps last '+BEATS[k].join('-')+', repeating.':'Beats even: every step lasts the same.'};if(MORPHBUSY===k){b.classList.add('busy');b.setAttribute('aria-busy','true');b.appendChild(DOTS())}box.appendChild(b)})}
 function hxBuild(){wvBuild();beatsBuild();rhyBuild();chipsFor('hSset','sset');chipsFor('hTex','tex');chipsFor('hSsetB','ssetB');nvChips();xyBuild();chAll();xyAll()}
 
 /* RHYTHM LIBRARY: traditional patterns written onto the grid. d = drum in the kit (0 kick, 1 snare, 2 closed hat, 3 open hat, 4 low tom, 5 high tom, 6 clap, 7 rim), hits = steps, acc = accented steps.
@@ -3891,8 +3918,11 @@ window.__t={setHold:(b)=>setHold(b),setMode:(m)=>setMode(m),shape:()=>[...SHAPE]
     '<p><b>Your work stays with you.</b> Your scores, sounds and settings are kept in this browser. Nothing is sent anywhere unless you share it.</p>'+
     '<p><b>Accessibility.</b> We try our best to make Battanboo work well everywhere. If something gets in your way, write to <a href="mailto:hi@chamy.xyz">hi@chamy.xyz</a>; ADA accommodations are available on request.</p>'+
     '<p><b>License.</b> Free for personal, non-commercial play, study, teaching and making. Performances, installations, client work or anything sold need a license: ask at <a href="mailto:hi@chamy.xyz">hi@chamy.xyz</a>. The tool itself stays &copy; Dimitry Sa&iuml;d Chamy / CHAMY&middot;XYZ. Offered in good faith, as is, without warranty: if something goes wrong, tell us. It can flash and move; stop if you feel unwell.</p>'+
-    '<p><b>A free beta.</b> Still changing; features may move. Anything that has been free stays free.</p>';
+    '<p><b>A free beta.</b> Still changing; features may move. Anything that has been free stays free.</p>'+
+    '<p id="coloVer"><b>Version.</b> <span class="cvn"></span></p>';
   const idx=document.createElement('div');idx.id='idx';wrap.insertBefore(idx,hs[0]);
+  /* the version, in the Colophon (Dimitry, 30 Nov): the number the build stamped in, and when it was built; hidden where there is no stamp (a raw source page) */
+  setTimeout(()=>{try{const e=document.querySelector('#coloVer'),v=window.__VERSION__,bd=window.__BUILD__;if(!e)return;if(!v&&!bd){e.hidden=true;return}e.querySelector('.cvn').textContent=(v?String(v):'')+(v&&bd?' \u00b7 built ':'')+(bd?String(bd).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/,'$1-$2-$3 $4:$5'):'')}catch(_){}},0);
   idx.appendChild(mkSec('guide','Guide',SIC_GUIDE,GUIDE_HTML,''));
   const GI=hs.findIndex(h=>h.textContent.trim()==='The grid');
   hs.forEach((h,n)=>{const name=h.textContent.trim(),isG=n===GI,sid=isG?'Grid':(GI>=0&&n>GI?n-1:n),sec=document.createElement('section'),body=document.createElement('div'),btn=document.createElement('button');
