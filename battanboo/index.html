@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261201151317";window.__VERSION__="0.9.134";window.__NOTES__=[{"v": "0.9.134", "date": "1 Dec 2026", "items": [{"kind": "", "text": "**A new transition, Dice.** Each square that changes tips over as its own little cube: the old mark rolls away and the new one rolls up in its place. Squares that do not change stay still. Choose it per kind of change in Display, Rhythms, Change transitions."}]}]</script>
+<script>window.__BUILD__="20261201151735";window.__VERSION__="0.9.135";window.__NOTES__=[{"v": "0.9.135", "date": "1 Dec 2026", "items": [{"kind": "", "text": "**Transition speed and ramp.** Change transitions now has a Speed slider (from 0.4× to 3×), a Try it button that rolls the score again so you can see the setting, and a Ramp choice for how a transition speeds up and slows down: Smooth, Even, Quick start, Slow start, or Spring (a little overshoot). They apply to every style."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -3576,6 +3576,8 @@ function nvChips(){const box=$('hNv');if(!box)return;box.innerHTML='';[2,3,4,5,6
 var MORPHBUSY='',MORPHOV=null;
 function DOTS(){const d=document.createElement('i');d.className='dots';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b>';return d}
 /* CHANGES ON THE GRID ANIMATE (Dimitry, 1 Dec). One engine, chosen per kind of change in Display > Rhythms. Push (the whole grid moves on by one) is for scene changes only; Slide (each square slides) suits dice rolls. trans() snapshots the grid, runs the change (draw is synchronous), then plays old into new on an overlay that never takes a click. */
+const TREASE={smooth:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,linear:u=>u,out:u=>1-Math.pow(1-u,3),in:u=>u*u*u,spring:u=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)}};
+const TREASN=[['smooth','Smooth'],['linear','Even'],['out','Quick start'],['in','Slow start'],['spring','Spring']];
 var TRN={roll:'slide',size:'scale',notes:'morph',scene:'push'},TRBUSY=null,TRIN=false;
 const TRSTY=[['off','Off'],['flap','Flap'],['scale','Scale'],['morph','Morph'],['slide','Slide'],['cube','Cube'],['dice','Dice'],['push','Push']];
 const TRKIND=[['roll','New roll'],['size','Rows and columns'],['notes','Scale, root, tuning'],['scene','Scene']];
@@ -3583,7 +3585,8 @@ const trOK=(k,v)=>v!=='push'||k==='scene';
 const TRPRE={'Stage':{roll:'slide',size:'scale',notes:'morph',scene:'push'},'Departure board':{roll:'flap',size:'flap',notes:'flap',scene:'flap'},'Soft':{roll:'scale',size:'scale',notes:'morph',scene:'morph'},'Cube':{roll:'cube',size:'cube',notes:'cube',scene:'cube'},'Still':{roll:'off',size:'off',notes:'off',scene:'off'}};
 try{const q=JSON.parse(localStorage.getItem('battanboo.trans')||'null');if(q)for(const k in TRN)if(TRSTY.some(x=>x[0]===q[k])&&trOK(k,q[k]))TRN[k]=q[k]}catch(_){}
 const trDur={flap:640,scale:540,morph:500,slide:560,cube:760,dice:720,push:560};
-const trEase=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+var TRSPD=1,TREAS='smooth';try{const q=JSON.parse(localStorage.getItem('battanboo.trans2')||'null');if(q){if(q.spd>=.4&&q.spd<=3)TRSPD=q.spd;if(TREASE[q.eas])TREAS=q.eas}}catch(_){}
+const trEase=u=>TREASE[TREAS](Math.max(0,Math.min(1,u)));
 function trRects(g,W,H){if(!g||g.fam!=='cart'||!g.xs||!g.ys||!g.w||!g.h)return null;const kx=W/g.w,ky=H/g.h,a=[];for(let i=0;i<g.xs.length-1;i++){a[i]=[];for(let j=0;j<g.ys.length-1;j++)a[i][j]={x:g.xs[i]*kx,y:g.ys[j]*ky,w:(g.xs[i+1]-g.xs[i])*kx,h:(g.ys[j+1]-g.ys[j])*ky}}return a}
 function trCube(c,so,sn,u,vert,sgn,W,H){const th=trEase(u)*Math.PI/2,n=vert?H:W,R=n/2,D=n*2.6,step=2;c.fillStyle='#000';c.fillRect(0,0,W,H);
   const face=(snap,a)=>{const co=Math.cos(a);if(co<=.002)return;for(let p=0;p<n;p+=step){const q=p+step/2-n/2,X=q*co+R*Math.sin(a)*sgn,Z=R*co-q*Math.sin(a)*sgn,s=(D-R)/(D-Z),w=step*co*s+1;
@@ -3608,7 +3611,7 @@ function trans(kind,change,dir){
   const ov=document.createElement('canvas');ov.className='trov';ov.setAttribute('aria-hidden','true');ov.width=W;ov.height=H;ov.style.cssText='position:absolute;left:'+cv.offsetLeft+'px;top:'+cv.offsetTop+'px;width:'+cv.style.width+';height:'+cv.style.height+';z-index:4;pointer-events:none';
   const c=ov.getContext('2d'),sgn=(dir||1)<0?-1:1,rO=trRects(gO,W,H),rN=trRects(gN,W,H),cells=!!(rO&&rN&&rN.length&&rN[0].length),cellSt=st==='flap'||st==='scale'||st==='morph'||st==='slide'||st==='dice';
   c.drawImage(so,0,0);cv.parentNode.appendChild(ov);
-  let t0=0,raf=0,over=false;const DUR=trDur[st]||520;
+  let t0=0,raf=0,over=false;const DUR=(trDur[st]||520)/TRSPD;
   const end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);try{ov.remove()}catch(_){}if(TRBUSY&&TRBUSY.ov===ov)TRBUSY=null};TRBUSY={end,ov};
   const nx=cells?rN.length:1,ny=cells?rN[0].length:1,win=.55;
   /* a square whose picture did not change is never touched: compare old and new pixels cell by cell */
@@ -3623,17 +3626,21 @@ function trans(kind,change,dir){
     else if(cellSt&&cells){
       for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const r=rN[i][j],o=(rO[i]&&rO[i][j])||r,d=((i/nx)*.6+(j/ny)*.4)*(1-win),v=Math.max(0,Math.min(1,(u-d)/win));
         if(r.w<1||r.h<1)continue;if(same[i]&&same[i][j]){c.drawImage(sn,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);continue}
-        if(st==='flap'){const half=v<.5,k=Math.max(.02,Math.abs(Math.cos(v*Math.PI))),src=half?so:sn,s=half?o:r,cy=r.y+r.h/2,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x,cy-h/2,r.w,h)}
-        else if(st==='scale'){const half=v<.5,k=Math.max(.02,half?1-trEase(v*2):trEase(v*2-1)),src=half?so:sn,s=half?o:r,w=r.w*k,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h)}
+        if(st==='flap'){const ev=Math.min(1,trEase(v)),half=ev<.5,k=Math.max(.02,Math.abs(Math.cos(ev*Math.PI))),src=half?so:sn,s=half?o:r,cy=r.y+r.h/2,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x,cy-h/2,r.w,h)}
+        else if(st==='scale'){const half=v<.5,k=Math.max(.02,Math.min(1.15,half?1-trEase(v*2):trEase(v*2-1))),src=half?so:sn,s=half?o:r,w=r.w*k,h=r.h*k;c.drawImage(src,s.x,s.y,s.w,s.h,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h)}
         else if(st==='morph'){const q=trEase(v),lift=r.h*.3;c.save();c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.globalAlpha=1-q;c.drawImage(so,o.x,o.y,o.w,o.h,r.x,r.y-q*lift,r.w,r.h);c.globalAlpha=q;c.drawImage(sn,r.x,r.y,r.w,r.h,r.x,r.y+(1-q)*lift,r.w,r.h);c.restore()}
         else if(st==='dice')trDie(c,so,o,sn,r,v);
         else{const q=trEase(v);c.save();c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.drawImage(so,o.x,o.y,o.w,o.h,r.x+sgn*q*r.w,r.y,r.w,r.h);c.drawImage(sn,r.x,r.y,r.w,r.h,r.x-sgn*(1-q)*r.w,r.y,r.w,r.h);c.restore()}}
     }else{/* rings, or a grid whose squares cannot be matched: whole-picture crossfade with a little zoom */const e=trEase(u);c.globalAlpha=1-e;c.drawImage(so,-W*.04*e,-H*.04*e,W*(1+.08*e),H*(1+.08*e));c.globalAlpha=e;c.drawImage(sn,W*.04*(1-e),H*.04*(1-e),W*(1-.08*(1-e)),H*(1-.08*(1-e)))}
     c.globalAlpha=1;if(u<1)raf=requestAnimationFrame(frame);else end()};
   raf=requestAnimationFrame(frame)}
-window.__bbT=()=>({TRN,rollHere,sizeApply,S,trans,draw,G});function trSave(){try{localStorage.setItem('battanboo.trans',JSON.stringify(TRN))}catch(_){}}
+window.__bbT=()=>({TRN,rollHere,sizeApply,S,trans,draw,G});function trSave(){try{localStorage.setItem('battanboo.trans',JSON.stringify(TRN));localStorage.setItem('battanboo.trans2',JSON.stringify({spd:TRSPD,eas:TREAS}))}catch(_){}}
 function trBuild(){const box=$('hTrans');if(!box)return;box.innerHTML='';const pre=document.createElement('div');pre.className='chips';pre.setAttribute('role','radiogroup');pre.setAttribute('aria-label','Transition presets');
   Object.keys(TRPRE).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(TRKIND.every(([k])=>TRN[k]===TRPRE[n][k])));b.onclick=()=>{Object.assign(TRN,TRPRE[n]);trSave();trBuild();$('status').textContent='Transitions: '+n+'.'};pre.appendChild(b)});box.appendChild(pre);
+  const sp=document.createElement('div');sp.className='arow';const sl=document.createElement('label');sl.textContent='Speed ';const r=document.createElement('input');r.type='range';r.min='.4';r.max='3';r.step='.1';r.value=String(TRSPD);r.setAttribute('aria-label','Transition speed');const o=document.createElement('output');const so=()=>{o.textContent=TRSPD.toFixed(1)+'×'};so();
+  r.oninput=()=>{TRSPD=+r.value;so();trSave()};const tr=document.createElement('button');tr.type='button';tr.className='chip';tr.textContent='Try it';tr.title='Roll this score again with the current transition';tr.onclick=()=>{try{rollHere()}catch(_){}};sl.appendChild(r);sl.appendChild(o);sp.appendChild(sl);sp.appendChild(tr);box.appendChild(sp);
+  const el=document.createElement('div');el.className='pcl';el.textContent='Ramp: how it speeds up and slows down';box.appendChild(el);const eg=document.createElement('div');eg.className='chips';eg.setAttribute('role','radiogroup');eg.setAttribute('aria-label','Transition ramp');
+  TREASN.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(TREAS===v));b.onclick=()=>{TREAS=v;trSave();trBuild();$('status').textContent='Ramp: '+n+'.'};eg.appendChild(b)});box.appendChild(eg);
   TRKIND.forEach(([k,lab])=>{const l=document.createElement('div');l.className='pcl';l.textContent=lab;box.appendChild(l);const g=document.createElement('div');g.className='chips';g.setAttribute('role','radiogroup');g.setAttribute('aria-label','Transition for '+lab);
     TRSTY.filter(([v])=>trOK(k,v)).forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(TRN[k]===v));b.onclick=()=>{TRN[k]=v;trSave();trBuild();$('status').textContent=lab+': '+n+'.'};g.appendChild(b)});box.appendChild(g)})}
 function morphLayout(key,change){
