@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261202051123";window.__VERSION__="0.9.155";window.__NOTES__=[{"v": "0.9.155", "date": "2 Dec 2026", "items": [{"kind": "", "text": "**A Motion pane.** Everything that can move the A | B line now lives in one place in the heads-up display: the crossfader's motion, the performance following it, and a pointer to the colour habits morph. Holding the line on the bar still shows the same list, and now has a way into the pane."}, {"kind": "", "text": "**Colour habits have plainer names**: home pitch, roaming and share (they were where, width and how often)."}]}]</script>
+<script>window.__BUILD__="20261204034327";window.__VERSION__="0.9.156";window.__NOTES__=[{"v": "0.9.156", "date": "3 Dec 2026", "items": [{"kind": "", "text": "**Glide across the grid and every note plays.** With the touch hand, press and slide: each cell you cross sounds in order until you lift, however fast you go. A quick swipe used to jump over cells."}, {"kind": "", "text": "**Glided notes ring.** Each note now fades into its own tail as you slide on, like a strum, instead of being cut off by the next one."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -1010,6 +1010,7 @@ html.nolimit #mLoad .lb.on{fill:#d9663f}.bedglow{position:absolute;width:42%;asp
 <div id="capLive" class="clive" hidden role="status"><i></i><span id="capLiveT"></span><button type="button" id="capLiveX">stop</button></div><div id="capPop" class="cpop" hidden></div>
 <script>
 (function(){
+/*@@ 00-core */
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const VC=()=>[0,1,2,3,4,5,6,7].map(n=>css('--v'+n));
@@ -1065,6 +1066,7 @@ const CSPRE=[['Open',()=>({reg:.5,band:1,share:1})],['Layered',(v,n)=>({reg:n>1?
 const csPose=name=>{const f=(CSPRE.find(p=>p[0]===name)||CSPRE[0])[1],n=Math.max(2,S.nV||4);return Array.from({length:8},(_,v)=>f(v,n))};
 const ANA={always:false,paused(){if(ANA.always)return false;try{return !!((FORM.run&&S.playing)||LOAD.recent()>0)}catch(e){return false}}};
 try{ANA.always=localStorage.getItem('battanboo.analysis')==='always'}catch(e){}
+/*@@ 01-midi-import */
 /* MIDI IMPORT (Dimitry, 15 Nov): a Standard MIDI File becomes a piece of scenes. Each track is a colour (the eight busiest at most); a note's pitch is
    spread over the piece's own range onto the lanes (a drum kit: its distinct drums, in pitch order); time is cut into 16-step pages, one scene each, at the
    finest unit (a 16th, 8th or quarter) that keeps the piece within 80 scenes; louder notes are accents, longer notes are held. Two notes of different tracks
@@ -1247,6 +1249,7 @@ let scenes=[],si=0;
 function newScene(){rearm();SST++;pastAdd();const sc={cart:cloneG(S.g.cart),pol:cloneG(S.g.pol)};scenes.splice(si+1);scenes.push(sc);if(scenes.length>Math.max(60,scenes.imp||0))scenes.shift();si=scenes.length-1;S.g=sc;navSync()}
 var SST=0;function goScene(k){const d=k>si?1:-1;SST++;si=k;S.g=scenes[si];ensure();navSync();trans('scene',draw,d);status()}
 function navSync(){const p=$('prev');if(p)p.disabled=si<=0}
+/*@@ 02-the-die */
 /* THE DIE TUMBLES (as in Current): on every roll its face runs through a few faces and lands on one; with reduced motion it changes once */
 const DIE_FACES={1:[[12,12]],2:[[9,9],[15,15]],3:[[9,9],[12,12],[15,15]],4:[[9,9],[15,9],[9,15],[15,15]],5:[[9,9],[15,9],[12,12],[9,15],[15,15]],6:[[9,8.6],[15,8.6],[9,12],[15,12],[9,15.4],[15,15.4]]};
 var dieN=5,dieT=0;
@@ -1359,6 +1362,7 @@ let LV=1,NOTEG=1;
 const cg0=v=>{const m=S.mix;if(m.mute[v])return 0;if(m.solo.some(Boolean)&&!m.solo[v])return 0;return(m.lv[v]==null?.7:m.lv[v])/.7};var XA=1,XB=1;const cg=v=>cg0(v)*XA;
 const slotOf=k=>(S.morph>0&&S.slotsB[k.v]&&Math.random()<S.morph)?S.slotsB[k.v]:(S.slots[k.v]||S.slots[0]);
 var LIVEH=new Set(),ACT=new Set();
+/*@@ 03-shape */
 /* SHAPE (Dimitry, 12 Nov): a held mark can be pulled into shape by dragging on it: up and down is its volume, left and right is how much of the room's reverb it gets. SHAPE: cell -> {vol,wet}. Each held voice plays through its own small bus (ho) with a send (rs) into the Grid-space reverb, so the wet amount is that one note's. */
 var SHAPE=new Map(),GHOSTS={has:key=>{const id=HOLDS.get(key);const o=id!=null&&HELD.get(id);return !!(o&&o.ghost)}};
 window.__hold={get HOLDS(){return HOLDS},get SHAPE(){return SHAPE}};window.__grain={get HELD(){return HELD},set:(k,o)=>grainSet(k,o),halo:(k,c)=>grainHalo(k,c),pat:slicePat,get GRN(){return GRN}};/* test hook: held notes and their shapes */
@@ -1385,7 +1389,7 @@ function handOn(id,c,p){if(HELD.has(id))handOff(id,true);ensureAudio();AC.resume
   HELD.set(id,{c,h,p,ts:performance.now(),sig:(c.k&&c.k.s)?c.k.s+'/'+c.k.v:'',lp:performance.now(),fx:performance.now()});const k=KEYC(c);HL.set(k,(HL.get(k)||0)+1);if(c.k&&c.k.s){meetCheck(G.fam,c.i,c.j,c.k,tl(S.eff.way,c.i,c.j)[1],AC.currentTime+.005,.3,'hand');fxAdd(G.fam,c.i,c.j,c.k,AC.currentTime+.005)}colTouch(c);setHand(true);draw()}
 function handOff(id,fast){const o=HELD.get(id);if(!o)return;if(o.h)holdEnd(o.h,fast);hlDrop(o.c,fast?40:130);HELD.delete(id);if(!HELD.size)setHand(false)}
 function handGo(id,c,p){const o=HELD.get(id);if(!o){handOn(id,c,p);return}
-  if(KEYC(o.c)!==KEYC(c)){handOff(id,true);handOn(id,c,p)}else if(p!=null){o.p=p;if(o.h)holdSet(o.h,p)}}
+  if(KEYC(o.c)!==KEYC(c)){handOff(id,false);handOn(id,c,p)}/* a glide lets each note ring into its own tail, like a strum (Dimitry, 3 Dec, "1,2"): it used to cut the last one off at once */else if(p!=null){o.p=p;if(o.h)holdSet(o.h,p)}}
 function setHand(on){$('mPlay').classList.toggle('hit',on)}
 function recEv(type,id,c,p){if(!rec.on)return;const now=performance.now();let ev,t;
   if(rec.firstOn){t=(now-rec.t0)/1000;ev=rec.tmp.ev}else{t=((now-rec.loopT0)/1000)%rec.take.dur;ev=rec.take.ev}
@@ -1433,9 +1437,10 @@ cv.addEventListener('pointerdown',e=>{/* while a note records, the whole pad is 
   /* a held note answers to the cursor whatever the hand or tool: a drag shapes it, a tap lets it go (Dimitry, 12 Nov: it felt broken until he noticed he was in touch mode) */
   {const kk=KEYC(c);if(HOLDS.has(kk)){e.preventDefault();if(hgHit(e,kk)){hgTap(kk);return}{const q=HG.get(kk);if(q&&q.st==='loop'){HG.delete(kk);holdSay();$('status').textContent='The loop on that note is off. Drag it for a new level, or tap the circle to record again.'}}const sp=SHAPE.get(kk)||{vol:.6,wet:0};SH={id:e.pointerId,k:kk,x0:e.clientX,y0:e.clientY,v0:sp.vol,w0:sp.wet,moved:false,c};const me=SH;me.lt=setTimeout(()=>{if(SH===me&&!me.moved&&HOLDS.has(kk)&&!HG.has(kk)){me.surf=true;hgStart(kk,true)}},550);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}}
   if(S.mode==='play'&&S.hold){e.preventDefault();if(!(c.k&&c.k.s)){fzCell(e);return}holdToggle(c);return}
-  if(S.mode==='play'){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pressureOf(e);handOn(e.pointerId,c,p);recEv('go',e.pointerId,c,p);return}
+  if(S.mode==='play'){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pressureOf(e);GLP.set(e.pointerId,{x:e.clientX,y:e.clientY});handOn(e.pointerId,c,p);recEv('go',e.pointerId,c,p);return}
   if(ED.pick){e.preventDefault();ED.sel={fam:G.fam,kind:ED.pick,n:ED.pick==='i'?c.i:c.j};ED.pick=null;edSync();draw();$('status').textContent='Picked '+edName(ED.sel.kind)+' '+(ED.sel.n+1)+'. Copy, cut, or pick another cell and paste.';return}
   if(PT.halo)haloOpen(c);else paintDown(e,c)});
+/*@@ 04-a-mouse */
 /* A MOUSE CAN SEE WHERE IT IS ON THE CLEAN SCREEN (Dimitry, 30 Nov 23:01: "very hard to select them because you can't really see the mouse"): for a mouse or pen only (never a finger), the cell under the pointer gets a white border inside it and a thin crosshair crosses the grid through the pointer; the quiet switches at the foot get a ring when hovered. Drawn with a difference blend so it reads on dark and on bright, on its own canvas that never takes a click. */
 (function(){const R=document.documentElement;let o=null,x=null,raf=0,pt=null,key='';
   const mk=()=>{if(o)return;o=document.createElement('canvas');o.id='mouseSee';o.setAttribute('aria-hidden','true');document.body.appendChild(o);x=o.getContext('2d')};
@@ -1448,9 +1453,11 @@ cv.addEventListener('pointerdown',e=>{/* while a note records, the whole pad is 
   addEventListener('pointermove',go,{passive:true,capture:true});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')clear()},true);document.addEventListener('pointerleave',clear);document.documentElement.addEventListener('mouseleave',clear);
   new MutationObserver(()=>{if(!R.classList.contains('clean'))clear()}).observe(R,{attributes:true,attributeFilter:['class']})})();
 var HOVC=null;cv.addEventListener('pointermove',e=>{if(S.names==='hover'){const c=cellAt(e),n=c?{i:c.i,j:c.j}:null;if((n&&n.i)!==(HOVC&&HOVC.i)||(n&&n.j)!==(HOVC&&HOVC.j)||!n!==!HOVC){HOVC=n;draw()}}});cv.addEventListener('pointerleave',()=>{if(HOVC){HOVC=null;if(S.names==='hover')draw()}});
-cv.addEventListener('pointermove',e=>{if(SH&&e.pointerId===SH.id){const dx=e.clientX-SH.x0,dy=SH.y0-e.clientY;const pp=pressureOf(e);if(pp!=null&&SH.p0==null)SH.p0=pp;const pm=pp!=null&&Math.abs(pp-SH.p0)>.08;if(!SH.moved&&Math.hypot(dx,dy)<7&&!pm)return;SH.moved=true;clearTimeout(SH.lt);const R=Math.max(110,Math.min(G.w,G.h)*.4);/* the vertical drag is always the level; where the device reports pressure (a Pencil), pressing harder adds to it (19 Nov, Dimitry: with the Pencil only the reverb moved: pressure had replaced the drag, and a Pencil's pressure hardly changes) */holdShape(SH.k,SH.v0+dy/R+(pp!=null&&SH.p0!=null?(pp-SH.p0)*.8:0),SH.w0+dx/R);return}if(S.mode==='edit')paintMove(e);if(S.mode!=='play'||!HELD.has(e.pointerId))return;const c=cellAt(e);if(!c)return;const p=pressureOf(e);handGo(e.pointerId,c,p);recEv('go',e.pointerId,c,p)});
+cv.addEventListener('pointermove',e=>{if(SH&&e.pointerId===SH.id){const dx=e.clientX-SH.x0,dy=SH.y0-e.clientY;const pp=pressureOf(e);if(pp!=null&&SH.p0==null)SH.p0=pp;const pm=pp!=null&&Math.abs(pp-SH.p0)>.08;if(!SH.moved&&Math.hypot(dx,dy)<7&&!pm)return;SH.moved=true;clearTimeout(SH.lt);const R=Math.max(110,Math.min(G.w,G.h)*.4);/* the vertical drag is always the level; where the device reports pressure (a Pencil), pressing harder adds to it (19 Nov, Dimitry: with the Pencil only the reverb moved: pressure had replaced the drag, and a Pencil's pressure hardly changes) */holdShape(SH.k,SH.v0+dy/R+(pp!=null&&SH.p0!=null?(pp-SH.p0)*.8:0),SH.w0+dx/R);return}if(S.mode==='edit')paintMove(e);if(S.mode!=='play'||!HELD.has(e.pointerId))return;const p=pressureOf(e),cs=glideCells(e);if(!cs.length){const c=cellAt(e);if(c)cs.push(c)}/* still on the same cell: only its pressure changes */window.__glideN=(window.__glideN||0)+cs.filter(c=>{const o=HELD.get(e.pointerId);return !o||KEYC(o.c)!==KEYC(c)}).length;/* for the glide test */cs.forEach(c=>{handGo(e.pointerId,c,p);recEv('go',e.pointerId,c,p)})});
+/* a glide plays every cell it crosses (Dimitry, 3 Dec): the screen reports the finger only every few milliseconds, so a fast swipe jumped over cells. The path from the last report to this one is walked in 4 px steps (at most 200), and each new cell on it plays in order. */
+const GLP=new Map();function glideCells(e){const l=GLP.get(e.pointerId),x=e.clientX,y=e.clientY;GLP.set(e.pointerId,{x,y});const out=[];let last=HELD.get(e.pointerId);last=last&&last.c?KEYC(last.c):'';const add=c=>{if(c&&KEYC(c)!==last){out.push(c);last=KEYC(c)}};if(l){const n=Math.min(200,Math.ceil(Math.hypot(x-l.x,y-l.y)/4));for(let k=1;k<n;k++)add(cellAt({clientX:l.x+(x-l.x)*k/n,clientY:l.y+(y-l.y)*k/n}))}add(cellAt(e));return out}
 const shEnd=e=>{if(!SH||e.pointerId!==SH.id)return false;const o=SH;SH=null;clearTimeout(o.lt);if(o.surf){if(o.moved)hgStop(o.k);else if(HG.has(o.k)&&HG.get(o.k).st==='rec')$('status').textContent='Recording: touch anywhere and move, then lift to loop. Tap the circle to cancel.';return true}if(!o.moved&&HOLDS.has(o.k)){const k=o.k,now=performance.now(),lt=GTAP.get(k);/* a tap lets a held note go, but a quick second tap opens its Grain panel instead (Dimitry, 21 Nov), so the release waits a moment to see whether a second tap comes */if(lt&&now-lt.t<320){clearTimeout(lt.tm);GTAP.delete(k);if(o.c)grainHalo(k,o.c)}else{const tm=setTimeout(()=>{GTAP.delete(k);if(HOLDS.has(k)){holdFree(k);holdSay()}},300);GTAP.set(k,{t:now,tm})}}return true};
-const upH=e=>{if(shEnd(e))return;if(!HELD.has(e.pointerId))return;handOff(e.pointerId);recEv('up',e.pointerId,null,null)};
+const upH=e=>{GLP.delete(e.pointerId);if(shEnd(e))return;if(!HELD.has(e.pointerId))return;handOff(e.pointerId);recEv('up',e.pointerId,null,null)};
 cv.addEventListener('pointerup',e=>{if(PAINT&&PAINT.id===e.pointerId)PAINT=null;upH(e)});cv.addEventListener('pointercancel',e=>{if(PAINT&&PAINT.id===e.pointerId)PAINT=null;upH(e)});cv.addEventListener('lostpointercapture',upH);
 addEventListener('blur',()=>[...HELD.keys()].filter(k=>typeof k==='number'&&k<1e6).forEach(k=>handOff(k)));
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;if(n&&n.closest&&n.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault()},true));
@@ -1483,6 +1490,7 @@ addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.key.toLow
     const end=e=>{if(!st||st.id!==e.pointerId)return;clearTimeout(st.timer);const s0=st;st=null;b.classList.remove('held');mark(null);if(s0.vol){swallow=true;setTimeout(()=>{swallow=false},500);volRest();return}if(!s0.fired)return;swallow=true;setTimeout(()=>{swallow=false},500);const t=e.type==='pointerup'?tgt(e):null;if(t)t.click()};
     b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)});
   document.addEventListener('click',e=>{if(swallow&&e.target.closest&&e.target.closest('#roll,#prev,#next,#poleA,#poleB,#spk')){e.stopPropagation();e.preventDefault();swallow=false}},true)})();
+/*@@ 05-double-tap */
 /* DOUBLE-TAP a setting (a slider, a fader, a finger slider, a touch pad, a switch, a choice) to put it back to its default */
 function btnReset(n){const clk=e=>()=>{if(e)e.click()};
   if(n.matches('.bM,.bS,#autoOn,#metro'))return()=>{if(n.getAttribute('aria-pressed')==='true')n.click()};
@@ -1525,6 +1533,7 @@ function volClose(){clearTimeout(volTimer);if(volEl)volEl.classList.remove('on')
 document.addEventListener('pointerdown',e=>{if(volEl&&volEl.classList.contains('on')&&!volEl.contains(e.target)&&!(e.target.closest&&e.target.closest('#spk')))volClose()},true);
 /* the speaker fades, never cuts (Dimitry, 10 Nov): 4 seconds either way, from wherever the level is now, so a second tap turns it round at once. Exponential approach (the ear hears gain on a log scale), then the exact end value. */
 function fadeOut(to){if(!OUTN||!AC)return;const g=OUTN.gain,t=AC.currentTime,v=g.value;try{g.cancelScheduledValues(t)}catch(e){}g.setValueAtTime(v,t);g.setTargetAtTime(to,t,FADE_S/5);g.setValueAtTime(to,t+FADE_S)}
+/*@@ 06-the-volume */
 /* THE VOLUME GAUGE (Dimitry, 25 Nov): a half ring to the right of the speaker shows the master level all the time, no hold needed: full volume is the whole half circle, half is a quarter. An arrow above and below the speaker steps it; tapping or dragging the ring sets it. */
 var VG_R=18,VG_L=Math.PI*VG_R,VG_HTML='<svg class="vgu" viewBox="0 0 12 6" aria-hidden="true"><path d="M2 5l4-3.5L10 5"/></svg><svg class="vgd" viewBox="0 0 12 6" aria-hidden="true"><path d="M2 1l4 3.5L10 1"/></svg><svg class="vga" viewBox="0 0 40 40" aria-hidden="true"><path class="vgt" d="M20 39.25A19.25 19.25 0 0 1 20 0.75"/><path class="vgf" d="M20 39.25A19.25 19.25 0 0 1 20 0.75" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="vgn" data-t="0" d="M20.00 36.25L20.00 39.25"/><path class="vgn" data-t="10" d="M14.98 35.45L14.05 38.31"/><path class="vgn" data-t="20" d="M10.45 33.15L8.69 35.57"/><path class="vgn" data-t="30" d="M6.85 29.55L4.43 31.31"/><path class="vgn" data-t="40" d="M4.55 25.02L1.69 25.95"/><path class="vgn" data-t="50" d="M3.75 20.00L0.75 20.00"/><path class="vgn" data-t="60" d="M4.55 14.98L1.69 14.05"/><path class="vgn" data-t="70" d="M6.85 10.45L4.43 8.69"/><path class="vgn" data-t="80" d="M10.45 6.85L8.69 4.43"/><path class="vgn" data-t="90" d="M14.98 4.55L14.05 1.69"/><path class="vgn" data-t="100" d="M20.00 3.75L20.00 0.75"/></svg>';
 /* PLACED BY MEASURE (Dimitry, 28 Nov 07:03, iPhone: the ring stuck out past the bar's round end). The CSS guess put the
@@ -1697,6 +1706,7 @@ function setMode(m){S.mode=m;document.documentElement.classList.toggle('ed',m===
   document.querySelectorAll('.brush').forEach(b=>{b.hidden=m==='play'});const pb=$('paintBar');if(pb){pb.hidden=false;pbAway(pb);pb.classList.toggle('dim',PT.halo)};ED.pick=null;if(m==='play')ED.sel=null;edSync();haloClose()}
 /* sound */
 var OUTN=null,TIMB=null,irT=0;
+/*@@ 07-reverb */
 /* REVERB TEST (Dimitry, 23 Nov: the crackle about every 5 s is the iPad Pro only, on the work Bluetooth speakers; phone and computer are clean there, and Safari ignored the bigger-buffer request, base 3 ms / output 4 ms). Three long convolvers run at once (tail up to 6 s, its copy for held notes, the field room up to 9.6 s); long reverbs are the heaviest steady load on the audio thread and the likeliest thing an older iPad misses its deadline on. ?reverb=short caps every reverb at 2 s to test that; nothing changes without it. */
 /* LITE (Dimitry, 24 Nov 15:55: "test the iPad crackle with the heavier part of the sound processing switched off"). ?lite
    takes off, together, the three steady loads on the audio thread: the 4x-oversampled tanh shaper on the master, the Air
@@ -1751,6 +1761,7 @@ function fzUp(){if(FZ.skip){FZ.skip=false;return}if(!FZ.on)return;if(performance
   addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;if(e.key==='f'||e.key==='F')fzDown();else if(e.key==='s'||e.key==='S')swellOn()});
   addEventListener('keyup',e=>{if(e.key==='f'||e.key==='F')fzUp();else if(e.key==='s'||e.key==='S')swellOff()});
   const ex={FZ,SWL,freezeOn,freezeOff,swellOn,swellOff,fzrec:()=>FZREC.slice()};window.__t=Object.assign(window.__t||{},ex);setTimeout(()=>{window.__t=Object.assign(window.__t||{},ex)},0)})();
+/*@@ 08-sound-load */
 /* SOUND LOAD (12 Nov, Dimitry: "if a sound isn't playing but it looks like it's playing on screen, the interface has to show that"; the iPad crashed under a crowd). One place counts what is sounding (the kit's voices plus the synth's notes), measures how late the scheduler runs, and keeps a ceiling that falls when the device struggles and rises slowly when it is calm; the ceiling is remembered per device. A mark that is not played is not drawn. */
 const LOAD=(function(){const touch=navigator.maxTouchPoints>0&&!(window.matchMedia&&matchMedia('(hover:hover)').matches),key='bb-cap-'+(touch?'touch':'desk'),top=touch?36:120;/* 12 Nov: his Mac peaked at 110 sounds with 0 ms lag; 60 was dropping notes it could play */const rec=[];let cap=touch?20:36,lag=0,last=0,calm=0,busy=0,drops=0,peak=0,synl=0,msgAt=0,why='',free=false;try{free=localStorage.getItem('bb-free')==='1'}catch(e){}
   /* (Dimitry, 30 Nov 16:43, iPhone: the play lines stopped sounding and showing their rain, the field still played; "Why is this so precarious?") the ceiling only fell: any 0.3 s of busy screen (the clean screen draws every frame) took 20% off, down to 8, it climbed back 2 every 30 s, and it was remembered across visits; the field's long sounds then filled those 8 and every grid note was skipped. Now the floor is 14 on touch (16 elsewhere), it climbs back four times as fast, a remembered ceiling under the floor is raised, and the grid keeps 6 places of its own above the ceiling (okGrid), so a busy field can no longer silence it */
@@ -1792,6 +1803,7 @@ const BED=(function(){const KEY='bb-bed',AMT={off:0,soft:.16,full:.34};let mode=
   function paintUI(){document.querySelectorAll('#bedRow .chips:not(#limRow):not(#mkRow):not(#soniRow):not(#liteRow) button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));document.querySelectorAll('#limRow button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.f==='1')===LOAD.free())))}
   const h=document.getElementById('fldHint');if(h){const w=document.createElement('div');w.id='bedRow';w.className='hsec';w.innerHTML='<div class="pcl" data-ico="mLoad">Soniscale™: sound load</div><p class="ahint"><b>Soniscale™</b> is how Battanboo keeps a crowd of sounds playable on any device. It has three parts you can see: the load meter on the right edge, the Bed and the Limit below.</p><p class="ahint"><b>Bed.</b> When many notes have to be skipped, the field fills in with one soft, textured sound at the same pitch and place, so the crowd is heard as a bed.</p><div class="chips"><button type="button" class="chip" data-m="off">Off</button><button type="button" class="chip" data-m="soft">Soft</button><button type="button" class="chip" data-m="full">Full</button></div><p class="ahint"><b>How crowded it may get.</b> Clear plays every note as itself until the device is full (how Battanboo has always played). Rich lets a crowd sit as a softer layer. Dense gives everything past a dozen sounds to the Bed. Cloud plays every note as itself until a crowd builds, then melts most of them into a Bed. <span id="soniN"></span></p><div class="chips" id="soniRow"><button type="button" class="chip" data-p="clear">Clear</button><button type="button" class="chip" data-p="rich">Rich</button><button type="button" class="chip" data-p="dense">Dense</button><button type="button" class="chip" data-p="cloud">Cloud</button></div><p class="ahint"><b>Limit.</b> Guard keeps the sound clean by skipping notes this device cannot play. No limit turns the guard off: nothing is skipped, however loud or crowded, and the device may crackle, stall or overload. For noise and for breaking things on purpose.</p><div class="chips" id="limRow"><button type="button" class="chip" data-f="0">Guard</button><button type="button" class="chip" data-f="1">No limit</button></div><p class="ahint"><b>Light sound (a test for crackle).</b> Switches off, together, the three heaviest steady jobs in the sound engine: the smoothing on the master, the Air grains and long reverbs. If the crunchy noise goes away with Light on, one of those is the cause. It restarts the app to take effect, and stays on until you set it back to Normal.</p><div class="chips" id="liteRow"><button type="button" class="chip" data-l="0">Normal</button><button type="button" class="chip" data-l="1">Light</button></div><p class="ahint"><b>Marked moments.</b> Tap the meter whenever something sounded wrong. <span id="mkN"></span> Send the report, or clear the marks to start again (double-tap the meter does the same).</p><div class="chips" id="mkRow"><button type="button" class="chip" data-k="copy">Copy report</button><button type="button" class="chip" data-k="mail">Email report</button><button type="button" class="chip" data-k="clr">Clear marks</button></div>';{const fr=document.getElementById('fldRows'),fhh=fr&&fr.querySelector('.fh'),par=fr&&fr.parentNode||h.parentNode;if(fhh)fhh.after(h);par.appendChild(w)};{const lr=w.querySelector('#liteRow');lr.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.l==='1')===LITE));b.onclick=()=>{const on=b.dataset.l==='1';if(on===LITE)return;try{localStorage.setItem('battanboo.lite',on?'1':'0')}catch(e){}$('status').textContent=on?'Light sound: restarting with the heavy parts off.':'Normal sound: restarting.';setTimeout(()=>{try{keepWrite(true)}catch(e){}location.reload()},400)}})};w.querySelectorAll('#bedRow .chips:not(#limRow):not(#mkRow):not(#soniRow):not(#liteRow) button').forEach(b=>b.onclick=()=>{B.set(b.dataset.m);$('status').textContent='Bed: '+b.dataset.m+'.'});w.querySelectorAll('#mkRow button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=MARKS.text();if(k==='clr'){MARKS.clear();okTick(b);$('status').textContent='Marks cleared.'}else if(k==='mail'){okTick(b);location.href='mailto:hi@chamy.xyz?subject='+encodeURIComponent('Battanboo report')+'&body='+encodeURIComponent(t.slice(0,1800))}else{const fb=()=>{$('status').textContent='Select and copy: '+t.slice(0,200)};try{navigator.clipboard.writeText(t).then(()=>{okTick(b);$('status').textContent='Report copied.'},fb)}catch(e){fb()}}});w.querySelectorAll('#soniRow button').forEach(b=>b.onclick=()=>{SONI.set(b.dataset.p);$('status').textContent='Crowd: '+SONI.names[b.dataset.p]+'.'});w.querySelectorAll('#limRow button').forEach(b=>b.onclick=()=>{LOAD.setFree(b.dataset.f==='1');paintUI();$('status').textContent=b.dataset.f==='1'?'No limit: nothing is skipped.':'Guard on.'});paintUI()}
   setInterval(B.tick,200);return B})();
+/*@@ 09-soniscale */
 /* SONISCALE, THE DECISION (12 Nov, from the Soniscale guide): for each note the instrument weighs what is sounding now against three limits and takes the strictest. The device limit is LOAD's ceiling. The listener limit is Followable = 3.5 x (1 + 0.8 x how different the recent sounds are) x (1 + 0.5 x how regular the rhythm is). Then it chooses: resolve (play it as itself), group (play it, softer and spread so it sits as a layer), fold (give it to the Bed) or skip (the device cannot take it). The four presets are tuned by ear. Clear is how Battanboo has always behaved, so it is the default. */
 const SONI=(function(){const KEY='bb-soni',PRE={clear:'Clear',rich:'Rich',dense:'Dense',cloud:'Cloud'};let preset='clear';try{const v=localStorage.getItem(KEY);if(v in PRE)preset=v}catch(e){}
   const log=[],cnt={resolve:0,group:0,fold:0,skip:0};let last='resolve',F=3.5,diff=0,reg=0;
@@ -1837,6 +1849,7 @@ function recPlay(sl,k,l,when,level,extraCents,holdFor){const r=pick(sl,l);if(!r|
   /* a sustaining recipe (rubbed rim, drone) with no length never ends: only a finger or the field may ask for that (holdFor=Infinity); every mark gets a short hold */
   const hf=holdFor===Infinity?undefined:(r.hold&&holdFor==null?.5:holdFor);
   try{return KIT().play(AC,master,r,{at:when,holdFor:hf,level:level,cents:cents})}catch(e){return null}}
+/*@@ 10-soniscale-2 */
 /* SONISCALE FOR GRAINS (21 Nov): grains are real voices, so a cloud asks the load first. It may use at most 60% of the room left under the ceiling; a crowded device thins the cloud (never the note itself, which Soniscale already decides). With No limit it takes everything. */
 function grainBudget(want){if(LOAD.free())return want;return Math.max(0,Math.min(want,Math.floor((LOAD.cap()-LOAD.live())*.6)))}
 /* the five cloud sliders sit at .5 for the sound Air always had: each maps .5 to the old value */
@@ -1913,6 +1926,7 @@ function playStep(e){const V=e.v,row=V.v[e.t];BEDL=V.L;CURV=V;
   for(let l=0;l<V.L;l++){const at=V.ij[e.t][l];if(!at)continue;for(const[a,b]of at.more){const k=V.g[a][b];if(!k||!k.s)continue;if(cellSt(V.fam,a,b)!==1)hit(V.fam,a,b,k,l,e.time,e.sd,e.line)}}
   if(e.line===0)for(let a=0;a<V.A;a++)for(let b=0;b<V.B;b++){if(cellSt(V.fam,a,b)!==2)continue;const[t,l]=tl(V.way,a,b);if(t===e.t)continue;const k=V.g[a][b];if(k&&k.s)hit(V.fam,a,b,k,l,e.time,e.sd,0)}}
 
+/*@@ 11-always-on */
 /* ALWAYS-ON ROWS AND COLUMNS KEEP SOUNDING WITH THE ROBOT OFF (Dimitry, 16 Nov 08:11): an always-on switch means "this cell sounds on every step", so it must not depend on the robot being on. With the robot stopped, a quiet pulse (one step = an eighth, as the robot counts) plays them from the same hit() the robot uses. Audio must already be unlocked by a touch; the robot takes over the moment it plays. */
 (function(){let tm=0;
   function pulse(){clearTimeout(tm);const sd=30/(S.tempo||96);tm=setTimeout(pulse,Math.max(80,sd*1000));
@@ -2026,6 +2040,7 @@ function addImported(group,recs,fromStore){if(!fromStore){GROUPS.push({group,rec
 regBuild();
 /* the player: it works in cycles. A cycle is a whole number of passes of the first line and of the second (3:2 = three of the second, two of the first). */
 let nextCycle=0,cycleIdx=0,evs=[],disp=[],timer=0,raf=0;var MB=[],MREF=null,MDRIFT=0;
+/*@@ 12-beats */
 /* BEATS (beat lines): how long each step lasts. Even is as before; the others tile a pattern of lengths over the steps: primes 2-1-2-2-4-2-3, Fibonacci 1-1-1-2-3-5-3, tresillo 3-3-2. The feel (swing, noise) works on top. */
 const BEATS={Even:null,Primes:[2,1,2,2,4,2,3],Fibonacci:[1,1,1,2,3,5,3],Tresillo:[3,3,2]};S.beats='Even';try{const b=localStorage.getItem('dicescore.beats');if(b&&b in BEATS)S.beats=b}catch(e){}
 const weights=(T,feel)=>{const iv=BEATS[S.beats];let w=Array.from({length:T},(_,s)=>iv?iv[s%iv.length]:1);
@@ -2137,6 +2152,7 @@ function tempoRetime(){const prev=TBASE==null?S.tempo:TBASE;TBASE=S.tempo;if(!S.
     evs.forEach(e=>{if(e.time>now){e.time=m(e.time);e.sd*=r}});nextCycle=m(nextCycle);CYCS.forEach(c=>{if(c[0]>now)c[0]=m(c[0]);c[1]=m(c[1])});MB.forEach(b=>{if(b.t>now)b.t=m(b.t)});
     S.live.tempo=nxt;MREF=null;robotBeat();if(k>=steps)clearInterval(TGLIDE)};
   one();if(steps>1)TGLIDE=setInterval(one,70)}
+/*@@ 13-breath */
 /* BREATH (Dimitry, 21 Nov, "tempo bar attribute"): the tempo swells and eases on a slow cycle, like breathing. Depth 0 is off and changes nothing. It rides on top of the tempo you set and the Wander wobble (TBR is its ratio, up to half an octave each way at full depth), and the notes still to come glide with it, the same way a tempo drag does. Length counts beats, 4 to 64. */
 const BRSH={sine:a=>Math.sin(a),tide:a=>Math.sin(a+.9*Math.sin(a)),pendulum:a=>Math.sin(Math.PI/2*Math.sin(a))};
 setInterval(()=>{try{if(!S.bd){if(TBR!==1){TBR=1;if(S.playing&&AC&&S.live)tempoRetime()}return}
@@ -2264,6 +2280,7 @@ function fldDraw(c,dx,dy,light,add,still){c.globalCompositeOperation=add?'lighte
   for(const q of FLD){if(q.X==null)continue;c.globalAlpha=still?.25:(light?.2:.22)+q.e*.7;c.fillStyle=q.e>.15?q.col:(light?'#5d636c':'#cfd3da');c.fillRect(q.X+dx-1,q.Y+dy-1,2+q.e*1.5,2+q.e*1.5)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 /* the picture: every note leaves a drop and ripples at the square it landed on, sized by its mark and coloured by its voice. Overlapping ripples add light, so notes close together interfere. */
+/*@@ 14-how-long */
 /* HOW LONG A SOUND LASTS, drawn where it sounds: a DIAL, a ring round the mark that turns clockwise from twelve as it plays; a TAIL, the room the sound will take, laid ahead along the line it is crossed by and pulling in towards the mark as it plays; a DOT, where the sound will end, with a playhead running to it. */
 let DURV='dt';try{const z=localStorage.getItem('dicescore.durv');if(['off','dial','tail','dot','dt','all'].includes(z))DURV=z}catch(e){}
 const DURL=[];
@@ -2322,6 +2339,7 @@ function fullSet(on){const h=document.documentElement;h.classList.toggle('full',
 function fsFly(on){const b=$('fsBtn'),a=b.getBoundingClientRect();document.documentElement.classList.remove('baridle');fullSet(on);const z=b.getBoundingClientRect();if(!b.animate||!a.width)return;try{b.animate([{transform:'translate('+(a.left-z.left)+'px,'+(a.top-z.top)+'px) scale('+(a.width/Math.max(1,z.width))+')'},{transform:'scale(1.35)',offset:.7},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.7,.2,1)'})}catch(e){}if(on)barIdleReset()}
 function fsFit(){const R=document.documentElement;R.classList.remove('fsres');if(!R.classList.contains('full'))return;const f=$('fsBtn').getBoundingClientRect();let hit=false;document.querySelectorAll('.bar>.pill:not(.hist)').forEach(p=>{if(p.contains($('fsBtn')))return;const q=p.getBoundingClientRect();if(q.width&&q.right>f.left-6&&q.left<f.right&&q.bottom>f.top&&q.top<f.bottom)hit=true});if(hit)R.classList.add('fsres')}
 addEventListener('resize',()=>setTimeout(fsFit,50));
+/*@@ 15-the-credits */
 /* THE CREDITS CARD, the code (Dimitry, 1 Dec 11:03). var, not const: layout() asks crSide() at boot, before this line has run. */
 var CR=CR||{on:false,url:'https://works.chamy.xyz/battanboo/',g:null,el:null,qrSig:''};
 try{const u=localStorage.getItem('battanboo.credit.url');if(u&&!CR.urlSet){CR.url=u;CR.urlSet=1}}catch(e){}
@@ -2375,6 +2393,7 @@ var BI=0;function barIdleReset(){const R=document.documentElement;R.classList.re
 /* Clean screen and presentation window (Dimitry, 13 Nov). A web page cannot tell that a screen is mirrored over HDMI or AirPlay, so the clean picture is something you switch on: the clean screen hides every control on this screen; the presentation window (desktop) sends only the grid and field to a second window, which Chrome can place on the projector, while the controls stay here. */
 var CLEANFULL=false;
 function cleanSet(on){const R=document.documentElement;if(on===R.classList.contains('clean'))return;if(on){CLEANFULL=R.classList.contains('full');if(!CLEANFULL){fullSet(true)}try{hudShow(false);flyClose();lineSlClose()}catch(_){}/* anything else that needs a mouse to close goes too (Dimitry, 15 Nov: the export panel stayed open with the pointer hidden) */try{window.__motClose&&window.__motClose()}catch(_){}try{capPop.close()}catch(_){}try{volClose()}catch(_){}try{document.querySelectorAll('dialog[open]').forEach(d=>d.close())}catch(_){}window.__cleanSet(true)}else{window.__cleanSet(false);if(!CLEANFULL)fullSet(false)}$('scrBtn').setAttribute('aria-pressed',String(on));$('status').textContent=''}
+/*@@ 16-the-way */
 /* THE WAY OUT OF THE CLEAN SCREEN TAKES A HOLD (Dimitry, 17 Nov, playing in the car on his iPhone: it kept popping out from stray touches at the bottom of the screen; his idea): press and hold anywhere outside the grid and a light, see-through band of the accent colour rises from the bottom of the screen to the foot of the grid, taking 1.5 s. When it gets there the controls come back. Let go early and it sinks away. A tap does nothing. Escape still leaves at once. */
 (function(){const R=document.documentElement,o=document.createElement('div');o.id='cleanBand';o.setAttribute('aria-hidden','true');document.body.appendChild(o);$('scrBtn').onclick=()=>cleanSet(true);
 /* the band is a row of equalizer bars, one for each column of the grid and as wide as a cell: they start out of step and climb together, arriving at the foot of the grid at the same moment (Dimitry, 17 Nov) */
@@ -2457,6 +2476,7 @@ function presPaint(c,W,H,dpr){const x=c.getContext('2d');x.setTransform(dpr,0,0,
   try{if(G.fam==='cart'&&G.xs){const r=cv.getBoundingClientRect(),sk=r.width/Math.max(1,G.w)*k,X0=ox+(r.left-R.left)*k,Y0=oy+(r.top-R.top)*k;x.strokeStyle=css('--stage-line')||'rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();G.xs.forEach(v=>{const q=Math.round(X0+v*sk)+.5;x.moveTo(q,0);x.lineTo(q,H)});G.ys.forEach(v=>{const q=Math.round(Y0+v*sk)+.5;x.moveTo(0,q);x.lineTo(W,q)});x.stroke()}}catch(_){}
   [document.getElementById('fxw'),cv,document.getElementById('fx'),document.getElementById('fldPad')].forEach(e=>{if(!e||!e.width)return;const r=e.getBoundingClientRect();if(r.width<2)return;try{x.drawImage(e,ox+(r.left-R.left)*k,oy+(r.top-R.top)*k,r.width*k,r.height*k)}catch(_){}})}
 addEventListener('pagehide',()=>{try{PW&&PW.close()}catch(_){}});
+/*@@ 17-surround */
 /* SURROUND (Dimitry, 13 Nov, Apple Vision Pro): the grid and field on a curved wall all round the head, WebXR immersive-vr. Safari on
    visionOS has no immersive-ar, so the room cannot show through. The button exists only where immersive-vr does. A pinch is a touch. Not yet tried on a headset. */
 window.SURROUND=null;try{if(window.SurfaceSurround)SURROUND=SurfaceSurround.mount({name:'Battanboo',fps:60,button:'#surBtn',
@@ -2639,6 +2659,7 @@ function fldNotes(){return SCALES[S.scale].length}
 function fldMidi(y){const n=fldNotes(),idx=Math.min(n*2-1,Math.floor((1-y)*n*2));return midiOf(idx)-12}
 function fldPitch(x,y,c){return FLD2.view==='wall'?fldMidi(y):midiOf(c&&c.deg!=null?c.deg:FLD2.deg)-12}/* in the floor view each sound can carry its own scale step (cfg.deg): hold it, then drag up or down (Dimitry, 12 Nov) */
 function fldFloor(){return FLD2.view==='floor'||FLD2.view==='room'}
+/*@@ 18-the-room */
 /* THE ROOM (Dimitry, 19 Nov: "the full eight speaker ambisonic stage … hear and position sounds all the way around in 360"): you stand at the centre of the field, front is up, a sound is where it is drawn, and the speaker ring is drawn round you. The circle is round whatever shape the field is: FASP is its width over its height. */
 var FASP=1.6;
 function fldGeo(x,y){ const a=FASP>0?FASP:1; let dx,dy; if(a>=1){ dx=(x-.5)*a*2; dy=(.5-y)*2; } else { dx=(x-.5)*2; dy=(.5-y)*2/a; } return [dx,dy,Math.hypot(dx,dy)]; }
@@ -2715,6 +2736,7 @@ function fldRingOld(v){haloClose();const el0=fldEl(),r=el0.getBoundingClientRect
     const b=document.createElement('button');b.type='button';if(on)b.classList.add('hon');b.textContent=t;b.title=nm;b.setAttribute('aria-label',nm);b.style.width=b.style.height=B+'px';b.style.setProperty('--dx',dx+'px');b.style.setProperty('--dy',dy+'px');b.onclick=ev=>{ev.stopPropagation();fn()};el.appendChild(b)});
   document.body.appendChild(el);HALO={el,c:{i:-9,j:-9}};requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}
 /* the ring of one field sound: the kit's halo ring (Current's), with the sound, its settings, recording its movement, duplicate (lower left), nudge, take away (lower right) and clear all */
+/*@@ 19-a-field */
 /* A FIELD SOUND'S HALO: the kit's ring with no middle (center:'none'), built the way Current builds the halo of a sound left on its pad
    (Dimitry, 12 Nov: "a horrible pastiche of the one in Current ... consult Surface, these are sister apps"). The sound stays visible in the gap;
    its level, tone and pitch are value dots (drag across a dot and the number shows in it; tap it for a slider); next and prev change which
@@ -2756,6 +2778,7 @@ function fldRing(v0){haloClose();if(!window.SurfaceRing)return fldRingOld(v0);le
 var HH2=null;
 function fldTake(v){const i=FV.indexOf(v);if(i>=0){fldHist();FV.splice(i,1)}fldRelease(v);fldPaint();$('status').textContent='Field note taken away.'}
 function fldDup(v){if(v.dead)return;fldHist();const nv=fldMake(clamp(v.x+.07,0,1),clamp(v.y+.07,0,1),Object.assign({},v.cfg));if(!nv)return;if(v.path)nv.path=Object.assign({},v.path,{t0B:gB,t0S:performance.now()/1000});FV.push(nv);while(FV.length>12)fldRelease(FV.shift());fldPaint();$('status').textContent='Duplicated: the copy sits just beside it, with the same sound, settings and movement.'}
+/*@@ 20-movement */
 /* MOVEMENT of a field sound: record a path with your hand, then give it its own length (bars, beats or seconds), whatever the speed of your hand was. It loops, goes back and forth, or plays once. Smooth, simplify and steps shape it. */
 const FP_SM=[['off',0],['soft',.35],['medium',.65],['heavy',.9]],FP_SP=[['off',0],['light',.012],['medium',.035],['strong',.09]],FP_ST=[['free',0],['4',4],['8',8],['16',16]],FP_MODE=[['loop','Loop'],['pingpong','Back and forth'],['once','Once, then stay']];
 function fldPathBuild(p){const raw=p.raw,N=240,xs=new Float32Array(N),ys=new Float32Array(N);let j=0;
@@ -2860,6 +2883,7 @@ const FORMS={Arc:[['Intro',.10,'Few sounds and plenty of space. Set the place.']
 const FORMAB={'Hand':null,'A to B':[[0,0],[1,1]],'B to A':[[0,1],[1,0]],'A to B to A':[[0,0],[.5,1],[1,0]],'Centre, A, centre, B, centre':[[0,.5],[.25,0],[.5,.5],[.75,1],[1,.5]]};
 const FORM={armed:false,t:0,run:false,ab:'Hand',follow:false,loop:false,sec:null,last:0,apply:true,mv:[],tpl:'Arc',custom:false,undo:null,piece:null};
 let mvN=0;const mvId=()=>'mv'+Date.now().toString(36)+(mvN++).toString(36);
+/*@@ 21-mixes */
 /* MIXES (Dimitry, 28 Nov 07:23: "the ability to save mixer presets might be useful especially for performance score
    movements"; his pick: saved mixes + per movement). A mix is the colours' levels, mutes and solos. Saved mixes are
    numbered (Mix 001, 002...) and a new save never overwrites one you have, like the looks. A movement can carry one:
@@ -2927,6 +2951,7 @@ const formPack=()=>({name:FORM.tpl||'My set',ab:FORM.ab,piece:FORM.piece||undefi
 const formText=()=>'battanboo-form/1 '+JSON.stringify(formPack());
 const mvText=m=>'battanboo-movement/1 '+JSON.stringify({n:m.n,h:m.h,c:m.c,s:m.s,snap:m.snap,mx:m.mx||undefined});
 function formTake(p){FORM.undo=JSON.stringify(FORM.mv);FORM.mv=p.mv.slice(0,200).map(x=>mvClean(x,false));FORM.piece=pieceClean(p.piece);if(FORM.piece&&FORM.mv.some(m=>m.pc)){FORM.tpl=FORM.piece.name;pieceEnsure()}if(!FORM.mv.length){FORM.mv=formSeed('Arc',600)}if(p.ab in FORMAB)FORM.ab=p.ab;FORM.t=0;FORM.sec=null;FORM.run=false;FORM.custom=true;formSave();mvBuild();formUI();formBarPaint()}
+/*@@ 22-a-piece */
 /* A PIECE AS A PERFORMANCE (Dimitry, 15 Nov): an imported MIDI piece lives in the Performance section, as movements of eight scenes each, so it sits beside what is made here. The performance carries the MIDI itself (small, base64) so a saved set or a pasted performance brings its piece with it. A movement that begins puts the piece on its first scene, so the clock and the scenes never drift apart. */
 const b64u8=b=>{const t=atob(b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u},u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
 function pieceClean(x){if(!x||!x.name)return null;const o={name:String(x.name).slice(0,80),credit:String(x.credit||'').slice(0,200)};
@@ -3095,6 +3120,7 @@ $('tap').onclick=()=>{const now=performance.now();if(TAPS.length&&now-TAPS[TAPS.
   [tv,$('metro')].forEach(e=>{if(!e)return;e.addEventListener('pointerenter',x=>{if(x.pointerType==='mouse'){hov=1;mode()}});e.addEventListener('pointerleave',x=>{if(x.pointerType==='mouse'){hov=0;mode()}})});
   const hit=()=>{$('tap').click();tv.classList.add('tick');setTimeout(()=>tv.classList.remove('tick'),90);rev=1;mode();clearTimeout(tv._t);tv._t=setTimeout(()=>{rev=0;mode()},2000)};
   tv.addEventListener('click',hit);tv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})})();
+/*@@ 23-the-tempo */
 /* THE TEMPO READOUT SHOWS THE TEMPO THAT IS HAPPENING (Dimitry, 16 Nov 08:21: "I never saw any drift"). Tempo drift re-picks the tempo at every pass, but the readout only ever showed the one you set. While the robot plays and the tempo is drifting, it shows the live tempo, in the accent color; stopped, or with no drift, it shows the set one. */
 (function(){const tv=$('tv'),o=$('to2');if(!tv||!o)return;let last='';setInterval(()=>{try{const dr=S.playing&&S.live&&S.w&&S.w.t>0&&Math.abs(S.live.tempo-S.tempo)>=.5,txt=String(dr?Math.round(S.live.tempo):S.tempo);if(txt!==last||tv.hasAttribute('data-drift')!==!!dr){last=txt;o.textContent=txt;tv.toggleAttribute('data-drift',!!dr)}}catch(e){}},120)})();
 let metOn=false,metNext=0,metBeat=0,metTimer=0,metSide=1;
@@ -3278,6 +3304,7 @@ const swapLayer=()=>{const toField=FLD2.touch!=='field';if(toField)FLD2.fon=true
  $('padCyc').onclick=()=>{const o=['rain','bloom','off'];S.viz=o[(o.indexOf(S.viz)+1)%3];padIsSync();if(typeof fxKick==='function')fxKick();cyc()};
  const sync=padIsSync;window.__padCyc=cyc;document.querySelectorAll('#padIs button').forEach(b=>b.addEventListener('click',cyc));cyc()})();
 
+/*@@ 24-the-hold */
 /* THE HOLD HAND (Dimitry, 11 Nov): with the fist on, a touch on a note makes it sustain until it is touched again, the hand lets go of all,
    its row or column is switched off (that overrides), or the mode changes. HOLDS: cell -> the id it plays under (a number from 1e6 up, so the
    take and the pointer clean-ups leave it alone). */
@@ -3343,6 +3370,7 @@ function grainHalo(key,c){grainClose();haloClose();if(!HOLDS.has(key))return;
 function grainDraw(c){HOLDS.forEach((id,key)=>{const sp=SHAPE.get(key),o=HELD.get(id);if(!sp||!sp.sl||!sp.pat||(o&&o.ghost))return;const[a,b]=key.split(',').map(Number),f=info(a,b),cw=f.cw||f.s,ch=f.ch||f.s,n=sp.sl,st=GRN.get(key),T=Math.max(15,(S.live&&S.live.tempo)||S.tempo||96),dur=(240/T)/n,pos=st&&AC?(((Math.floor((AC.currentTime-st.t)/dur+st.k)%n)+n)%n):-1;
   const w=Math.min(cw-12,n*7),x0=f.cx-w/2,sw=w/n,y=f.cy+ch/2-7;c.save();for(let i=0;i<n;i++){const g=sp.pat[i];c.fillStyle=i===pos?'#FFD24A':'rgba(255,255,255,'+(g?.8:.25)+')';c.fillRect(x0+i*sw+.5,y-(g?4:1),Math.max(1,sw-1.5),g?4:1)}c.restore()})}
 function holdShape(key,vol,wet){let sp=SHAPE.get(key);if(!sp){sp={vol:.6,wet:0};SHAPE.set(key,sp)}sp.vol=clamp(vol,0,1);sp.wet=clamp(wet,0,1);{const q=HG.get(key);if(q&&q.st==='rec')q.raw.push({b:gB-q.t0,v:sp.vol,w:sp.wet})}const o=HELD.get(HOLDS.get(key));if(o){o.p=sp.vol;if(o.h){holdSet(o.h,sp.vol);holdWet(o.h,sp.wet)}}draw()}
+/*@@ 25-hold-record */
 /* HOLD RECORD (Dimitry, 18 Nov): a held note shows a small empty circle at its top right. Tap it and what your finger does to that note (its level up and down, its reverb across) is recorded; tap again and the move loops, in beats, until the note is let go or you drag it. Tap the circle on a looping note to stop the loop. */
 var HG=new Map();
 function hgBox(key){const[a,b]=key.split(',').map(Number),f=info(a,b),cw=f.cw||f.s,ch=f.ch||f.s,r=Math.max(4,Math.min(8,Math.min(cw,ch)*.13));return{x:cw<56?f.cx:f.cx+cw/2-r-5,y:f.cy-ch/2+r+4,r}}
@@ -3409,6 +3437,7 @@ const RAILSVG=k=>{const el=document.querySelector(k==='hand'?'#mPlay svg:not(.fs
 
 /* a button that did its job says so: a green check where its words were, for a moment (Dimitry, 24 Nov: Copy report, Email report and Clear marks showed nothing when pressed) */
 function okTick(b,ms){if(!b)return;clearTimeout(b._okT);if(!b.classList.contains('okd')){b._txt=b.innerHTML;b.classList.add('okd');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}b._okT=setTimeout(()=>{b.classList.remove('okd');b.innerHTML=b._txt||''},ms||1500)}
+/*@@ 26-speakers */
 /* SPEAKERS (Dimitry, 24 Nov: "ear symbol for 2, speaker symbol for 4", and a line that says 2 speakers, 4 speakers, or designed for 4 but you are hearing two). The choice is the Field's own (Patterns > Speakers), shared with the grid. A web page can read how many outputs the device has (AudioContext.destination.maxChannelCount) but not whether they are headphones or speakers, so that part is the player's word. The grid itself still plays on two outputs; the Field plays on all four. */
 const SPKO=[['stereo','Two','Two speakers or two ears','<path d="M7 11a5 5 0 0 1 10 0c0 2.6-2 3.4-3 5.2S13 20 10.6 20A2.6 2.6 0 0 1 8 17.4"/><path d="M10 11a2 2 0 0 1 4 0c0 1.3-1.4 1.6-1.8 2.6"/>'],['headphones','Headphones','Headphones','<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],['quad','Four','Four speakers','<rect x="7" y="3" width="10" height="18" rx="2.5"/><circle cx="12" cy="14.5" r="3"/><circle cx="12" cy="7.5" r="1"/>'],['octo','Eight','Eight speakers','<circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="3.5" r="1.3"/><circle cx="18" cy="6" r="1.3"/><circle cx="20.5" cy="12" r="1.3"/><circle cx="18" cy="18" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="6" cy="18" r="1.3"/><circle cx="3.5" cy="12" r="1.3"/><circle cx="6" cy="6" r="1.3"/>']];
 function spkInfo(){const SP=window.SurfaceSpace,k=window.__spkWant||'stereo',num=a=>a?a.filter(q=>typeof q==='number').length:0,N=(k==='stereo'||k==='headphones')?2:(num(SP&&SP.LAYOUTS&&SP.LAYOUTS[k])||2),nm={stereo:'two speakers',headphones:'headphones',quad:'four speakers',octo:'eight speakers'}[k]||(SP&&SP.NAME&&SP.NAME[k])||k,max=(typeof AC!=='undefined'&&AC&&AC.destination)?(AC.destination.maxChannelCount||2):0;
@@ -3510,6 +3539,7 @@ flyOn($('rec'),(f,close)=>{const b=flyBtn(f,'Clear the loop',IC('<path d="M6 6l1
   nx.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();open()}})})();
 /* no flyout on the hand any more: hand, hold and pencil are all on the rail (Dimitry, 14 Nov) */
 
+/*@@ 27-auto-dice */
 /* AUTO DICE (from Current's Auto): a new score on a timer while the score plays; beads on a string pick how often, the first bead is random timing */
 /* the counts, as in Current's time scale: pair (doublings, the clock ladder in seconds), Fibonacci and primes, at most eight beads spread evenly on a log scale */
 const TSETS={pair:{name:'pair',long:'doublings'},fibo:{name:'fibo',long:'Fibonacci'},prime:{name:'prime',long:'primes'}},TSNEXT={pair:'fibo',fibo:'prime',prime:'pair'},
@@ -3570,6 +3600,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.id==='shNow'){try{shufflePlays();draw();$('status').textContent='Shuffled the plays ('+AUTO.pre+').'}catch(err){console.warn(err)}}
   autoSave();shOpt()});
 function autoWander(){const w=S.wv;if(Math.random()<.6){const p=WVPRE[(Math.random()*WVPRE.length)|0][1];Object.assign(w,p,{on:true})}else w.on=false;WVN=0;try{wvBuild()}catch(e){}}
+/*@@ 28-long-sounds */
 /* LONG SOUNDS IN THE FIELD, BY THEMSELVES (Dimitry, 14 Nov): two or three quiet sounds are seeded into the field when the robot first starts, and each auto roll can retire one and bring a new one in. Only sounds it placed (v.auto) are ever replaced; yours stay. */
 function fldAutoMake(){if(!AC)return null;const srcs=['pad'];for(let i=0;i<S.nV;i++){try{if(fldSrcRec(i,0))srcs.push(i)}catch(e){}}
   const x=.12+Math.random()*.76,y=.15+Math.random()*.7,cfg={src:srcs[(Math.random()*srcs.length)|0],lv:.16+Math.random()*.1,wet:.35+Math.random()*.5,tone:.3+Math.random()*.4,semi:[-12,-5,0,0,7][(Math.random()*5)|0]};
@@ -3615,6 +3646,7 @@ setInterval(()=>{if(!(AUTO.on&&S.playing)){AUTO.t0=performance.now();$('roll').s
   const bs=[...document.querySelectorAll('#autoBeads .bead')],cur=bs.find(b=>b.getAttribute('aria-checked')==='true'),nw=AUTO.rnd&&AUTO.last!=null?bs.find(b=>b.textContent.trim()===String(AUTO.last)):null;bs.forEach(b=>{b.classList.toggle('now',b===nw);if(b!==cur&&b!==nw)b.classList.remove('ring')});[cur,nw].forEach(b=>{if(b){b.classList.add('ring');b.style.setProperty('--p',p.toFixed(3))}})
   if(p>=1){autoRoll();autoArm()}},90);
 
+/*@@ 29-touch-surfaces */
 /* TOUCH SURFACES (OSC-style XY pads) and chip rows made from the page's own controls */
 var XYS=[];
 function axSlider(id,min,max,fmt,ctl){return{get:()=>clamp((+$(id).value-min)/(max-min),0,1),set:v=>{if(ctl){setCtl(ctl,v,true);return}$(id).value=(min+v*(max-min)).toFixed(3);$(id).dispatchEvent(new Event('input'))},txt:v=>fmt(min+v*(max-min)),n:0}}
@@ -3693,6 +3725,7 @@ var CHR=[];
 function chipsFor(boxId,selId){const box=$(boxId),sel=$(selId);if(!box||!sel)return;box.innerHTML='';[...sel.options].forEach(op=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=op.value;b.textContent=(op.textContent.split(':')[0]||op.value).trim()||'None';b.onclick=()=>{sel.value=op.value;sel.dispatchEvent(new Event('change'));chAll()};box.appendChild(b)});if(!CHR.some(r=>r[0]===boxId))CHR.push([boxId,selId])}
 function chAll(){(CHR||[]).forEach(([b,sl])=>{const sel=$(sl),box=$(b);if(!sel||!box)return;box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===sel.value)))})}
 function nvChips(){const box=$('hNv');if(!box)return;box.innerHTML='';[2,3,4,5,6,8].forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.dataset.n=n;b.setAttribute('aria-pressed',String(S.nV===n));b.onclick=()=>{$('nv').value=n;$('nv').dispatchEvent(new Event('input'));nvChips()};box.appendChild(b)})}
+/*@@ 30-a-change */
 /* A CHANGE THAT TAKES A WHILE KEEPS THE OLD GRID ON SCREEN (Dimitry, 30 Nov: choosing a Beats pattern blanked the grid for a long time and looked dead). The button shows three pulsing dots; the grid as it was stays up as a picture; when the new one is drawn underneath, the picture's columns slide and stretch to the new beat lengths and fade out, so the old design morphs into the new one. */
 var MORPHBUSY='',MORPHOV=null;
 function DOTS(){const d=document.createElement('i');d.className='dots';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b>';return d}
@@ -3791,6 +3824,7 @@ function beatsBuild(){const box=$('hBeats');if(!box)return;box.innerHTML='';Obje
     b.onclick=()=>{if(S.beats===k)return;morphLayout(k,()=>{S.beats=k;try{localStorage.setItem('dicescore.beats',k)}catch(e){}beatsBuild();layout()});$('status').textContent=BEATS[k]?'Beats '+k+': steps last '+BEATS[k].join('-')+', repeating.':'Beats even: every step lasts the same.'};if(MORPHBUSY===k){b.classList.add('busy');b.setAttribute('aria-busy','true');b.appendChild(DOTS())}box.appendChild(b)})}
 function hxBuild(){wvBuild();beatsBuild();trBuild();rhyBuild();chipsFor('hSset','sset');chipsFor('hTex','tex');chipsFor('hSsetB','ssetB');nvChips();xyBuild();chAll();xyAll()}
 
+/*@@ 31-rhythm */
 /* RHYTHM LIBRARY: traditional patterns written onto the grid. d = drum in the kit (0 kick, 1 snare, 2 closed hat, 3 open hat, 4 low tom, 5 high tom, 6 clap, 7 rim), hits = steps, acc = accented steps.
    spb = steps in a beat (the grid runs eighth notes at the tempo shown, so 16th-note patterns double it). Simplified sketches: worth checking with someone who plays them. */
 var RHY=[
@@ -3855,6 +3889,7 @@ document.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.
 document.addEventListener('drop',e=>{const f=audioFilesOf(e.dataTransfer);if(!f.length)return;e.preventDefault();importFiles(f)});
 document.addEventListener('paste',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.type!=='file')return;const f=audioFilesOf(e.clipboardData);if(!f.length)return;e.preventDefault();importFiles(f)});
 
+/*@@ 32-corner */
 /* CORNER TRIGGERS on the grid: top right swaps the locks, bottom left swaps what is active (muted <-> playing; always-on stays) */
 function cornerSizes(){const fam=G.fam,d=D();return[fam,fam==='cart'?d.N:d.R,fam==='cart'?d.N:d.K]}
 $('swapLk').onclick=()=>{const[fam,nL,nB]=cornerSizes();const has=(side,n)=>{for(let k=0;k<n;k++)if(S.lk[fam][side][k])return true;return false},hl=has('L',nL),hb=has('B',nB);
@@ -3949,6 +3984,7 @@ hdots.forEach(d=>{const on=()=>{$('hHover').textContent=d.getAttribute('aria-lab
 /* the strip no longer drifts sideways under a finger that scrolls (overflow-x hidden); a deliberate sideways flick turns the pane, through the kit's sheet swipe (it ignores sliders, pads and rows that scroll on their own) */
 try{SurfaceSheetNav.swipe(hudEl,{step:d=>hStep(d)})}catch(_){}
 hdots.forEach((d,i)=>d.onclick=()=>{hIdx=i;hp.scrollTo({left:i*hpW(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+/*@@ 33-statistics */
 /* STATISTICS (Dimitry, 14 Nov 20:56): count the score. scoreStats() is pure: it reads S and returns numbers; the pane only draws them. */
 function scoreStats(fam){fam=fam||G.fam;const d=D(),nL=fam==='cart'?d.N:d.R,nB=fam==='cart'?d.N:d.K,nV=Math.max(1,S.nV||4),sw=S.sw[fam]||{L:[],B:[]};
   const st={fam,nL,nB,nV,cells:nL*nB,marks:0,sounding:0,muted:0,empty:0,byVS:[],bySh:Array(8).fill(0),rowM:Array(nL).fill(0),colM:Array(nB).fill(0),rowOn:[],colOn:[]};
@@ -4336,6 +4372,7 @@ function capCancel(){if(CAP.kind==='count'){clearInterval(CAP.timer);CAP.busy=fa
 function capStop(){if(CAP.kind==='count'){capCancel();return}if(CAP.kind==='audio'){aStop(true);return}if(CAP.kind==='aloop'){ASND.abort=true;capLiveSet('Cancelling…');return}if(CAP.kind==='video'&&capRec&&capRec.state!=='inactive'){if(CAP.fading){clearTimeout(CAP.outT);capRec.stop();return}if(CAP.brand!=='off'&&!CAP.outro){capEnd();return}if(CAP.brand==='off'&&CAP.fout>0&&!CAP.outro){capFadeOut();return}capRec.stop()}}
 /* the sound falls over the length the person chose (Dimitry, 21 Nov: the fade-out was too quick, and there was no fade-in); a second tap stops at once */
 function capFadeOut(){CAP.fading=true;capLiveSet('Fading out');try{const t=AC.currentTime;CAPG.gain.cancelScheduledValues(t);CAPG.gain.setValueAtTime(CAPG.gain.value,t);CAPG.gain.linearRampToValueAtTime(0,t+CAP.fout)}catch(e){}CAP.outT=setTimeout(()=>{if(capRec&&capRec.state!=='inactive')capRec.stop()},CAP.fout*1000+150)}
+/*@@ 34-the-ending */
 /* THE ENDING (Dimitry, 21 Nov): the picture and the recorded sound fade to black; his centered lockup fades in; Dimitry and Chamy move apart, Saïd falls,
    all three leave by the edges of the frame while the CHAMY·XYZ word appears; then black. Only with branding on; a second tap ends at once. */
 const OUTRO=5600;
@@ -4402,6 +4439,7 @@ function capRing(){const b=$('recBtn');if(!b)return;const g=capProg();b.classLis
 function capBtnSync(){const b=$('recBtn');if(!b)return;b.setAttribute('aria-pressed',String(CAP.busy));
   const g=capProg(),t=!CAP.busy?'Record: video, GIF or sound':g&&g.open?'Stop recording':CAP.kind==='aloop'?'Cancel the loop (it ends by itself)':'Stop now (it ends by itself)';b.title=t;b.setAttribute('aria-label',CAP.busy?t:'Record: a video or GIF of the grid, or the sound');
   capRing();if(CAP.busy&&!capRingT)capRingT=setInterval(capRing,200)}
+/*@@ 35-sound */
 /* SOUND (Dimitry, 19 Nov: "no way to export a WAV or MP3 ... a pro export feature at a longer length, or for batches or perfect loops"): the pure audio, as WAV.
    It records what leaves the tool, on the audio thread (an AudioWorklet, so a busy screen cannot drop a sample), as 16 or 24-bit stereo.
    Kinds: take (any length), stems (the mix, each colour, the field, together), loop (N passes through the grid from the top, the tail folded back
@@ -4481,6 +4519,7 @@ function capSheet(k){if(k==='rec')k='cap';if(k==='share')k='notes';CAP.sheet=k;i
   /* the credits card, from the share sheet: full screen with the square, the logos and the QR code */
   try{const body=document.querySelector('#capPop .scap-body');if(body){let b=document.getElementById('capCredit');if(!b){b=document.createElement('button');b.type='button';b.id='capCredit';const ic=$('crBtn')&&$('crBtn').querySelector('svg');b.innerHTML=(ic?ic.outerHTML:'')+'<span>Credits card: full screen, with the QR code</span>';b.onclick=()=>{try{capPop.close()}catch(e){}crSet(true)};body.appendChild(b)}b.hidden=true}}catch(e){}}
 try{capWord();capLock();capCorner()}catch(e){}
+/*@@ 36-the-preview */
 /* THE PREVIEW (Dimitry, 21 Nov: Current shows the size before you shoot): the real frame, branding and all, small, live while the sheet is open, with the size's own name beneath */
 const CAP_WHO={screen:'this screen, as it is',  '16:9':'YouTube, Full HD, video screens','4:5':'Instagram feed post','1:1':'square: Instagram, Facebook, LinkedIn','9:16':'stories, reels, TikTok, Shorts'};
 let capPrevT=0;
@@ -4570,6 +4609,7 @@ addEventListener('resize',()=>{if(capPop.isOpen())popPlace()});
 function popToggle(k){popPlace();if(capPop.isOpen()&&CAP.sheet===k){capPop.close();return}capSheet(k);capPop.open();popPlace();capResult()}
 function capAnOn(){try{if(!CAP_AN&&AC){CAP_AN=AC.createAnalyser();CAP_AN.fftSize=2048;CAP_AN.smoothingTimeConstant=.78;BIN.tap().connect(CAP_AN);CAP_FQ=new Uint8Array(CAP_AN.frequencyBinCount)}}catch(e){}}
 $('recBtn').addEventListener('pointerdown',capAnOn);$('capBtn').addEventListener('pointerdown',capAnOn);
+/*@@ 37-capture */
 /* CAPTURE AND SHARE (Dimitry, 1 Dec 14:53: "the record and share buttons are essentially doing the same thing ... I think the record function that we were doing in Current ... you hit record and you see the screen being recorded for 30 seconds or 60 seconds ... makes a lot of sense here, to capture performance"; he chose: one shutter like Current's; Share sends the piece: this score as a link, Battanboo and its QR, the notes; recording a sound stays in The sounds). Capture: tap takes it at once in the mode last used (video counts in and runs its length, with the ring; a picture is immediate); tap again to stop; hold, right-click or the menu key for the mode, frame, length and marks. Share: a menu. */
 function capShoot(){if(CAP.busy){capStop();return}CAP.mode=CAP.shoot||'video';capSheet('cap');if(CAP.mode==='still')capStill();else if(CAP.mode==='video')capCountIn(capStartVideo);else if(CAP.mode==='gif')capGif();else if(CAP.ak==='loop')aLoops(CAP.abars,1);else if(CAP.ak==='batch')aLoops(CAP.abars,CAP.acount);else aStart(CAP.ak)}
 (function(){const b=$('recBtn');let t=0,held=false;b.onclick=()=>{if(held){held=false;return}capShoot()};
@@ -4631,6 +4671,7 @@ else{try{localStorage.removeItem(KEEP.key)}catch(_){}}
 (function(){const row=$('hpClear')&&$('hpClear').parentNode;if(!row)return;const b=document.createElement('button');b.type='button';b.className='chip';b.id='hpBlank';b.textContent='Start blank';b.title='Forget the saved working state and begin with an empty grid';
   b.onclick=()=>{try{localStorage.removeItem(KEEP.key)}catch(_){}KEEP.off=true;location.reload()};row.appendChild(b)})();
 /* ===== MIDI: any knob or slider on a controller can drive any slider here ===== */
+/*@@ 38-midi-out */
 /* MIDI OUT AND CLOCK (Dimitry, 13 Nov: "add midi out, clock"). Every note the grid plays also goes out as a MIDI note (a channel per colour, or all on 1; drums on 10),
    timed to the sound by the audio clock plus the device's output delay, and the tempo goes out as MIDI clock (24 a beat) with Start and Stop, so a synth, a drum machine or Ableton can follow. Chrome on a Mac or a PC; Safari has no Web MIDI. */
 const MOUT=(function(){
@@ -4792,6 +4833,7 @@ const MIDI=(function(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&on){setOn(false)}});
   render();if(Object.keys(map).length&&navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{acc=a;a.onstatechange=hook;hook()}).catch(()=>{});
   return{map:()=>map,render,msg,controls,setOn,on:()=>on,devs:()=>devs}})();
+/*@@ 39-load-meter */
 /* LOAD METER + MARKS (Dimitry, 12 Nov): a quiet meter between the two right menus (how full the device is: bars lit, amber near the limit, pulsing when notes are being skipped). Tap it to MARK A MOMENT that sounded wrong: nothing else happens, no sound or message, but a snapshot of the engine and every slider is kept (and saved, so a crash cannot lose it) and joins the report. */
 /* BEFORE YOU PERFORM: the checklist in the Index, and a once-per-visit reminder at Play that can be dismissed or switched off (Dimitry, 12 Nov) */
 const PREP=(function(){const ITEMS=[['Airplane mode on','unless the piece needs Wi-Fi or Bluetooth; then turn on only that one. A Bluetooth MIDI controller needs Bluetooth.'],['Quit every other app','especially anything that makes sound or video. Close other browser tabs.'],['Do Not Disturb on','so no notification sounds or lights up in the middle of the piece.'],['Plugged in, and no low-power mode','low-power mode slows the sound engine.'],['Screen set to stay awake','auto-lock off, brightness up.'],['Sound output chosen first','plug in the interface or speakers before opening the page, then check the device volume and the silent switch.'],['Controller tested','tap the MIDI button; it says what it found. Do it before the doors open.'],['Levels checked at performance load','play the loudest passage; read the load meter; try the Self-test report if anything crackles.'],['Guard or No limit chosen on purpose','Guard keeps the sound clean; No limit lets it break.']];
@@ -4845,6 +4887,7 @@ function lineSlOpen(){if(!LSL){LSL=document.createElement('div');LSL.id='lineSl'
  const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('.lsl button');return b};let dn=false,moved=false;l.addEventListener('pointerdown',e=>{dn=true;moved=false/* no pointer capture: it sent the click to the list instead of the button, so with a mouse, trackpad or pen choosing a line-up did nothing (19 Nov) */});l.addEventListener('pointermove',e=>{if(!dn)return;const b=at(e);if(b&&b.dataset.n!==$('arr').value){moved=true;b.click()}});l.addEventListener('pointercancel',()=>{dn=false});l.addEventListener('pointerup',e=>{const was=dn;dn=false;if(was&&(moved||at(e)))setTimeout(lineSlClose,200)});
  LSL.append(l);document.body.appendChild(LSL)}
  lineSlSync();LSL.classList.add('on');lineSlPlace();const cur=LSL.querySelector('[aria-pressed=true]');if(cur)cur.scrollIntoView({block:'nearest'});setTimeout(()=>document.addEventListener('pointerdown',lineSlAway,true),0)}
+/*@@ 40-the-line-up */
 /* THE LINE-UP BUTTON (Dimitry, 17 Nov): beside the dice; its picture is the current line-up, a tap opens the menu of line-ups. */
 (function(){const b=$('lineBtn');if(!b)return;const FALL='<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6M14 7h6M4 12h3M10.5 12h9.5M4 17h9M16.5 17h3.5"/></g>';let last=null;
   function sync(){const n=$('arr').value;if(n===last)return;last=n;const sv=b.querySelector('svg');sv.innerHTML=LUI[n]?'<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+LUI[n]+'</g>':FALL;const nm=LUI[n]?n:(n||'Custom');b.setAttribute('aria-label','Line-up: '+nm+'. Tap to choose another');b.title='The play lines: '+nm+'. Tap to choose another'}
