@@ -204,13 +204,13 @@
       ".snt.snt-in{animation:snt-in .5s cubic-bezier(.16,1,.3,1)}@keyframes snt-in{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}" +
       ".snt.snt-out{opacity:0;pointer-events:none}" +
       ".snt *{box-sizing:border-box}" +
-      ".snt-row{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px}" +
+      ".snt-row{display:flex;align-items:center;gap:4px;padding:1px 3px 1px 12px;white-space:nowrap;min-height:30px}" +
       ".snt-k{display:inline-flex;flex:none;width:16px;height:16px;align-items:center;justify-content:center}" +
       ".snt-kw{flex:none;font:600 9px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin:0 6px 0 4px}" +
-      ".snt-t{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:32px;padding:0 4px 0 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}" +
+      ".snt-t{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:28px;padding:0 4px 0 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}" +
       ".snt-t span{overflow:hidden;text-overflow:ellipsis;min-width:0}" +
       ".snt-t i{font-style:normal;color:#b9c2c5;flex:none}" +
-      ".snt-x{margin-left:auto;flex:none;width:32px;height:32px;padding:0;border:0;background:none;color:#8a9396;font:16px/1 system-ui;cursor:pointer;border-radius:50%}" +
+      ".snt-x{position:relative;margin-left:auto;flex:none;width:28px;height:28px;min-width:0;min-height:0;padding:0;border:0;background:none;color:#8a9396;font:16px/1 system-ui;cursor:pointer;border-radius:50%}.snt-x::after{content:'';position:absolute;inset:-7px}" +
       ".snt button:focus-visible,.snt input:focus-visible,.snt textarea:focus-visible,.snt a:focus-visible{outline:2px solid var(--accent,#55b8c9);outline-offset:2px}" +
       ".snt-b{padding:4px 10px 14px 16px;max-height:min(calc(100dvh - 110px - env(safe-area-inset-top,0px)),560px);overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;white-space:normal;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:10px;align-content:start}" +
       ".snt-b[hidden]{display:none}" +
