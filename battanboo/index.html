@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261204202749";window.__VERSION__="0.9.163";window.__NOTES__=[{"v": "0.9.163", "date": "4 Dec 2026", "items": [{"kind": "", "text": "**The padlock row lifts above the performance bar.** With the bar sitting on the grid's top line it covered the column padlocks; the row and its two corner buttons now sit just above it, still lined up with the columns."}]}]</script>
+<script>window.__BUILD__="20261205005621";window.__VERSION__="0.9.164";window.__NOTES__=[{"v": "0.9.164", "date": "4 Dec 2026", "items": [{"kind": "", "text": "**MIDI now runs on the studio's shared MIDI module**, the same one behind the new Grain and Chord benches, so a controller learned in one place will work the same way everywhere. Nothing changes in how you use it here: hold the MIDI button to map, pads in order, a controller per device. Every mapping you already made carries over."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -1008,7 +1008,7 @@ html.nolimit #mLoad .lb.on{fill:#d9663f}.bedglow{position:absolute;width:42%;asp
 <script src="surface/selftest.js"></script><script src="surface/size.js"></script><script>try{SurfaceSize.init({min:46,max:46,vw:9,vh:9,finger:46,ref:46})}catch(e){}</script>
 <script src="surface/surround.js"></script>
 <script src="surface/links.js"></script><script src="surface/files.js" charset="utf-8"></script><script src="surface/code.js" charset="utf-8"></script>
-<script src="surface/reset.js"></script><script src="surface/slidermorph.js"></script><script src="surface/panelsec.js"></script><script src="surface/install.js"></script><script src="surface/notice.js"></script><script src="surface/words.js"></script>
+<script src="surface/reset.js"></script><script src="surface/slidermorph.js"></script><script src="surface/panelsec.js"></script><script src="surface/install.js"></script><script src="surface/notice.js"></script><script src="surface/words.js"></script><script src="surface/midi.js"></script>
 <div id="capLive" class="clive" hidden role="status"><i></i><span id="capLiveT"></span><button type="button" id="capLiveX">stop</button></div><div id="capPop" class="cpop" hidden></div>
 <script>
 (function(){
@@ -4729,12 +4729,17 @@ const MIDI=(function(){
      on = every mapping shown, the unmapped left blank. A mapping is device|channel|CC, so two controllers can share numbers; '*' (a
      mapping made before devices were named) hears any device. Several devices can be switched on at once. */
   const KM='battanboo.midimap',KD='battanboo.mididev',box=$('midiBox');if(!box)return null;
-  let map={},off={},acc=null,learnId=null,devs=[],seen='',msgNote='',on=false,raf=0,cov=0;const lastAt={};
-  const save=()=>{try{localStorage.setItem(KM,JSON.stringify(map))}catch(_){}};
-  try{map=JSON.parse(localStorage.getItem(KM)||'{}')}catch(_){}
-  try{off=JSON.parse(localStorage.getItem(KD)||'{}')||{}}catch(_){}
-  (()=>{let ch=false;Object.keys(map).forEach(k=>{if(k.indexOf('|')<0){const[c,n]=k.split(':');map['*|'+c+'|'+n]=map[k];delete map[k];ch=true}});
-    try{const o=JSON.parse(localStorage.getItem('battanboo.xfcc')||'null');if(o&&!Object.values(map).some(m=>m.id==='xf')){map['*|'+o.ch+'|'+o.cc]={id:'xf'};localStorage.removeItem('battanboo.xfcc');ch=true}}catch(_){}if(ch)save()})();
+  /* the engine (parsing, learning, pads in order, devices, storage) is the kit's SurfaceMIDI (4 Dec, "Shared midi yes!"),
+     mounted on the same storage keys, so every mapping made before carries over; what stays here is how Battanboo shows it */
+  let msgNote='',on=false,raf=0,cov=0;
+  const M=window.SurfaceMIDI;
+  const map=()=>M.map(),save=()=>M.save(),learnId=()=>M.learning(),seqO=()=>M.order(),devs=()=>M.devices(),acc=()=>M.connected(),seen=()=>M.seen();
+  M.mount({store:KM,devStore:KD,perDevice:true,controls:()=>controls(),
+    onSeen:t=>{box.querySelectorAll('.mseen').forEach(e=>{e.textContent=t});panelSeen()},
+    onActivity:()=>{const mb=$('mMidi');if(mb){mb.classList.add('act');clearTimeout(mb._t);mb._t=setTimeout(()=>mb.classList.remove('act'),420)}},
+    onDevices:(d,changed)=>{setTimeout(()=>{const mb=$('mMidi');if(mb)mb.classList.toggle('link',d.length>0)},0);if(hkd&&changed){const st=$('status');if(st)st.textContent=d.length?'MIDI: '+d.map(x=>x.name).join(', ')+' connected.':'MIDI: the controller was disconnected. Tap the MIDI button to look again.'}hkd=true;if(box.isConnected)render();panelRender()},
+    onLearned:e=>{if(!e.done){render();paintAll();seqSay();return}$('status').textContent=e.inOrder?'Pads in order: done. Every pad has its button.':(e.label||'Control')+' is on '+M.describe(e.key,1)+'.';render();paintAll()}});
+  (()=>{try{const o=JSON.parse(localStorage.getItem('battanboo.xfcc')||'null');if(o&&!Object.values(map()).some(m=>m.id==='xf')){map()['*|'+o.ch+'|'+o.cc]={id:'xf'};localStorage.removeItem('battanboo.xfcc');save()}}catch(_){}})();
   const nudge=(c)=>v=>{v=clamp(v,0,1);if(c.local){c.set(v);padPaint(c,clamp(c.get(),0,1))}else setCtl(c.id,v,true)};
   const controls=()=>{const L=[{id:'xf',label:'Crossfader: grid to field',set:v=>{XF.set(v);recCtl('xf',XF.X.x)}}];
     L.push({id:'hab:morph',label:'Character morph: 1 to 2',set:v=>mzSet(clamp(v,0,1)),c:{el:MZ.ui&&MZ.ui.sl&&MZ.ui.sl.isConnected?MZ.ui.sl:null}});
@@ -4751,49 +4756,35 @@ const MIDI=(function(){
   const colTog=(k,v)=>{const b=document.querySelectorAll('#mxCh .'+k)[v];if(b){b.click();return}if(k==='bM')S.mix.mute[v]=!S.mix.mute[v];else{const on=!S.mix.solo[v];S.mix.solo.fill(false);S.mix.solo[v]=on}mixDim()};
   /* pads in order: hit 16 pads one after another and they become the 16 most-used buttons (a preset for any pad controller, the Sway included, without knowing its numbers) */
   const PADS=['act:play','act:prev','act:next','act:roll','act:rec','act:clrTake','act:tap','act:mLoad','mute:0','mute:1','mute:2','mute:3','mute:4','mute:5','mute:6','mute:7','solo:0','solo:1','solo:2','solo:3','act:fldM','act:xfGrid','act:xfFld','act:spk'];   /* the first 16 that exist: fewer colours leave room for solos and the field */
-  let seq=null,seqI=0;const prevV={};
   const srcOf=k=>k.split('|')[2],numOf=n=>n==='pb'?'PB':n==='at'?'AT':n[0]==='n'?n.slice(1):n,kindOf=n=>n==='pb'?'Bend':n==='at'?'Pressure':n[0]==='n'?'Note':'CC';
-  const seqSay=()=>{if(!seq)return;$('status').textContent='Hit the pad for '+label(seq[seqI])+' ('+(seqI+1)+' of '+seq.length+'). Tap the button again to stop.'};
-  const seqStart=async()=>{if(seq){seq=null;learnId=null;$('status').textContent='Pads in order: stopped.';render();paintAll();return}if(!acc)await connect();if(!acc)return;const have=new Set(controls().map(c=>c.id));seq=PADS.filter(id=>have.has(id)).slice(0,16);if(!seq.length){seq=null;return}seqI=0;learnId=seq[0];render();paintAll();seqSay()};
+  const seqSay=()=>{const o=seqO();if(!o)return;$('status').textContent='Hit the pad for '+label(o.id)+' ('+(o.i+1)+' of '+o.n+'). Tap the button again to stop.'};
+    const seqStart=async()=>{if(seqO()){M.cancel();$('status').textContent='Pads in order: stopped.';render();paintAll();return}if(!acc())await connect();if(!acc())return;const have=new Set(controls().map(c=>c.id));const ids=PADS.filter(id=>have.has(id)).slice(0,16);if(!ids.length)return;M.learnInOrder(ids);render();paintAll();seqSay()};
   const elsOf=L=>{if(L.id==='xf'){const e=$('xfTrack');return e?[e]:[]}if(L.press)return L.el?[L.el]:[];return L.c?[L.c.el,L.c.el2,L.c.el3].filter(Boolean):[]};
-  const keyOf=id=>Object.keys(map).find(k=>map[k].id===id);
-  const devName=k=>{const d=k.split('|')[0],x=devs.find(y=>y.id===d);return x?x.name:(map[k]&&map[k].dn)||''};
+  const keyOf=id=>M.keyOf(id);
+  const devName=k=>{const d=k.split('|')[0],x=devs().find(y=>y.id===d);return x?x.name:(map()[k]&&map()[k].dn)||''};
   const shortN=n=>String(n||'').replace(/\b(midi|usb|device|controller)\b/ig,'').replace(/\s+/g,' ').trim().slice(0,12);
   const nice=(k,full)=>{const[d,c,n]=k.split('|'),dn=d==='*'||!full?'':shortN(devName(k));return kindOf(n)+(n==='pb'||n==='at'?'':' '+numOf(n))+' · ch '+(+c+1)+(dn?' · '+dn:'')};
   const TW=['xf','loc:fld','ctl:vol','ctl:tone','ctl:air','ctl:space','ctl:morph','ctl:holds','col:0','col:1','col:2','col:3','col:4','col:5','col:6','col:7'];
-  const msg=(inp,m)=>{if(!m){m=inp;inp={id:'*',name:''}}const[st,d1,d2]=m.data,t=st&0xf0;if(off[inp.id])return;
-    let src,val=0,dn=false,up=false;
-    if(t===0xb0){src=''+d1;val=d2/127}else if(t===0x90&&d2>0){src='n'+d1;val=d2/127;dn=true}else if(t===0x80||t===0x90){src='n'+d1;up=true}
-    else if(t===0xe0){src='pb';val=((d2<<7)|d1)/16383}else if(t===0xd0){src='at';val=d1/127}else return;
-    {const mb=$('mMidi');if(mb){mb.classList.add('act');clearTimeout(mb._t);mb._t=setTimeout(()=>mb.classList.remove('act'),420)}}
-    const ch=st&15,dk=inp.id+'|'+ch+'|'+src,ak='*|'+ch+'|'+src;lastAt[inp.id]=performance.now();
-    if(!up){seen='Last heard: '+nice(dk,1)+' = '+(src==='pb'?Math.round(val*16383):Math.round(val*127));box.querySelectorAll('.mseen').forEach(e=>{e.textContent=seen});panelSeen()}
-    if(learnId){if(up)return;const L=controls().find(x=>x.id===learnId);if(L&&!L.press&&src[0]==='n')return;   /* a pad cannot hold a slider; move a knob */
-      Object.keys(map).forEach(k=>{if(map[k].id===learnId||k===dk||k===ak)delete map[k]});map[dk]={id:learnId,dn:inp.name||''};save();prevV[dk]=val;
-      if(seq&&++seqI<seq.length){learnId=seq[seqI];render();paintAll();seqSay();return}
-      const was=!!seq;seq=null;learnId=null;$('status').textContent=was?'Pads in order: done. Every pad has its button.':(L?L.label:'Control')+' is on '+nice(dk,1)+'.';render();paintAll();return}
-    const mm=map[dk]||map[ak];if(!mm)return;const c=controls().find(x=>x.id===mm.id);if(!c)return;
-    if(c.press){if(src[0]==='n'){if(dn)c.press()}else{const w=prevV[dk]||0;prevV[dk]=val;if(val>=.5&&w<.5)c.press()}return}
-    if(!up&&src[0]!=='n')c.set(val)};
-  const hook=()=>{if(!acc)return;const was=devs.map(d=>d.name).join('|');devs=[];setTimeout(()=>{const mb=$('mMidi');if(mb)mb.classList.toggle('link',devs.length>0)},0);acc.inputs.forEach(i=>{i.onmidimessage=m=>msg(i,m);devs.push({id:i.id,name:i.name||'Controller'})});{const now=devs.map(d=>d.name).join('|');if(hkd&&now!==was){const st=$('status');if(st)st.textContent=devs.length?'MIDI: '+devs.map(d=>d.name).join(', ')+' connected.':'MIDI: the controller was disconnected. Tap the MIDI button to look again.'}hkd=true}if(box.isConnected)render();panelRender()};
+  const msg=(inp,m)=>M.feed(m||inp,m?inp:null);   /* kept for tests and callers: the kit does the work */
   let hkd=false;
+  const hook=()=>M.start().catch(()=>{});
   const connect=async()=>{if(!navigator.requestMIDIAccess){msgNote='This browser has no MIDI. Chrome on a Mac or a PC has it; Safari on an iPhone or iPad does not.';render();panelRender();return}
-    try{if(!acc){acc=await navigator.requestMIDIAccess();acc.onstatechange=hook}hook();msgNote=devs.length?'':'No controller found. Plug one in; it will appear here.'}catch(e){msgNote='MIDI was not allowed. Allow it in the browser, then try again.'}render();panelRender()};
+    try{const d=await M.start();msgNote=d.length?'':'No controller found. Plug one in; it will appear here.'}catch(e){msgNote='MIDI was not allowed. Allow it in the browser, then try again.'}render();panelRender()};
   /* ---- the overlays ---- */
   const layer=document.createElement('div');layer.id='midiLayer';layer.hidden=true;document.body.appendChild(layer);
   const panel=document.createElement('div');panel.id='midiPanel';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','MIDI learn');document.body.appendChild(panel);
   const ov=new Map();let hue=0;const hueOf={};
   const hz=id=>hueOf[id]!=null?hueOf[id]:(hueOf[id]=(hue+=47)%360);
   const label=id=>{const L=controls().find(x=>x.id===id);return L?L.label:id};
-  function paintNode(o){const k=keyOf(o.id),n=o.node;n.classList.toggle('m',!!k);n.classList.toggle('sel',learnId===o.id);
-    n.firstChild.textContent=learnId===o.id?'…':k?numOf(srcOf(k)):'';n.children[1].textContent=learnId===o.id?(o.press?'hit a pad':'move a knob'):k?(kindOf(srcOf(k)).toLowerCase()+' · ch '+(+k.split('|')[1]+1)+(k.split('|')[0]==='*'?'':' · '+shortN(devName(k)))):'';n.lastChild.hidden=!k||learnId===o.id;
+  function paintNode(o){const k=keyOf(o.id),n=o.node;n.classList.toggle('m',!!k);n.classList.toggle('sel',learnId()===o.id);
+    n.firstChild.textContent=learnId()===o.id?'…':k?numOf(srcOf(k)):'';n.children[1].textContent=learnId()===o.id?(o.press?'hit a pad':'move a knob'):k?(kindOf(srcOf(k)).toLowerCase()+' · ch '+(+k.split('|')[1]+1)+(k.split('|')[0]==='*'?'':' · '+shortN(devName(k)))):'';n.lastChild.hidden=!k||learnId()===o.id;
     n.setAttribute('aria-label',(k?label(o.id)+' is on '+nice(k)+'. Tap to map it again.':o.press?'Map '+label(o.id)+' to a pad or button. Tap, then hit the pad.':'Map '+label(o.id)+' to a MIDI knob. Tap, then move the knob.'))}
   function paintAll(){ov.forEach(paintNode);panelRender()}
   function sync(){const want=new Map();controls().forEach(L=>elsOf(L).forEach(e=>want.set(e,L.id)));
     ov.forEach((o,e)=>{if(!want.has(e)){o.node.remove();ov.delete(e)}});
     want.forEach((id,e)=>{let o=ov.get(e);if(!o){const n=document.createElement('button');n.type='button';n.className='mo';n.style.setProperty('--mh',hz(id));n.innerHTML='<b></b><small></small><i class="mx" role="button" aria-label="Unmap" title="Unmap">×</i>';
-      o={id,node:n,ok:false,press:!!(controls().find(x=>x.id===id)||{}).press};n.onclick=ev=>{if(ev.target.classList.contains('mx')){const k=keyOf(o.id);if(k){delete map[k];save();paintAll();render()}return}
-        if(!acc)connect();learnId=learnId===o.id?null:o.id;seq=null;$('status').textContent=learnId?(o.press?'Hit a pad or button for ':'Move a knob or slider for ')+label(o.id)+'.':'';paintAll()};
+      o={id,node:n,ok:false,press:!!(controls().find(x=>x.id===id)||{}).press};n.onclick=ev=>{if(ev.target.classList.contains('mx')){const k=keyOf(o.id);if(k){delete map()[k];save();paintAll();render()}return}
+        if(!acc())connect();M.learn(o.id);$('status').textContent=learnId()?(o.press?'Hit a pad or button for ':'Move a knob or slider for ')+label(o.id)+'.':'';paintAll()};
       layer.appendChild(n);ov.set(e,o);paintNode(o)}o.id=id});
     ov.forEach((o,e)=>{const r=e.getBoundingClientRect();let ok=false;if(r.width>4&&r.height>4){const x=r.left+r.width/2,y=r.top+r.height/2;
       if(x>=0&&y>=0&&x<innerWidth&&y<innerHeight){const f=document.elementsFromPoint(x,y).find(z=>!layer.contains(z)&&!panel.contains(z));ok=!f||e.contains(f)||f.contains(e)}}o.ok=ok})}
@@ -4804,45 +4795,45 @@ const MIDI=(function(){
   let hudOpened=false;
   function setOn(v){on=!!v;if(on&&!hudEl.classList.contains('on')){hudShow(true);hudOpened=true}else if(!on&&hudOpened){hudOpened=false;hudShow(false)}layer.hidden=panel.hidden=!on;document.documentElement.classList.toggle('midilearn',on);
     ['mMidi','xfMidi'].forEach(i=>{const b=$(i);if(b)b.setAttribute('aria-pressed',String(on))});
-    if(on){if(!acc&&navigator.requestMIDIAccess)connect();cov=0;panelRender();if(!raf)raf=requestAnimationFrame(tick);$('status').textContent='MIDI is on: tap a shape, then move a knob or hit a pad. Tap MIDI again when you are done.'}else{learnId=null;seq=null;ov.forEach(o=>paintNode(o));$('status').textContent='MIDI: the mappings are kept and work. Tap MIDI to see or change them.'}}
-  const panelSeen=()=>{const s=panel.querySelector('.mseen');if(s)s.textContent=seen||'Move a knob to see its number here.'};
+    if(on){if(!acc()&&navigator.requestMIDIAccess)connect();cov=0;panelRender();if(!raf)raf=requestAnimationFrame(tick);$('status').textContent='MIDI is on: tap a shape, then move a knob or hit a pad. Tap MIDI again when you are done.'}else{M.cancel();ov.forEach(o=>paintNode(o));$('status').textContent='MIDI: the mappings are kept and work. Tap MIDI to see or change them.'}}
+  const panelSeen=()=>{const s=panel.querySelector('.mseen');if(s)s.textContent=seen()||'Move a knob to see its number here.'};
   function panelRender(){if(!on)return;panel.innerHTML='';
-    const h=document.createElement('div');h.className='mph';h.innerHTML='<b>MIDI learn</b>';const hr=document.createElement('span');hr.className='mpr';const nn=document.createElement('span');nn.textContent=Object.keys(map).length+' mapped';const cl=document.createElement('button');cl.type='button';cl.className='chip';cl.textContent='Clear all';cl.onclick=()=>{map={};save();learnId=null;paintAll();render()};const dn=document.createElement('button');dn.type='button';dn.className='chip';dn.textContent='Done';dn.onclick=()=>setOn(false);const xx=document.createElement('button');xx.type='button';xx.className='chip';xx.textContent='\u2715';xx.setAttribute('aria-label','Close MIDI learn');xx.style.minWidth='34px';xx.onclick=()=>setOn(false);hr.append(nn,cl,dn,xx);h.appendChild(hr);panel.appendChild(h);
-    const p=document.createElement('p');p.className='mps';p.textContent=learnId?((controls().find(x=>x.id===learnId)||{}).press?'Hit a pad or button for: ':'Move a knob or slider for: ')+label(learnId)+(seq?' ('+(seqI+1)+' of '+seq.length+')':''):'Tap a coloured shape, then move a knob or hit a pad. A number inside it means it is mapped.';panel.appendChild(p);
+    const h=document.createElement('div');h.className='mph';h.innerHTML='<b>MIDI learn</b>';const hr=document.createElement('span');hr.className='mpr';const nn=document.createElement('span');nn.textContent=Object.keys(map()).length+' mapped';const cl=document.createElement('button');cl.type='button';cl.className='chip';cl.textContent='Clear all';cl.onclick=()=>{M.forget();paintAll();render()};const dn=document.createElement('button');dn.type='button';dn.className='chip';dn.textContent='Done';dn.onclick=()=>setOn(false);const xx=document.createElement('button');xx.type='button';xx.className='chip';xx.textContent='\u2715';xx.setAttribute('aria-label','Close MIDI learn');xx.style.minWidth='34px';xx.onclick=()=>setOn(false);hr.append(nn,cl,dn,xx);h.appendChild(hr);panel.appendChild(h);
+    const p=document.createElement('p');p.className='mps';p.textContent=learnId()?((controls().find(x=>x.id===learnId())||{}).press?'Hit a pad or button for: ':'Move a knob or slider for: ')+label(learnId())+(seqO()?' ('+(seqO().i+1)+' of '+seqO().n+')':''):'Tap a coloured shape, then move a knob or hit a pad. A number inside it means it is mapped.';panel.appendChild(p);
     const dv=document.createElement('div');dv.className='mpd';
     if(!navigator.requestMIDIAccess){const s=document.createElement('span');s.textContent='No MIDI in this browser (Chrome on a Mac or a PC has it).';dv.appendChild(s)}
-    else if(!acc){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Connect MIDI';b.onclick=connect;dv.appendChild(b);if(msgNote){const s=document.createElement('span');s.textContent=msgNote;dv.appendChild(s)}}
-    else if(!devs.length){const s=document.createElement('span');s.textContent=msgNote||'No controller found. Plug one in; it will appear here.';dv.appendChild(s)}
-    else devs.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='chip dv';b.textContent=d.name;b.setAttribute('aria-pressed',String(!off[d.id]));b.title='Use '+d.name+' for mapping and playing. Switch several on to use more than one controller.';
-      b.onclick=()=>{if(off[d.id])delete off[d.id];else off[d.id]=1;try{localStorage.setItem(KD,JSON.stringify(off))}catch(_){}panelRender();render()};dv.appendChild(b)});
+    else if(!acc()){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Connect MIDI';b.onclick=connect;dv.appendChild(b);if(msgNote){const s=document.createElement('span');s.textContent=msgNote;dv.appendChild(s)}}
+    else if(!devs().length){const s=document.createElement('span');s.textContent=msgNote||'No controller found. Plug one in; it will appear here.';dv.appendChild(s)}
+    else devs().forEach(d=>{const b=document.createElement('button');b.type='button';b.className='chip dv';b.textContent=d.name;b.setAttribute('aria-pressed',String(d.on));b.title='Use '+d.name+' for mapping and playing. Switch several on to use more than one controller.';
+      b.onclick=()=>{M.deviceOn(d.id,!d.on);panelRender();render()};dv.appendChild(b)});
     panel.appendChild(dv);
-    const s=document.createElement('p');s.className='mseen';s.textContent=seen||'Move a knob to see its number here.';panel.appendChild(s);
+    const s=document.createElement('p');s.className='mseen';s.textContent=seen()||'Move a knob to see its number here.';panel.appendChild(s);
   }
   /* ---- the MIDI pane: the overview ---- */
   function render(){const L=controls(),can=!!navigator.requestMIDIAccess;box.innerHTML='';
     const top=document.createElement('div');top.className='mtop';
-    const cb=document.createElement('button');cb.type='button';cb.className='chip';cb.textContent=acc&&devs.length?'Connected':'Connect MIDI';cb.setAttribute('aria-pressed',String(!!(acc&&devs.length)));cb.onclick=connect;top.appendChild(cb);
+    const cb=document.createElement('button');cb.type='button';cb.className='chip';cb.textContent=acc()&&devs().length?'Connected':'Connect MIDI';cb.setAttribute('aria-pressed',String(!!(acc()&&devs().length)));cb.onclick=connect;top.appendChild(cb);
     const lb0=document.createElement('button');lb0.type='button';lb0.className='chip';lb0.textContent='Map on the controls';lb0.setAttribute('aria-pressed',String(on));lb0.title='Show a shape over every control a knob can move; tap one, move a knob';lb0.onclick=()=>{setOn(!on);render()};top.appendChild(lb0);
-    const dv=document.createElement('span');dv.className='mdev';dv.textContent=!can?'No MIDI in this browser (Chrome on a Mac or a PC has it).':devs.length?devs.map(d=>d.name+(off[d.id]?' (off)':'')).join(' · '):(msgNote||'Tap Connect, then allow MIDI.');top.appendChild(dv);box.appendChild(top);try{box.appendChild(MOUT.ui(render))}catch(e){}
-    const sn=document.createElement('p');sn.className='ahint mseen';sn.textContent=seen||'Move any knob to see its number here.';box.appendChild(sn);
+    const dv=document.createElement('span');dv.className='mdev';dv.textContent=!can?'No MIDI in this browser (Chrome on a Mac or a PC has it).':devs().length?devs().map(d=>d.name+(d.on?'':' (off)')).join(' · '):(msgNote||'Tap Connect, then allow MIDI.');top.appendChild(dv);box.appendChild(top);try{box.appendChild(MOUT.ui(render))}catch(e){}
+    const sn=document.createElement('p');sn.className='ahint mseen';sn.textContent=seen()||'Move any knob to see its number here.';box.appendChild(sn);
     const pr=document.createElement('div');pr.className='chips';
-    const tw=document.createElement('button');tw.type='button';tw.className='chip';tw.textContent='MIDI Fighter Twister: 16 knobs';tw.title='Knobs 1 to 16 (CC 0 to 15, channel 1): crossfader, field, volume, tone, air, space, morph, holds, then colours 1 to 8. Check the numbers with the line above; Learn fixes any that differ.';tw.onclick=()=>{Object.keys(map).forEach(k=>delete map[k]);TW.forEach((id,i)=>{map['*|0|'+i]={id}});save();render();paintAll();$('status').textContent='Twister layout set: knobs 1 to 16.'};pr.appendChild(tw);
-    const pd=document.createElement('button');pd.type='button';pd.className='chip';pd.textContent=seq?'Stop pads in order':'Pads in order: 16';pd.setAttribute('aria-pressed',String(!!seq));pd.title='Hit 16 pads one after another: play, previous, next, dice, record, clear the loop, tap tempo, mark, then mute for each colour (with fewer colours: solos and the field fill the rest). Works with any pad controller.';pd.onclick=seqStart;pr.appendChild(pd);
-    const cl=document.createElement('button');cl.type='button';cl.className='chip';cl.textContent='Clear all';cl.onclick=()=>{map={};save();learnId=null;seq=null;render();paintAll()};pr.appendChild(cl);box.appendChild(pr);
+    const tw=document.createElement('button');tw.type='button';tw.className='chip';tw.textContent='MIDI Fighter Twister: 16 knobs';tw.title='Knobs 1 to 16 (CC 0 to 15, channel 1): crossfader, field, volume, tone, air, space, morph, holds, then colours 1 to 8. Check the numbers with the line above; Learn fixes any that differ.';tw.onclick=()=>{const nm={};TW.forEach((id,i)=>{nm['*|0|'+i]={id}});M.setMap(nm);render();paintAll();$('status').textContent='Twister layout set: knobs 1 to 16.'};pr.appendChild(tw);
+    const pd=document.createElement('button');pd.type='button';pd.className='chip';pd.textContent=seqO()?'Stop pads in order':'Pads in order: 16';pd.setAttribute('aria-pressed',String(!!seqO()));pd.title='Hit 16 pads one after another: play, previous, next, dice, record, clear the loop, tap tempo, mark, then mute for each colour (with fewer colours: solos and the field fill the rest). Works with any pad controller.';pd.onclick=seqStart;pr.appendChild(pd);
+    const cl=document.createElement('button');cl.type='button';cl.className='chip';cl.textContent='Clear all';cl.onclick=()=>{M.forget();render();paintAll()};pr.appendChild(cl);box.appendChild(pr);
     const ul=document.createElement('div');ul.className='mlist';
     let hd=false;L.forEach(c=>{if(c.press&&!hd){hd=true;const h=document.createElement('p');h.className='ahint';h.textContent='Buttons and pads: a pad, a key or a button presses these.';ul.appendChild(h)}const k=keyOf(c.id),row=document.createElement('div');row.className='mirow';
       const nm=document.createElement('span');nm.className='mn';nm.textContent=c.label;
-      const bd=document.createElement('span');bd.className='mb2';bd.textContent=learnId===c.id?(c.press?'Hit a pad…':'Move a knob…'):k?nice(k):'not mapped';if(!k)bd.classList.add('none');
-      const lb=document.createElement('button');lb.type='button';lb.className='chip';lb.textContent='Learn';lb.setAttribute('aria-pressed',String(learnId===c.id));lb.onclick=async()=>{if(learnId===c.id){learnId=null;render();paintAll();return}if(!acc)await connect();if(!acc)return;learnId=c.id;render();paintAll();seq=null;$('status').textContent=(c.press?'Hit the pad or button for ':'Move the knob or slider for ')+c.label+'.'};
-      const xb=document.createElement('button');xb.type='button';xb.className='chip';xb.textContent='×';xb.setAttribute('aria-label','Unmap '+c.label);xb.disabled=!k;xb.onclick=()=>{delete map[keyOf(c.id)];save();render();paintAll()};
+      const bd=document.createElement('span');bd.className='mb2';bd.textContent=learnId()===c.id?(c.press?'Hit a pad…':'Move a knob…'):k?nice(k):'not mapped';if(!k)bd.classList.add('none');
+      const lb=document.createElement('button');lb.type='button';lb.className='chip';lb.textContent='Learn';lb.setAttribute('aria-pressed',String(learnId()===c.id));lb.onclick=async()=>{if(learnId()===c.id){M.cancel();render();paintAll();return}if(!acc())await connect();if(!acc())return;M.learn(c.id);render();paintAll();$('status').textContent=(c.press?'Hit the pad or button for ':'Move the knob or slider for ')+c.label+'.'};
+      const xb=document.createElement('button');xb.type='button';xb.className='chip';xb.textContent='×';xb.setAttribute('aria-label','Unmap '+c.label);xb.disabled=!k;xb.onclick=()=>{M.unbind(c.id);render();paintAll()};
       row.append(nm,bd,lb,xb);ul.appendChild(row)});box.appendChild(ul)}
   /* the buttons: bottom right of every heads-up display, and by the crossfader */
   (function(){    const rb=$('railBot'),fm=$('mForm');if(rb){const b=document.createElement('button');b.type='button';b.id='mMidi';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','MIDI learn: map knobs and sliders to the controls');b.title='MIDI learn: show every control a knob can move, tap one, move a knob';
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10.2 21.4v-2h3.6v2"/><circle cx="6.6" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.2" cy="8.2" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="6.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12" r="1" fill="currentColor" stroke="none"/></svg>';let hT=0,held=false;
       const quiet=async()=>{const st=$('status'),say=t=>{if(st)st.textContent=t};b.classList.add('act');setTimeout(()=>b.classList.remove('act'),420);
         if(!navigator.requestMIDIAccess){say('MIDI: this browser has none. Chrome on a Mac or a PC has it; Safari on an iPhone or iPad does not.');return}
-        try{/* ask again every time: that is what revives a controller the browser dropped */const a2=await navigator.requestMIDIAccess();if(acc&&acc!==a2)acc.onstatechange=null;acc=a2;acc.onstatechange=hook;hkd=false;hook();hkd=true;
-          say(devs.length?'MIDI: '+devs.map(d=>d.name).join(', ')+' connected. Hold the button to map knobs.':'MIDI: no controller found. Plug it in and tap again. Nothing else changed.')}
+        try{/* ask again every time: that is what revives a controller the browser dropped */hkd=false;await M.start({again:true});hkd=true;
+          say(devs().length?'MIDI: '+devs().map(d=>d.name).join(', ')+' connected. Hold the button to map knobs.':'MIDI: no controller found. Plug it in and tap again. Nothing else changed.')}
         catch(e){say('MIDI was not allowed. Allow it in the browser, then tap again.')}};
       b.addEventListener('pointerdown',()=>{held=false;clearTimeout(hT);hT=setTimeout(()=>{held=true;setOn(true)},550)});
       ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>clearTimeout(hT)));
@@ -4851,8 +4842,8 @@ const MIDI=(function(){
       rb.insertBefore(b,fm?fm.nextSibling:null)}
   })();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&on){setOn(false)}});
-  render();if(Object.keys(map).length&&navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{acc=a;a.onstatechange=hook;hook()}).catch(()=>{});
-  return{map:()=>map,render,msg,controls,setOn,on:()=>on,devs:()=>devs}})();
+  render();if(Object.keys(map()).length&&navigator.requestMIDIAccess)M.start().catch(()=>{});
+  return{map:()=>map(),render,msg,controls,setOn,on:()=>on,devs:()=>devs()}})();
 /*@@ 39-load-meter */
 /* LOAD METER + MARKS (Dimitry, 12 Nov): a quiet meter between the two right menus (how full the device is: bars lit, amber near the limit, pulsing when notes are being skipped). Tap it to MARK A MOMENT that sounded wrong: nothing else happens, no sound or message, but a snapshot of the engine and every slider is kept (and saved, so a crash cannot lose it) and joins the report. */
 /* BEFORE YOU PERFORM: the checklist in the Index, and a once-per-visit reminder at Play that can be dismissed or switched off (Dimitry, 12 Nov) */
