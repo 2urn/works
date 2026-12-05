@@ -65,7 +65,9 @@
       "html[data-words=learn] :is(:focus-visible,:active) .sw-w.sw-known{opacity:1!important;transition:opacity .12s ease!important}\n" +
       /* the chosen one of a set names itself (Dimitry, 31 Oct 22:17: the lit "Beats" segment showed an icon and an empty pill,
          its learned word faded to nothing): a checked radio or a selected tab keeps its word; the others still learn away */
-      "html[data-words=learn] :is([role=radio][aria-checked=true],[role=tab][aria-selected=true])>.sw-w.sw-known{opacity:1!important}\n" +
+      /* any selected control counts, with or without role=tab (Dimitry, 5 Dec: Battanboo's heads-up tabs are buttons with
+         aria-selected, and the open pane's name faded to an empty gap) */
+      "html[data-words=learn] :is([role=radio][aria-checked=true],[aria-selected=true])>.sw-w.sw-known{opacity:1!important}\n" +
       /* hover only where there is a real pointer: a touch screen keeps the last tapped control "hovered" */
       "@media (hover:hover){html[data-words=learn] :hover>.sw-known,html[data-words=learn] :hover>*>.sw-known{opacity:1!important;transition:opacity .12s ease!important}}\n" +
       "@media (prefers-reduced-motion:reduce){html[data-words=learn] .sw-known{transition:none!important}}";
