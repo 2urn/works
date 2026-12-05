@@ -13,6 +13,7 @@
 html.dark{--paper:#121314;--ink:#ecebe6;--muted:#9a9a94;--line:#2c2d2f;--accent:#ffcc00;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#cred{flex:1 0 100%;order:-1;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}#cred b{font-size:20px;font-weight:600;letter-spacing:.01em}#cred span{font-size:14px;opacity:.75}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
 h1{margin:0;font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
 .st{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -39,6 +40,7 @@ html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
 </head>
 <body>
 <header>
+  <p id="cred" hidden><b id="crT"></b><span id="crB"></span></p>
   <h1 id="ttl">Score</h1><span class="st" id="st" aria-live="polite">Waiting for the instrument…</span><span class="sp"></span>
   <label>Part <select id="part" aria-label="Which part to show"><option value="">All parts</option></select></label>
   <label>Size <select id="size" aria-label="Size of the notation"><option value="0.8">Small</option><option value="1" selected>Medium</option><option value="1.3">Large</option><option value="1.7">Stand</option></select></label>
@@ -78,6 +80,8 @@ html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
     else if(m.type==='bye'){$('st').textContent='The instrument closed or reloaded. This window reconnects when it opens again.'}
     /* the instrument came back (a reload, an update, a reset) or answers a hello with nothing playing: say hello again
        so it resends, and say we are connected (Dimitry, 5 Dec 13:40: "the score screen lost connection") */
+    /* the piece's title and composer, at the top (Battanboo 5 Dec: "title + composer at top" of the players' window) */
+    else if(m.type==='credits'){var t=String(m.title||'').slice(0,120),by=String(m.by||'').slice(0,120);$('cred').hidden=!(t||by);$('crT').textContent=t;$('crB').textContent=by;if(t)document.title=t+(by?' · '+by:'')}
     else if(m.type==='hi'){L.post({type:'hello'});if(!NOW)$('st').textContent='Connected. Start the music and the score appears.'}
     else if(m.type==='ready'){if(!NOW||!m.playing)$('st').textContent=m.playing?'Connected. The next pass appears as it starts.':'Connected. Start the music and the score appears.'}});
   SurfaceScore.ready().then(function(){L.post({type:'hello'});render()},function(e){$('nowSheet').innerHTML='<div class="wait">The notation could not load: '+e.message+'</div>'});

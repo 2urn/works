@@ -16,6 +16,8 @@
      // reconnecting (5 Dec): the window says hello when it opens and every 3 s while it has no score; the tool
      // answers a hello with its passes, or with {type:'ready', playing} when nothing is playing; a tool that has just
      // loaded posts {type:'hi'} so a window left open re-sends its hello. Open the link at load, not only on a tap.
+     // {type:'credits', title, by} puts the piece's title and composer at the top of the window (empty strings hide
+     // them); send it again after every hello.
 
      // a pass
      P = { id: 12, tempo: 92,             // quarter = tempo
