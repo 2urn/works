@@ -13,6 +13,9 @@
      L.post({type: 'pass', which: 'now', pass: P});          // P: see below; which: 'now' | 'next'
      L.post({type: 'pos', q: 12});                            // the 16th now sounding in the 'now' pass
      L.on(function (m) { if (m.type === 'hello') resend(); });   // the window says hello when it opens
+     // reconnecting (5 Dec): the window says hello when it opens and every 3 s while it has no score; the tool
+     // answers a hello with its passes, or with {type:'ready', playing} when nothing is playing; a tool that has just
+     // loaded posts {type:'hi'} so a window left open re-sends its hello. Open the link at load, not only on a tap.
 
      // a pass
      P = { id: 12, tempo: 92,             // quarter = tempo

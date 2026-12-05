@@ -75,12 +75,18 @@ html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
     if(m.type==='pass'){if(m.which==='now'){NOW=m.pass;POS=-1}else NEXT=m.pass;soon()}
     else if(m.type==='pos'){POS=m.q;cursor()}
     else if(m.type==='stop'){POS=-1;cursor();$('st').textContent='Stopped'}
-    else if(m.type==='bye'){$('st').textContent='The instrument closed'}});
+    else if(m.type==='bye'){$('st').textContent='The instrument closed or reloaded. This window reconnects when it opens again.'}
+    /* the instrument came back (a reload, an update, a reset) or answers a hello with nothing playing: say hello again
+       so it resends, and say we are connected (Dimitry, 5 Dec 13:40: "the score screen lost connection") */
+    else if(m.type==='hi'){L.post({type:'hello'});if(!NOW)$('st').textContent='Connected. Start the music and the score appears.'}
+    else if(m.type==='ready'){if(!NOW||!m.playing)$('st').textContent=m.playing?'Connected. The next pass appears as it starts.':'Connected. Start the music and the score appears.'}});
   SurfaceScore.ready().then(function(){L.post({type:'hello'});render()},function(e){$('nowSheet').innerHTML='<div class="wait">The notation could not load: '+e.message+'</div>'});
   $('size').onchange=function(){PREF.size=this.value;save();render()};$('part').onchange=render;
   $('follow').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',String(on));PREF.follow=on;save();cursor()};
   $('dark').onclick=function(){var on=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',on);this.setAttribute('aria-pressed',String(on));PREF.dark=on;save()};
   var rw=0;addEventListener('resize',function(){clearTimeout(rw);rw=setTimeout(render,120)});
+  /* still waiting after a while: ask again (an instrument that opened later, or missed the first hello) */
+  setInterval(function(){if(!NOW&&document.visibilityState!=='hidden')L.post({type:'hello'})},3000);
   window.__score={now:function(){return NOW},next:function(){return NEXT},pos:function(){return POS}};
 })();
 </script>

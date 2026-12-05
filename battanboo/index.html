@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261205180830";window.__VERSION__="0.9.177";window.__NOTES__=[{"v": "0.9.177", "date": "5 Dec 2026", "items": [{"kind": "", "text": "**Reset to default.** Settings › Reset to default (tap twice) puts the score, the field and drawings, the pitch, and the performance with its clock back to how a first visit starts. Your Scores, sets, line-ups, mixes, sounds, MIDI maps and settings are kept. The same as a link: add `?fresh=all` to the address."}, {"kind": "", "text": "**The open tab of the heads-up display keeps its name.** Once learned, its word used to fade to an empty gap; now it rests in medium grey and brightens under the pointer."}]}]</script>
+<script>window.__BUILD__="20261205184234";window.__VERSION__="0.9.178";window.__NOTES__=[{"v": "0.9.178", "date": "5 Dec 2026", "items": [{"kind": "", "text": "**The score window keeps its connection.** If Battanboo reloads (an update, Reset to default) while the score window is open, the window picks the score up again by itself, and a score window opened or reloaded later finds the music too. When nothing is playing, it says Connected instead of waiting."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -4905,7 +4905,7 @@ const MIDI=(function(){
    soft (p), glides (arrows), two quick = two 16ths. Next is the same pass read from the grid as it stands now, marked
    when the dice, the line-up hop or a piece will change it. Drum kit colours go on a percussion staff. */
 (function(){if(!window.SurfaceScore)return;
-  const SC={L:null,win:null,cur:null,pend:null,sig:'',q:-1,tk:0,stopped:true},DRUMG=[36,38,42,46,45,50,39,37],FLATROOT=[5,10,3,8,1];
+  const SC={L:null,alive:false,win:null,cur:null,pend:null,sig:'',q:-1,tk:0,stopped:true},DRUMG=[36,38,42,46,45,50,39,37],FLATROOT=[5,10,3,8,1];
   const ART={1:'stac',2:'ten',3:'up',4:'down',5:'soft',6:'',7:'acc'},LEN={1:2,2:4,3:2,4:2,5:4,6:1,7:2};
   function noteOf(k,l){const sl=S.slots[k.v]||S.slots[0],drum=!!(sl&&sl.t==='bank'&&sl.name==='Drum kit');if(drum)return{drum:true,p:DRUMG[l%8],cents:0};const m=midiOf(l)+(S.tune[k.v]||0),r=Math.round(m);return{drum:false,p:r,cents:Math.round((m-r)*100)}}
   function stepOf(list){const t=list.filter(e=>e.line===0).map(e=>e.time),d=[];for(let i=1;i<t.length;i++)d.push(t[i]-t[i-1]);d.sort((a,b)=>a-b);return d.length?d[d.length>>1]:30/((S.live&&S.live.tempo)||S.tempo||60)}
@@ -4924,20 +4924,23 @@ const MIDI=(function(){
     if(rr==='1'||(rr==='2'&&i%2===0)||(rr==='4'&&i%4===0))return'Changes: the dice roll a new score here';if(rr==='rand')return'May change: the dice may roll a new score';if(AUTO&&AUTO.on)return'May change: the auto dice are on';if(W.hop)return'May change: the line-up may hop'}catch(e){}return''}
   function sigNow(){try{return JSON.stringify([S.g,S.sw,S.mix,S.tune,S.root,S.scale,S.slots.map(s=>s&&s.name)])}catch(e){return''}}
   function send(which,P){if(SC.L&&P)SC.L.post({type:'pass',which,pass:P})}
-  function sendAll(){if(!SC.cur)return;send('now',pass(SC.cur.list,SC.cur.c0,SC.cur.id,true));send('next',pass(SC.cur.list,SC.cur.c0,SC.cur.id+1,true,ahead()))}
+  function sendAll(){if(!SC.cur){if(SC.L)SC.L.post({type:'ready',playing:!!S.playing});return}send('now',pass(SC.cur.list,SC.cur.c0,SC.cur.id,true));send('next',pass(SC.cur.list,SC.cur.c0,SC.cur.id+1,true,ahead()))}
   /* every pass the robot builds: kept until it starts sounding, then it becomes Now */
   const B0=buildCycle;buildCycle=function(){B0.apply(this,arguments);if(!SC.L)return;try{const c=CYCS[CYCS.length-1];const list=evs.filter(e=>e.time>=c[0]-1e-6&&e.time<c[1]);SC.pend={list,c0:c[0],c1:c[1],id:cycleIdx,t0:list.filter(e=>e.line===0).map(e=>e.time)}}catch(e){}};
-  function tick(){if(!SC.L)return;const pl=!!(S.playing&&AC);
+  function tick(){if(!SC.L||!SC.alive)return;const pl=!!(S.playing&&AC);
     if(!pl){if(!SC.stopped){SC.stopped=true;SC.q=-1;SC.L.post({type:'stop'})}}
     else{SC.stopped=false;const now=AC.currentTime-((AC.outputLatency||AC.baseLatency||0));
       if(SC.pend&&now>=SC.pend.c0-.01){SC.cur=SC.pend;SC.pend=null;SC.sig=sigNow();send('now',pass(SC.cur.list,SC.cur.c0,SC.cur.id,false));send('next',pass(SC.cur.list,SC.cur.c0,SC.cur.id+1,true,ahead()));SC.q=-1}
       if(SC.cur){let i=-1;const t=SC.cur.t0;for(let k=0;k<t.length;k++){if(t[k]<=now)i=k;else break}const q=i<0?-1:i*2;if(q!==SC.q){SC.q=q;SC.L.post({type:'pos',q})}}}
     if(SC.cur&&++SC.tk%10===0){const s=sigNow();if(s!==SC.sig){SC.sig=s;sendAll()}}}
-  function start(){if(SC.L)return;SC.L=SurfaceScore.link('battanboo-score');SC.L.on(m=>{if(m&&m.type==='hello')sendAll()});setInterval(tick,60);addEventListener('pagehide',()=>{try{SC.L.post({type:'bye'})}catch(e){}})}
-  function openWin(){start();const w=SurfaceScore.open('surface/score.html','battanboo-score',{title:'Battanboo'});SC.win=w;
+  /* the link opens when the page loads, not only on the button (Dimitry, 5 Dec 13:40: after a reload, an update or Reset to default
+     the score window waited forever): 'hi' tells a window left open that we are back, and any hello is answered. The 60 ms tick
+     only works once a window has spoken (SC.alive). */
+  function start(){if(SC.L)return;SC.L=SurfaceScore.link('battanboo-score');SC.L.on(m=>{if(m&&m.type==='hello'){SC.alive=true;SC.stopped=!S.playing;sendAll()}});setInterval(tick,60);addEventListener('pagehide',()=>{try{SC.L.post({type:'bye'})}catch(e){}});try{SC.L.post({type:'hi'})}catch(e){}}
+  function openWin(){start();SC.alive=true;const w=SurfaceScore.open('surface/score.html','battanboo-score',{title:'Battanboo'});SC.win=w;
     $('status').textContent=w?'The score opened in its own window. Drag it to a second screen; start the robot and the notes appear.':'Your browser stopped the score window from opening. Allow pop-ups for this page, then tap again.';
     if(SC.cur)setTimeout(sendAll,600)}
-  const b=$('scoreWin');if(b)b.onclick=openWin;
+  const b=$('scoreWin');if(b)b.onclick=openWin;try{start()}catch(e){}
   window.__scoreWin={open:openWin,start,pass:()=>SC.cur&&pass(SC.cur.list,SC.cur.c0,SC.cur.id,true),pending:()=>SC.pend}})();
 /*@@ 39-load-meter */
 /* LOAD METER + MARKS (Dimitry, 12 Nov): a quiet meter between the two right menus (how full the device is: bars lit, amber near the limit, pulsing when notes are being skipped). Tap it to MARK A MOMENT that sounded wrong: nothing else happens, no sound or message, but a snapshot of the engine and every slider is kept (and saved, so a crash cannot lose it) and joins the report. */
