@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score</title>
+<!-- Surface · Score window (Dimitry, 5 Dec 2026): the tool's live score in standard notation, for players of acoustic
+     instruments. Opened by SurfaceScore.open(); it listens on the channel named in ?ch= and draws the pass that is
+     playing (Now) over the one that comes next (Next), with a line that follows the music. Paper is white by default:
+     it is for reading at a stand. -->
+<style>
+:root{--paper:#fbfaf6;--ink:#141414;--muted:#6b6b66;--line:#d9d6cc;--accent:#c88a00;color-scheme:light}
+html.dark{--paper:#121314;--ink:#ecebe6;--muted:#9a9a94;--line:#2c2d2f;--accent:#ffcc00;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
+.st{color:var(--muted);font-variant-numeric:tabular-nums}
+.sp{flex:1}
+label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+select,button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:8px 16px 40px}
+section{position:relative;margin:0 0 18px}
+h2{margin:10px 0 2px;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h2 b{color:var(--ink)}
+.why{margin:2px 0 4px;color:var(--accent);font-weight:600}
+#next .sheet{opacity:.62}
+.sheet{position:relative;overflow:hidden}
+.sheet svg{display:block}
+html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
+.cur{position:absolute;width:3px;margin-left:-1px;border-radius:2px;background:var(--accent);opacity:.85;pointer-events:none;transition:left .08s linear}
+.cur[hidden]{display:none}
+.wait{padding:60px 0;text-align:center;color:var(--muted)}
+.sc-empty{color:var(--muted);font-style:italic;margin:16px 0}
+@media (prefers-reduced-motion:reduce){.cur{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Score</h1><span class="st" id="st" aria-live="polite">Waiting for the instrument…</span><span class="sp"></span>
+  <label>Part <select id="part" aria-label="Which part to show"><option value="">All parts</option></select></label>
+  <label>Size <select id="size" aria-label="Size of the notation"><option value="0.8">Small</option><option value="1" selected>Medium</option><option value="1.3">Large</option><option value="1.7">Stand</option></select></label>
+  <button type="button" id="follow" aria-pressed="true" title="A line follows the music">Follow</button>
+  <button type="button" id="dark" aria-pressed="false" title="Light notes on dark paper">Dark</button>
+</header>
+<main>
+  <section id="now" aria-label="Now: the pass that is playing"><h2>Now <b id="nowId"></b></h2><p class="why" id="nowWhy" hidden></p><div class="sheet" id="nowSheet"><div class="wait">Start the music in the instrument and the score appears here.</div></div><div class="cur" id="cur" hidden></div></section>
+  <section id="next" aria-label="Next: the pass that comes after"><h2>Next <b id="nextId"></b></h2><p class="why" id="nextWhy" hidden></p><div class="sheet" id="nextSheet"></div></section>
+</main>
+<script src="score.js"></script>
+<script>
+(function(){
+  var Q=new URLSearchParams(location.search),CH=Q.get('ch')||'surface-score',TITLE=Q.get('title')||'Score';
+  var $=function(id){return document.getElementById(id)};
+  $('ttl').textContent=TITLE+' · Score';document.title=TITLE+' · Score';
+  var PREF={};try{PREF=JSON.parse(localStorage.getItem('surface.score')||'{}')||{}}catch(e){}
+  function save(){try{localStorage.setItem('surface.score',JSON.stringify(PREF))}catch(e){}}
+  if(PREF.size)$('size').value=PREF.size;if(PREF.dark){document.documentElement.classList.add('dark');$('dark').setAttribute('aria-pressed','true')}
+  if(PREF.follow===false)$('follow').setAttribute('aria-pressed','false');
+  var L=SurfaceScore.link(CH),NOW=null,NEXT=null,MAPNOW=null,POS=-1,tm=0;
+  function opts(){return{width:$('now').clientWidth,scale:+$('size').value||1,only:$('part').value||null,ink:'#141414'}}
+  function partsSync(P){var s=$('part'),v=s.value,have={};[].forEach.call(s.options,function(o){have[o.value]=1});(P.parts||[]).forEach(function(p){if(!have[p.id]){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)}});s.value=v}
+  function why(el,t){el.hidden=!t;el.textContent=t||''}
+  function render(){
+    if(NOW){partsSync(NOW);$('nowId').textContent='· pass '+NOW.id;why($('nowWhy'),NOW.note);MAPNOW=SurfaceScore.draw($('nowSheet'),NOW,opts());cursor()}
+    if(NEXT){partsSync(NEXT);$('nextId').textContent='· pass '+NEXT.id;why($('nextWhy'),NEXT.note);SurfaceScore.draw($('nextSheet'),NEXT,opts())}
+    else{$('nextSheet').innerHTML='';why($('nextWhy'),'')}
+    if(NOW)$('st').textContent='♩ = '+Math.round(NOW.tempo||0)+(NOW.lenSec?' · '+NOW.lenSec.toFixed(1)+' s a pass':'');
+  }
+  function soon(){clearTimeout(tm);tm=setTimeout(render,30)}
+  function cursor(){var c=$('cur');if($('follow').getAttribute('aria-pressed')!=='true'||!MAPNOW||POS<0){c.hidden=true;return}var a=MAPNOW.at(POS);if(!a){c.hidden=true;return}var sh=$('nowSheet');c.hidden=false;c.style.left=(sh.offsetLeft+a.x)+'px';c.style.top=(sh.offsetTop+a.top)+'px';c.style.height=(a.bottom-a.top)+'px'}
+  L.on(function(m){if(!m||!m.type)return;
+    if(m.type==='pass'){if(m.which==='now'){NOW=m.pass;POS=-1}else NEXT=m.pass;soon()}
+    else if(m.type==='pos'){POS=m.q;cursor()}
+    else if(m.type==='stop'){POS=-1;cursor();$('st').textContent='Stopped'}
+    else if(m.type==='bye'){$('st').textContent='The instrument closed'}});
+  SurfaceScore.ready().then(function(){L.post({type:'hello'});render()},function(e){$('nowSheet').innerHTML='<div class="wait">The notation could not load: '+e.message+'</div>'});
+  $('size').onchange=function(){PREF.size=this.value;save();render()};$('part').onchange=render;
+  $('follow').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',String(on));PREF.follow=on;save();cursor()};
+  $('dark').onclick=function(){var on=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',on);this.setAttribute('aria-pressed',String(on));PREF.dark=on;save()};
+  var rw=0;addEventListener('resize',function(){clearTimeout(rw);rw=setTimeout(render,120)});
+  window.__score={now:function(){return NOW},next:function(){return NEXT},pos:function(){return POS}};
+})();
+</script>
+</body>
+</html>
