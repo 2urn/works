@@ -3,7 +3,8 @@
 
      [icon]  Title                 <- a subtitle of the panel's own name; 15-16 px, bold
              one small line saying what this group is for   <- 12-13 px, muted
-     LABEL  control   LABEL  control ...   <- the groups' own labels stay small caps
+     LABEL  control   LABEL  control ...   <- the groups' own labels stay small caps (.psx-l, or a tool's .pcl):
+                                             6 px to the control they name, 18 px to what is above
 
    The icon is the control's own icon wherever one exists (CONVENTIONS: a word that names something with an icon on the interface
    carries that same icon): icon: 'btn:<button id>' copies that button's svg. Otherwise inner svg markup (24 x 24, stroke) or a whole <svg>.
@@ -17,6 +18,18 @@
 (function(){ if(window.SurfacePanelSec) return;
   const CSS='.psx{display:flex;flex-direction:column;gap:10px;min-width:0;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}'
     +'.psx.psx-first{margin-top:0;padding-top:0;border-top:0}'
+    /* GROUP LABELS (Dimitry, 5 Dec 2026: "vertical spacing inconsistencies ... crowded subsection headers"). A small-caps label
+       belongs to the control under it: 6 px to that control, 18 px to whatever sits above, wherever it is. A column that
+       holds loose labels says its gap in --psx-gap (a section: 10 px) and each label takes the difference in margins, so the
+       rhythm holds whatever the gap. A plain classless box inside a section inherits the column (Battanboo's transitions box
+       had 2 px above its labels and 0 below). A group (.psx-g: a label with its control) is 6 px inside and 18 px from its
+       neighbours. .psx-l is the kit's label; .pcl, the class the first tools used, is honoured too. */
+    +'.psx{--psx-gap:10px;gap:var(--psx-gap)}'
+    +'.psx-l{font:600 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}'
+    +'.psx div:not([class]):has(>:is(.pcl,.psx-l)){display:flex;flex-direction:column;gap:var(--psx-gap,10px)}'
+    +':is(.psx,.psx div:not([class]),[data-psx-col])>:is(.pcl,.psx-l){margin:calc(18px - var(--psx-gap,10px)) 0 calc(6px - var(--psx-gap,10px))}'
+    +'.psx-g{display:flex;flex-direction:column;gap:6px;margin-top:calc(18px - var(--psx-gap,10px))}.psx-g>:is(.pcl,.psx-l){margin:0}'
+    +':is(.psx,.psx div:not([class]),[data-psx-col])>:is(.pcl,.psx-l,.psx-g):first-child,.psx>.psx-h+:is(.pcl,.psx-l,.psx-g){margin-top:0}'
     +'.psx-h{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center}'
     +'.psx-i{display:grid;place-items:center;width:26px;height:26px;color:var(--fg)}.psx-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'
     +'.psx-t{margin:0;font:700 15px/1.25 var(--ui);letter-spacing:.02em;color:var(--fg)}'
