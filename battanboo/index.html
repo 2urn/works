@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261206095401";window.__VERSION__="0.9.186";window.__NOTES__=[{"v": "0.9.186", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Play together, each with your own sounds.** In the heads-up display's Performance pane, **Make a room**: Battanboo gives a code, a link and a QR code. The other players type the code, or open the link, and **Join**. Everyone plays one score: a change by anyone reaches everybody, and Play and Stop start and stop everyone at the same moment. Each player keeps their own sounds: choose **Your part**, the colours you play (a drum kit on one phone, strings on another), and whether this device sounds **My part only** (each device its own speaker) or **Everything** (one main speaker)."}, {"kind": "", "text": "**Each player has an outline of their own**, a shape in their room colour, drawn where they tap. When two players hit the same cell together, their outlines show one inside the other."}, {"kind": "", "text": "**The grid for screen readers says its size before Battanboo's own keys**, so it reads more naturally."}]}]</script>
+<script>window.__BUILD__="20261206114659";window.__VERSION__="0.9.187";window.__NOTES__=[{"v": "0.9.187", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Three ways to play together.** In a room, whoever made it is the main player and chooses how the room plays (Performance pane › Play together):"}, {"kind": "", "text": "**Ensemble**: each player has their own grid, field and dice, and plays independently, in time with the others, like a laptop orchestra."}, {"kind": "", "text": "**Jam**: one shared score that anyone can change, a roll or the autopilot included."}, {"kind": "", "text": "**Performance**: the main player leads the score, the field, the dice, Play and Stop. The others follow and play their part; a change they make is put back."}, {"kind": "", "text": "**The room holds together.** In every mode the tempo and key are the main player's (changed anywhere else, they go back), taps land exactly on the next step of the shared beat, and a change to the shared score lands at the start of the next pass rather than in the middle of one. The pane says who changed the score last."}, {"kind": "", "text": "**One field.** In Jam and Performance the field's long held sounds are shared too."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -4277,7 +4277,7 @@ window.__t={setHold:(b)=>setHold(b),setMode:(m)=>setMode(m),shape:()=>[...SHAPE]
     '<dt>Colour habits</dt><dd>Under the crossfader in the Mixer. Each colour has three sliders: its <b>home pitch</b> (where it likes to sit, low to high), how far it <b>roams</b> from there (narrow to anywhere) and its <b>share</b> (how often, against the other colours). They are soft preferences, not rules, and they act only when a score is rolled, so you hear a change at the next roll. They are relative: they decide which colour wins a place, not whether a place is filled. <b>One slider for all of them:</b> choose two poses, 1 and 2 (Open, Layered, Bass-heavy, Sparse top, Crowded middle, the sliders as they are, or the score on the grid) and slide between them. The <b>animator</b> moves that slider for you: ping-pong (1, 2, 1), sweep (1 to 2, again) or drift (a slow random walk), with a cycle from 10 to 300 seconds and an option to roll a new score at each end. <b>Reading a score:</b> Read from the score sets the sliders to describe the score on the grid, and the Statistics display shows the same numbers with buttons to use them, copy them as text or set them as pose 1 or 2. You can also read from <b>what was heard</b>: every note played since the page opened, by its pitch lane (notes tapped by hand are not read). Only sounding marks are read from a score, so muted lines do not count. A read is an estimate, good to a few points for where and how wide and rougher for how often, and rolling with it gives scores of a similar character, not the same score. <b>MIDI:</b> the A to B slider takes a knob and the animator takes a pad (tap the MIDI button, then the shape). <b>Performance:</b> a movement&rsquo;s look now includes the habits and both poses, so a section can start with its own character. <b>Analysis</b> (the reading, and the Statistics display redrawing) pauses by itself while a Performance runs or the device is busy, so the sound keeps the processing; notes are still logged, and Always analyse keeps it going. <b>A piece of music:</b> in the Performance section, under Pieces, open a MIDI file (or one of four: Bach, Satie, and two drum studies). It becomes a performance of movements, eight scenes each: every track is a colour and the scenes play one after another, and the performance (saved in My sets or copied as text) carries its piece. Back in this box, &ldquo;Read habits from the piece&rdquo; sets the sliders from the whole piece. It is Battanboo&rsquo;s reading, not a performance: the register is squeezed onto the lanes, and where two tracks share a cell the louder note stays. Habits carry register, spread and share, not harmony or phrase. Bach and Satie come from the Mutopia Project (public domain); the two drum pieces are patterns built for this test in the style of Haitian djouba and Lebanese dabke, not transcriptions. Otherwise habits are kept on this device.</dd>'+
     '<dt>MIDI: controllers and pads</dt><dd>Plug in a controller and tap the MIDI button on the right rail. Every control a knob can move is painted with a coloured shape: tap a shape, then move a knob and it is mapped. The buttons (play, previous and next score, roll, record, undo, mute and solo for each colour, silence everything) take a <b>pad</b>: tap the shape, then hit the pad. A pad can be a note or a button that sends a control change. Short of time, choose <b>Pads in order</b> and hit up to 16 pads one after another: they become the 16 most-used buttons, whatever numbers your controller sends. Pitch bend and pressure can move a slider too. Mappings are kept on this device, per controller and channel, and you can switch a controller off. <b>MIDI out</b> is the other direction: in the MIDI pane, <i>Send notes out</i> sends every note to a synth or your music software (a channel for each colour, drums on 10), and <i>Clock out</i> sends tempo with Start and Stop so they keep time. It needs a browser with Web MIDI: Chrome or Edge on a Mac or PC. Safari and iPhones and iPads do not have it.</dd>'+
     '<dt>Binaural beat</dt><dd>The headphones button on the right rail adds a slow beat that exists only in your head: each ear is given a slightly different frequency, and you hear the few Hz of difference as a pulse. It needs headphones; on speakers the two blend and there is no beat. Hold the button for its settings in the Sounds display. <b>Two tones</b> adds a steady tone in each ear on your root note. <b>Your piece, mono</b> plays the whole piece in both ears and shifts the right ear up by the beat rate, so everything in it beats; the price is that the stereo picture is gone, because panning and the beat both live in the difference between the ears. <b>Your piece, stereo</b> keeps the stereo and shifts only the right channel: sounds heard in both ears beat, sounds panned toward one side beat less, and a sound hard to one side not at all. The rate is Delta (2 Hz), Theta (6 Hz), Alpha (10 Hz), or Tempo, the grid&rsquo;s own pulse. A shift moves every partial by the same few Hz, not by the same musical interval, so the shifted ear is slightly detuned; the effect is bigger on low notes. Recordings and captures include it. It is a sound layer, not a treatment, and it always starts off.</dd>'+
-    '<dt>Statistics</dt><dd>The Statistics display counts the score: colours, shapes, rows, columns, what is silent. At the foot it says where the sound sits from left to right, in the score (each sounding mark at the place Grid space gives it) and in what has been heard so far, with how far a Stereo binaural beat would reach. Grid space has to be on (Wall, Stage, Room or Deep) for the sound to leave the middle. Three buttons save the numbers for other tools: a JSON report with everything, a CSV of the marks, and a CSV of every note heard. Pan runs from -1 (left) to +1 (right).</dd><dt>Play together</dt><dd>In the heads-up display&rsquo;s Performance pane: <b>Make a room</b> gives a code, a link and a QR code; the others type the code (or open the link) and tap <b>Join</b>. Everyone plays one score: a change by anyone reaches all, and Play and Stop start and stop everyone on the same moment. Each player keeps their own sounds: pick <b>Your part</b> (the colours you play) and choose what this device sounds: <b>My part only</b> (each device its own speaker) or <b>Everything</b> (one main speaker). Each player has an outline of their own, shown where they tap; two players on one cell show as one outline inside the other. Sound never travels: only the score, Play and Stop, and taps do.</dd><dt>Playing without sight</dt><dd>With VoiceOver or a keyboard, the score is a grid of cells: swipe or use the arrow keys to move, and each cell says its row, column, note, colour and shape, and sounds as you reach it (left to right in the stereo field; an empty cell ticks, a muted one is quiet). On a keyboard: <b>Enter</b> plays the cell, <b>1</b> to <b>8</b> give it a colour, <b>[</b> and <b>]</b> change its shape, <b>Delete</b> empties it, <b>D</b> describes the score and <b>H</b> turns the sounds on moving off or on. With VoiceOver alone, <b>double tap</b> a cell (or press <b>E</b>) for its menu: Play, colours, shapes and Empty. <b>P</b> says where the playhead is; <b>Read out the playhead</b> in Statistics (or Shift+P) says it as it moves. <b>Describe the score</b> is also in the Statistics pane.</dd></dl>';
+    '<dt>Statistics</dt><dd>The Statistics display counts the score: colours, shapes, rows, columns, what is silent. At the foot it says where the sound sits from left to right, in the score (each sounding mark at the place Grid space gives it) and in what has been heard so far, with how far a Stereo binaural beat would reach. Grid space has to be on (Wall, Stage, Room or Deep) for the sound to leave the middle. Three buttons save the numbers for other tools: a JSON report with everything, a CSV of the marks, and a CSV of every note heard. Pan runs from -1 (left) to +1 (right).</dd><dt>Play together</dt><dd>In the heads-up display&rsquo;s Performance pane: <b>Make a room</b> gives a code, a link and a QR code; the others type the code (or open the link) and tap <b>Join</b>. Whoever made the room is the main player, and chooses how it plays: <b>Ensemble</b> (each player has their own grid, field and dice, in time with the others), <b>Jam</b> (one shared score that anyone can change, rolls included) or <b>Performance</b> (the main player leads the score, the field, the dice, Play and Stop; the others follow and play their part). In every mode the tempo and key are the main player&rsquo;s, taps land on the next step of the shared beat, and a change to the shared score lands at the start of the next pass; the pane says who changed it last. Each player keeps their own sounds: pick <b>Your part</b> (the colours you play) and what this device sounds: <b>My part only</b> or <b>Everything</b>. Each player has an outline of their own where they tap; two players on one cell show as one outline inside the other. Sound never travels: only the score, Play and Stop, and taps do.</dd><dt>Playing without sight</dt><dd>With VoiceOver or a keyboard, the score is a grid of cells: swipe or use the arrow keys to move, and each cell says its row, column, note, colour and shape, and sounds as you reach it (left to right in the stereo field; an empty cell ticks, a muted one is quiet). On a keyboard: <b>Enter</b> plays the cell, <b>1</b> to <b>8</b> give it a colour, <b>[</b> and <b>]</b> change its shape, <b>Delete</b> empties it, <b>D</b> describes the score and <b>H</b> turns the sounds on moving off or on. With VoiceOver alone, <b>double tap</b> a cell (or press <b>E</b>) for its menu: Play, colours, shapes and Empty. <b>P</b> says where the playhead is; <b>Read out the playhead</b> in Statistics (or Shift+P) says it as it moves. <b>Describe the score</b> is also in the Statistics pane.</dd></dl>';
   const COLO_HTML='<p><b>About the artist.</b> Dimitry Sa&iuml;d Chamy is an artist, designer and cultural producer working as CHAMY&middot;XYZ. Battanboo is one of the tools he builds for audiovisual interactivity and performance.</p>'+
     '<p><b>Approach.</b> A score is a set of relationships rather than a fixed line: weights, ratios and chance, played live. Built on Surface, the studio&rsquo;s shared interface kit, alongside its sister tool Current.</p>'+
     '<p><b>Foundations: ideas and methods.</b></p><ul class="ixul"><li><b>Weighted dice</b>: the generator it grows from, entry 64 of the Open Source Codex (his own).</li><li><b>Chance as composition</b>: the dice-music tradition (the Musikalisches W&uuml;rfelspiel of the 1700s) and the 20th-century composers who made chance a method.</li><li><b>The golden ratio and the Fibonacci numbers</b>: the default for how often a cell holds (62%) and one of the beat patterns.</li><li><b>Just intonation</b>: small whole-number ratios for the Just scale; the primes and pentatonic scales are traditional.</li><li><b>Traditional rhythms</b> (tresillo, son clave and kin): written onto the grid as simplified sketches, with the drum kit.</li><li><b>Lines at ratios</b> (2:3, 3:4, 4:3&hellip;): polyrhythm and phasing, as the lines slide against the first.</li><li><b>Live notation for players</b>: the score window stands on a practice with a history. INScore (GRAME, Lyon), MaxScore and bach (Max), Decibel ScorePlayer (Perth), drawsocket (Hamburg) and SmartVox put scores in front of musicians as they are made; Jason Freeman named it &ldquo;extreme sight-reading&rdquo;; the TENOR conference gathers the field. None of their code is used.</li><li><b>Playing together, each with their own sounds</b>: the laptop orchestra (the Princeton and Stanford laptop orchestras, PLOrk and SLOrk: each player with their own speaker), networked music performance, and the network clock estimate of NTP (Mills), as the kit&rsquo;s Room sets it up; the room runs on Supabase Realtime. Sound never travels, only the score and the moment to start. None of their code is used.</li><li><b>A grid a screen reader can play</b>: the cells over the score follow the W3C WAI-ARIA grid pattern (one cell in the tab order, arrow keys between them). Hearing a cell as you move onto it, panned by its place, comes from sonification and audio-graph work for blind readers (Highcharts Sonification, the SAS Graphics Accelerator, Apple&rsquo;s Audio Graphs); Describe the score reads the same counts as Statistics. None of their code is used.</li></ul>'+
@@ -6050,57 +6050,103 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
     w.append(b,sb,pb);const h=sec.querySelector('.ptl');(h||sec.firstChild).after(w,out)})();
   window.__agrid={sync:()=>grid.sync(),describe,openMenu:(r,c)=>grid.openMenu(r,c),phText,at:()=>{const[i,j]=here();return{i,j}},pref:()=>pref,grid}})();
 /*@@ 42-together */
-/* PLAY TOGETHER (Dimitry, 6 Dec: "multi-player sessions where each player has a different sound set ... but they share a
-   performance", and "overlapping marks when players hit the same cell together"). A room by code on the kit's room.js
-   (Supabase Realtime broadcast; sound never travels). Everyone shares one score: the marks, their switches, the size,
-   the reading way, the scale and the tempo (a change by anyone reaches all; the leader re-sends every 4 s so a dice
-   roll on one device cannot drift for long). Play and Stop reach everyone, landing on the same moment by the room's
-   clock; a late joiner comes in at the leader's next pass. Each player picks the colours they play (their part) and
-   keeps their own sounds for them: drum kit here, strings there. "My part only" sounds only those colours on this
-   device (each device its own speaker, like a laptop orchestra); "Everything" sounds the whole score here, other
-   players' taps too (one main speaker). Every player has an outline of their own (shape and room colour), drawn
-   where they tap; two players on one cell at once show as outlines nested inside each other. */
+/* PLAY TOGETHER (Dimitry, 6 Dec). A room by code on the kit's room.js (Supabase Realtime broadcast; sound never travels).
+   THREE MODES (his 06:29 note, "a jam that is not a performance, and a performance where a main player leads", and the
+   laptop ensemble he described; he chose all three):
+     Ensemble     one clock and one key only. Each player keeps their own grid, field, dice and sounds and plays
+                  independently; Play and Stop are each player's own, landing on the room's beat.
+     Jam          one clock, one key, one grid and one field. Anyone changes anything, a roll or the autopilot included;
+                  Play and Stop reach everyone.
+     Performance  the main player (the room's leader, who made it) owns the grid, the field, the dice and autopilot, Play
+                  and Stop. The others follow: their own changes are put back, they pick their part and keep their sounds,
+                  and they can tap any colour by hand.
+   THE FOUNDATION, so it does not turn to chaos (his 06:29 question): one clock (tempo and pass starts) and one key (scale,
+   root, tuning) belong to the main player in every mode, put back if changed elsewhere; live taps snap to the next
+   step; a change to the shared score lands at the start of the next pass (on the downbeat), not mid-pass; the status
+   line names who changed the marks; one field in Jam and Performance.
+   Each player has an outline of their own (shape and room colour) where they tap; two on one cell nest. */
 (function(){
   if(!window.SurfaceRoom)return;
   const RT={url:'wss://ofvwgdniibxpuncdzjhm.supabase.co/realtime/v1/websocket',key:'sb_publishable_7ihrmtQig6LMpHfNdhMhoQ_ow4quDUp',prefix:'battanboo-room-'};
   const PK='battanboo.together';let pf={name:'',mine:[],only:true};try{pf=Object.assign(pf,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
   const keep=()=>{try{localStorage.setItem(PK,JSON.stringify(pf))}catch(e){}};
   const say=t=>{const a=$('announce');if(a){a.textContent='';setTimeout(()=>{a.textContent=t},30)}};
-  let room=null,code='',peers=[],me='',applying=false,lastSent='',lastIn=0,beat=0;
+  let room=null,code='',peers=[],me='',applying=false,lastSent='',beat=0,clkSent='',clkBeat=0;
+  let LASTBY=null,mySend=0,mode='jam',LEADCLK=null,LEADSC=null,PEND=null,synced=false,noteAt=0;
   const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const STY=['circle','square','diamond','double circle','triangle','dashed circle'];
-  addEventListener('pointerdown',e=>{if(e.isTrusted)lastIn=performance.now()},true);addEventListener('keydown',e=>{if(e.isTrusted)lastIn=performance.now()},true);
+  const MODES={ensemble:{n:'Ensemble',d:'One clock and one key. Each player has their own grid, field and dice, and plays in time with the others.'},
+    jam:{n:'Jam',d:'One shared score: anyone changes anything, rolls included. Changes land at the start of the next pass.'},
+    performance:{n:'Performance',d:'The main player leads the score, the field, the dice, Play and Stop. Everyone else follows and plays their part.'}};
+  const lead=()=>!!(room&&room.isLeader());
+  const leadName=()=>{const p=peers.find(x=>x.lead);return p?(p.name||'the main player'):'the main player'};
+  const note=t=>{const n=performance.now();if(n-noteAt<4000)return;noteAt=n;say(t);try{$('status').textContent=t}catch(e){}};
   /* MY PART: on this device, in "My part only", the grid's hits sound only my colours (taps by hand always sound) */
   const mineHas=v=>!pf.mine.length||pf.mine.includes(v);
   const PLAYED=[0,0,0,0,0,0,0,0];
   try{const PM0=playMark;playMark=function(k){try{if(room&&pf.only&&HITLANE!=null&&k&&!mineHas(k.v))return;if(room&&HITLANE!=null&&k)PLAYED[k.v&7]++}catch(e){}return PM0.apply(this,arguments)};window.__togPM0=PM0}catch(e){}
-  /* THE SHARED SCORE */
-  function pack(){const f=G.fam,g=S.g[f];if(!g)return null;let s='';for(let i=0;i<g.length;i++)for(let j=0;j<g[i].length;j++){const k=g[i][j];s+=k&&k.s?B64[(k.v&7)*8+(k.s&7)]:'.'}
-    return{N:S.N,f,g:s,sw:S.sw[f],way:S.way,scale:S.scale,root:S.root,tuning:S.tuning,tempo:Math.round(S.tempo),nV:S.nV}}
-  const sig=d=>d?JSON.stringify(d):'';
+  /* THE CLOCK AND THE KEY: the main player's, in every mode */
+  const clock=()=>({tempo:Math.round(S.tempo),scale:S.scale,root:S.root,tuning:S.tuning,mode});
   function sel(id,v){const e=$(id);if(!e||v==null||String(e.value)===String(v))return;if(![...(e.options||[])].some(o=>o.value===String(v)))return;e.value=String(v);e.dispatchEvent(new Event('change',{bubbles:true}))}
-  function unpack(d){if(!d||typeof d.g!=='string')return;applying=true;try{
+  function setClock(c){if(!c)return;applying=true;try{sel('scale',c.scale);sel('root',c.root);sel('tuning',c.tuning);
+      if(isFinite(c.tempo)&&Math.round(S.tempo)!==c.tempo){const t=$('tempo');if(t){t.value=c.tempo;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}}}finally{applying=false}}
+  const clockOff=c=>c&&(Math.round(S.tempo)!==c.tempo||String(S.scale)!==String(c.scale)||String(S.root)!==String(c.root)||String(S.tuning)!==String(c.tuning));
+  /* THE SHARED SCORE: the grid and the field (Jam and Performance) */
+  const fldKey=a=>(a||[]).map(v=>(S.field==='drift'?'':v.x+','+v.y)+JSON.stringify(v.cfg)).join('|');
+  function pack(){const f=G.fam,g=S.g[f];if(!g)return null;let s='';for(let i=0;i<g.length;i++)for(let j=0;j<g[i].length;j++){const k=g[i][j];s+=k&&k.s?B64[(k.v&7)*8+(k.s&7)]:'.'}
+    let fld=[];try{fld=fldSnap().map(v=>({x:+(+v.x).toFixed(2),y:+(+v.y).toFixed(2),cfg:v.cfg}))}catch(e){}
+    return{N:S.N,f,g:s,sw:S.sw[f],way:S.way,nV:S.nV,fld}}
+  const sig=d=>d?JSON.stringify(Object.assign({},d,{fld:fldKey(d.fld)})):'';
+  function unpack(d,by){if(!d||typeof d.g!=='string')return;applying=true;try{
+      if(by){window.__whyNow={t:by+' (Play together)',at:performance.now()};LASTBY={by,at:Date.now()}}
       if(d.N!==S.N){const z=$('sizeSet');if(z&&[...z.options].some(o=>+o.value===d.N))sel('sizeSet',d.N);else if(typeof sizeApply==='function'&&d.N>=4&&d.N<=24)sizeApply(d.N)}
-      sel('way',d.way);sel('scale',d.scale);sel('root',d.root);sel('tuning',d.tuning);
-      if(isFinite(d.tempo)&&Math.round(S.tempo)!==d.tempo){const t=$('tempo');if(t){t.value=d.tempo;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}}
-      const f=G.fam,g=S.g[f];if(!g||d.f!==f)return;let n=0;
-      for(let i=0;i<g.length;i++)for(let j=0;j<g[i].length;j++,n++){const k=g[i][j],c=d.g[n];if(!k||c==null)continue;if(c==='.'){k.s=0}else{const x=B64.indexOf(c);if(x<0)continue;k.v=Math.min(x>>3,Math.max(0,(d.nV||S.nV)-1));k.s=x&7}}
-      if(d.sw&&typeof d.sw==='object')S.sw[f]=JSON.parse(JSON.stringify(d.sw));
-      try{draw()}catch(e){}try{status()}catch(e){}lastSent=sig(pack())}finally{applying=false}}
-  /* send what changed here: always from the leader; from anyone else only when a hand or key changed it (so a player's
-     own dice or autopilot cannot overwrite the room) */
-  function tick(){if(!room||applying)return;const d=pack(),s=sig(d);const lead=room.isLeader();const now=performance.now();
-    if(s!==lastSent&&(lead||now-lastIn<2500)){lastSent=s;room.tool('score',d)}
-    else if(lead&&now-beat>4000){beat=now;room.tool('score',d)}}
+      sel('way',d.way);
+      const f=G.fam,g=S.g[f];if(g&&d.f===f){let n=0;
+        for(let i=0;i<g.length;i++)for(let j=0;j<g[i].length;j++,n++){const k=g[i][j],c=d.g[n];if(!k||c==null)continue;if(c==='.'){k.s=0}else{const x=B64.indexOf(c);if(x<0)continue;k.v=Math.min(x>>3,Math.max(0,(d.nV||S.nV)-1));k.s=x&7}}
+        if(d.sw&&typeof d.sw==='object')S.sw[f]=JSON.parse(JSON.stringify(d.sw))}
+      try{if(Array.isArray(d.fld)){const here=fldSnap();if(fldKey(here)!==fldKey(d.fld))fldRestore(d.fld)}}catch(e){}
+      try{draw()}catch(e){}try{status()}catch(e){}lastSent=sig(pack())}finally{applying=false}if(by){note(by+' changed the score.');lastLine()}}
+  /* a change from the room lands at the start of the next pass (on the downbeat) while it plays; at once when stopped */
+  function take(d,by){if(S.playing)PEND={d,by};else unpack(d,by)}
+  try{const B1=buildCycle;buildCycle=function(){if(PEND){const p=PEND;PEND=null;try{unpack(p.d,p.by)}catch(e){}}return B1.apply(this,arguments)}}catch(e){}
+  function tick(){if(!room||applying)return;const now=performance.now(),L=lead();
+    /* the clock and key: the main player sends them; anyone else's are put back */
+    if(L){const c=clock(),cs=JSON.stringify(c);if(cs!==clkSent||now-clkBeat>4000){clkSent=cs;clkBeat=now;room.tool('clock',c)}}
+    else if(LEADCLK&&clockOff(LEADCLK)){setClock(LEADCLK);note('The tempo and key are '+leadName()+'’s, the main player’s.')}
+    if(mode==='ensemble')return;
+    const d=pack(),s=sig(d);
+    if(L){if(s!==lastSent||(now-beat>4000&&!PEND)){lastSent=s;beat=now;room.tool('score',d)}return}
+    if(mode==='performance'){if(LEADSC&&s!==sig(LEADSC)&&!PEND){unpack(LEADSC,null);note('In Performance, '+leadName()+' changes the score. Your taps still play.')}return}
+    /* jam: every change here travels, a roll or the autopilot included, once this device has the room's score */
+    if(synced&&s!==lastSent){lastSent=s;mySend=now;room.tool('score',d)}}
   setInterval(tick,400);
-  /* PLAY AND STOP, together: whoever presses sends the moment the next pass starts; everyone lands on it */
-  let goNow=false,START=null,FIRST=null;
-  /* a start time and pass waiting for the scheduler's first look (play() builds its first pass at once) */
-  try{const SC0=sched;sched=function(){if(START){const q=START;START=null;try{nextCycle=AC.currentTime+Math.max(.03,q.w());if(q.ci!=null&&isFinite(q.ci)){cycleIdx=q.ci;SKIP=0;NODEC=false}FIRST={t:performance.now()+(nextCycle-AC.currentTime)*1000,ci:cycleIdx}}catch(e){}}return SC0.apply(this,arguments)}}catch(e){}
-  function goMsg(lead){/* the next pass here, as a local time */return{t:performance.now()+Math.max(0,(nextCycle-AC.currentTime)*1000),ci:cycleIdx}}
-  try{const P0=play;play=function(){if(room&&!goNow)START={w:()=>.6};const r=P0.apply(this,arguments);try{if(room&&!goNow&&FIRST)room.tool('go',{ci:FIRST.ci},FIRST.t)}catch(e){}return r}}catch(e){}
-  try{const T0=stop;stop=function(){const r=T0.apply(this,arguments);try{if(room&&!goNow)room.tool('stop',{})}catch(e){}return r}}catch(e){}
-  function land(at,ci){if(at==null||S.playing)return;goNow=true;try{START={w:()=>(at-performance.now())/1000,ci};play()}finally{goNow=false;START=null}}
+  /* PLAY AND STOP */
+  let goNow=false,START=null,FIRST=null,REF=null;
+  try{const SC0=sched;sched=function(){if(START){const q=START;START=null;try{nextCycle=AC.currentTime+Math.max(.03,q.w());if(q.ci!=null&&isFinite(q.ci)){cycleIdx=q.ci;SKIP=0;NODEC=false}FIRST={t:performance.now()+(nextCycle-AC.currentTime)*1000,ci:cycleIdx};REF=FIRST.t}catch(e){}}return SC0.apply(this,arguments)}}catch(e){}
+  function goMsg(){return{t:performance.now()+Math.max(0,(nextCycle-AC.currentTime)*1000),ci:cycleIdx}}
+  const stepMs=()=>60000/Math.max(1,S.tempo)/2;
+  /* the next step of the room's beat, as a wait in seconds (Ensemble: each player starts on it) */
+  const toBeat=min=>{if(REF==null)return min;const st=stepMs()*2,n=performance.now()+min*1000;return(REF+Math.ceil((n-REF)/st)*st-performance.now())/1000};
+  try{const P0=play;play=function(){
+      if(room&&!goNow){
+        if(mode==='performance'&&!lead()){room.tool('need',{});note(leadName()+' starts the music; you join their next pass.');return}
+        if(mode==='ensemble'){START={w:()=>toBeat(.15)};const r=P0.apply(this,arguments);/* the start tells the others where the beat is */try{if(FIRST)room.tool('go',{ci:FIRST.ci},FIRST.t)}catch(e){}return r}
+        START={w:()=>.6}}
+      const r=P0.apply(this,arguments);try{if(room&&!goNow&&FIRST)room.tool('go',{ci:FIRST.ci},FIRST.t)}catch(e){}return r}}catch(e){}
+  try{const T0=stop;stop=function(){const r=T0.apply(this,arguments);try{if(room&&!goNow&&(mode==='jam'||(mode==='performance'&&lead())))room.tool('stop',{})}catch(e){}return r}}catch(e){}
+  function land(at,ci){if(at==null)return;REF=at;if(S.playing||mode==='ensemble')return;goNow=true;try{START={w:()=>(at-performance.now())/1000,ci};play()}finally{goNow=false;START=null}}
+  /* TAPS SNAP TO THE STEP: in a room, while it plays, a tap sounds on the next step of the shared beat. Scheduled on the
+     audio clock, not a timer (a timer landed 20-75 ms late): for that one call, the hand's "now" is the next step, so
+     every node it builds starts exactly there. A release before that step waits until the note has begun. */
+  const SNAP=new Map(),TAPLOG=[];
+  try{const HO=handOn,HF=handOff;
+    handOn=function(id,c,p){const send=()=>{try{if(room&&c&&c.k&&c.k.s){room.tool('hit',{i:c.i,j:c.j});ring(me,c.i,c.j)}}catch(e){}};
+      try{ensureAudio()}catch(e){}
+      if(room&&S.playing&&REF!=null&&AC){const st=stepMs(),now=performance.now(),w=st-((now-REF)%st+st)%st;
+        if(w>4&&w<st-4){const at=AC.currentTime+w/1000,target=now+w;SNAP.set(id,target);TAPLOG.push({t:target,ref:REF,st});if(TAPLOG.length>20)TAPLOG.shift();
+          let r;try{Object.defineProperty(AC,'currentTime',{configurable:true,get:()=>at});r=HO.apply(this,arguments)}finally{delete AC.currentTime}send();return r}}
+      const r=HO.apply(this,arguments);send();return r};
+    handOff=function(id){const t=SNAP.get(id),args=arguments,self=this;SNAP.delete(id);const w=t?t-performance.now():0;if(w>0){setTimeout(()=>HF.apply(self,args),w+30);return}return HF.apply(this,arguments)}}catch(e){}
   /* THE OUTLINES: each player's shape and colour, where they tap; at once on one cell, nested */
   const ov=document.createElement('canvas');ov.id='togRings';ov.className='togRings';ov.setAttribute('aria-hidden','true');(cv.closest('.cvw')||cv.parentElement).appendChild(ov);
   const RINGS=[];let rf=0;
@@ -6116,36 +6162,52 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
       if(r.sty===0)x.arc(cx,cy,R,0,7);else if(r.sty===1)x.rect(cx-R,cy-R,2*R,2*R);else if(r.sty===2){x.moveTo(cx,cy-R);x.lineTo(cx+R,cy);x.lineTo(cx,cy+R);x.lineTo(cx-R,cy);x.closePath()}
       else if(r.sty===3){x.arc(cx,cy,R,0,7);x.moveTo(cx+R*.72,cy);x.arc(cx,cy,R*.72,0,7)}else if(r.sty===4){x.moveTo(cx,cy-R);x.lineTo(cx+R*.87,cy+R*.5);x.lineTo(cx-R*.87,cy+R*.5);x.closePath()}else{x.setLineDash([R*.35,R*.25]);x.arc(cx,cy,R,0,7)}
       x.stroke()}x.globalAlpha=1;if(RINGS.length)rf=requestAnimationFrame(paint)}
-  try{const HO=handOn;handOn=function(id,c,p){const r=HO.apply(this,arguments);try{if(room&&c&&c.k&&c.k.s){room.tool('hit',{i:c.i,j:c.j});ring(me,c.i,c.j)}}catch(e){}return r}}catch(e){}
   function remoteHit(id,d){const i=d.i|0,j=d.j|0;ring(id,i,j);if(pf.only)return;try{const g=S.g[G.fam],k=g&&g[i]&&g[i][j];if(k&&k.s){ensureAudio();window.__togPM0(k,tl(S.eff.way,i,j)[1],AC.currentTime+.02,.4,null)}}catch(e){}}
   /* THE ROOM */
+  function setMode(m,from){if(!MODES[m])return;const was=mode;mode=m;if(was!==m){PEND=null;if(m==='performance'&&!lead()&&LEADSC)unpack(LEADSC,leadName());
+      if(from!==undefined)say('The room is in '+MODES[m].n+' mode.')}ui()}
   function join(c,make){leave(true);code=SurfaceRoom.code&&!c?SurfaceRoom.code():String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<4){say('A room code has 4 to 6 letters and numbers.');return}
+    mode='jam';LEADCLK=null;LEADSC=null;PEND=null;synced=false;REF=null;
     room=SurfaceRoom.join(code,Object.assign({name:pf.name||'player',make:make?'take':undefined},RT));
     room.on('state',s=>{ui();if(s==='joined')say('In room '+code+'.')});
     room.on('peers',l=>{peers=l||[];const m=peers.find(p=>p.me);if(m)me=m.id;ui()});
-    room.on('leader',()=>ui());
-    room.on('hello',()=>{try{lastSent='';tick();if(S.playing){const g=goMsg();room.tool('go',{ci:g.ci},g.t)}}catch(e){}});
-    room.on('tool',e=>{if(!e||!e.k)return;if(e.k==='score')unpack(e.d);else if(e.k==='go')land(e.at,e.d&&e.d.ci);else if(e.k==='stop'){goNow=true;try{if(S.playing)stop()}finally{goNow=false}}else if(e.k==='hit'&&e.d)remoteHit(e.id,e.d)});
+    room.on('leader',()=>{if(lead())synced=true;ui()});
+    room.on('hello',()=>{if(!lead())return;try{clkSent='';lastSent='';beat=0;tick();room.tool('mode',{m:mode});if(S.playing){const g=goMsg();room.tool('go',{ci:g.ci},g.t)}}catch(e){}});
+    room.on('tool',e=>{if(!e||!e.k)return;const fromLead=!!peers.find(p=>p.id===e.id&&p.lead),by=e.name||'another player';
+      if(e.k==='clock'&&fromLead&&e.d){LEADCLK=e.d;if(e.d.mode&&e.d.mode!==mode)setMode(e.d.mode,e.id);if(clockOff(e.d))setClock(e.d)}
+      else if(e.k==='mode'&&fromLead&&e.d)setMode(e.d.m,e.id);
+      else if(e.k==='score'&&e.d){if(mode==='ensemble')return;if(mode==='performance'&&!fromLead)return;/* jam: my own change is on its way; a score sent before it arrived would undo it */if(mode==='jam'&&performance.now()-mySend<1200){if(fromLead){LEADSC=e.d;synced=true}return}if(fromLead){LEADSC=e.d;synced=true}take(e.d,by)}
+      else if(e.k==='go'){if(mode==='performance'&&!fromLead)return;land(e.at,e.d&&e.d.ci)}
+      else if(e.k==='need'){if(lead()&&S.playing){const g=goMsg();room.tool('go',{ci:g.ci},g.t)}}
+      else if(e.k==='stop'){if(mode==='ensemble')return;if(mode==='performance'&&!fromLead)return;goNow=true;try{if(S.playing)stop()}finally{goNow=false}}
+      else if(e.k==='hit'&&e.d)remoteHit(e.id,e.d)});
     try{const u=new URL(location.href);u.searchParams.set('room',code);history.replaceState(null,'',u)}catch(e){}ui()}
-  function leave(quiet){if(room){try{room.leave()}catch(e){}room=null;peers=[];try{const u=new URL(location.href);u.searchParams.delete('room');history.replaceState(null,'',u)}catch(e){}if(!quiet)say('Left the room.')}ui()}
-  /* THE PANE: Performance › Play together */
+  function leave(quiet){if(room){try{room.leave()}catch(e){}room=null;peers=[];PEND=null;try{const u=new URL(location.href);u.searchParams.delete('room');history.replaceState(null,'',u)}catch(e){}if(!quiet)say('Left the room.')}ui()}
+  /* THE PANE: Performance > Play together */
   let box=null;
+  /* who changed the score last: the status line is rewritten every pass, so it lasts here */
+  function lastLine(){const e=box&&box.querySelector('#togLast');if(!e)return;if(!room||!LASTBY){e.textContent='';return}const m=Math.round((Date.now()-LASTBY.at)/60000);e.textContent='Last change: '+LASTBY.by+(m<1?', just now':', '+m+' min ago')+'.'}
+  setInterval(lastLine,20000);
   const link=()=>{const u=new URL(location.href.split('#')[0]);u.search='';u.searchParams.set('room',code);return u.href};
-  function ui(){if(!box)return;const st=room?(room.state?'':''):'';const inR=!!room;
+  function ui(){if(!box)return;const inR=!!room,L=lead();
     box.querySelector('#togOut').hidden=inR;box.querySelector('#togIn').hidden=!inR;
     if(inR){box.querySelector('#togCode').textContent=code;const l=box.querySelector('#togLink');l.href=link();l.textContent=link();
       try{SurfaceQR.draw(box.querySelector('#togQR'),link(),{})}catch(e){}
       const pl=box.querySelector('#togPeers');pl.textContent='';peers.forEach(p=>{const li=document.createElement('li');const s=slotOf(p.id);li.innerHTML='<span class="togsw" aria-hidden="true"></span>';li.firstChild.style.color=p.color;li.firstChild.dataset.sty=s%STY.length;
-        li.append(document.createTextNode((p.name||'player')+(p.me?' (you)':'')+(p.lead?', leads':'')+', outline: '+STY[s%STY.length]));pl.appendChild(li)})}
+        li.append(document.createTextNode((p.name||'player')+(p.me?' (you)':'')+(p.lead?', main player':'')+', outline: '+STY[s%STY.length]));pl.appendChild(li)});
+      box.querySelectorAll('#togModes [data-m]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.m===mode));if(L)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true')});
+      box.querySelector('#togMd').textContent=MODES[mode].d+(L?'':' '+leadName()+' chooses the mode.')}
     const mc=box.querySelector('#togMine');if(mc.childElementCount!==S.nV){mc.textContent='';for(let v=0;v<S.nV;v++){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=v;mc.appendChild(b)}}
     [...mc.children].forEach(b=>{const v=+b.dataset.v;let n='';try{n=(cnm(v)||'').replace(/^[^:]{1,14}:\s*/,'')}catch(e){}b.textContent='Colour '+(v+1)+(n?' '+n:'');b.setAttribute('aria-pressed',String(pf.mine.includes(v)))});
     box.querySelector('#togOnly').setAttribute('aria-pressed',String(pf.only));box.querySelector('#togAll').setAttribute('aria-pressed',String(!pf.only))}
   (function pane(){const sec=document.querySelector('.hpane[aria-label="Performance"]');if(!sec){setTimeout(pane,800);return}
     box=document.createElement('div');box.className='togbox';box.id='togBox';
-    box.innerHTML='<div class="pcl" id="togH">Play together</div><p class="togp">Each player on their own device, with their own sounds, playing one score in time. Sound never travels; only the score, Play and Stop, and taps do.</p>'+
+    box.innerHTML='<div class="pcl" id="togH">Play together</div><p class="togp">Each player on their own device, with their own sounds, in time with the others. Sound never travels; only the score, Play and Stop, and taps do.</p>'+
       '<label class="togl">Your name <input id="togName" type="text" maxlength="24" autocomplete="nickname"></label>'+
       '<div id="togOut"><div class="chips"><button type="button" class="chip" id="togMake">Make a room</button></div><label class="togl">Room code <input id="togCodeIn" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><div class="chips"><button type="button" class="chip" id="togJoin">Join</button></div></div>'+
-      '<div id="togIn" hidden><p class="togp">Room <b id="togCode"></b> <a id="togLink" target="_blank" rel="noopener"></a></p><canvas id="togQR" width="132" height="132" role="img" aria-label="QR code for this room"></canvas><ul id="togPeers" class="togpeers" aria-label="Players in the room"></ul><div class="chips"><button type="button" class="chip" id="togLeave">Leave the room</button></div></div>'+
+      '<div id="togIn" hidden><p class="togp">Room <b id="togCode"></b> <a id="togLink" target="_blank" rel="noopener"></a></p><canvas id="togQR" width="132" height="132" role="img" aria-label="QR code for this room"></canvas>'+
+      '<div class="pcl" id="togMl2">How the room plays</div><div class="chips" id="togModes" role="group" aria-labelledby="togMl2"><button type="button" class="chip" data-m="ensemble">Ensemble</button><button type="button" class="chip" data-m="jam">Jam</button><button type="button" class="chip" data-m="performance">Performance</button></div><p class="togp" id="togMd" aria-live="polite"></p><p class="togp" id="togLast"></p>'+
+      '<ul id="togPeers" class="togpeers" aria-label="Players in the room"></ul><div class="chips"><button type="button" class="chip" id="togLeave">Leave the room</button></div></div>'+
       '<div class="pcl" id="togMl">Your part: the colours you play</div><div id="togMine" class="chips" role="group" aria-labelledby="togMl"></div>'+
       '<div class="pcl" id="togSl">This device sounds</div><div class="chips" role="group" aria-labelledby="togSl"><button type="button" class="chip" id="togOnly">My part only</button><button type="button" class="chip" id="togAll">Everything</button></div>';
     const row=sec.querySelector('.scwrow');(row||sec.lastChild).after(box);
@@ -6154,12 +6216,15 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
     box.querySelector('#togJoin').onclick=()=>join(box.querySelector('#togCodeIn').value,false);
     box.querySelector('#togCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();join(e.target.value,false)}});
     box.querySelector('#togLeave').onclick=()=>leave(false);
+    box.querySelector('#togModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!room)return;if(!lead()){note(leadName()+' chooses how the room plays.');return}
+      setMode(b.dataset.m);clkSent='';room.tool('mode',{m:mode});lastSent='';beat=0;tick();say('The room is in '+MODES[mode].n+' mode.')});
     box.querySelector('#togMine').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=+b.dataset.v;pf.mine=pf.mine.includes(v)?pf.mine.filter(x=>x!==v):pf.mine.concat(v).sort();keep();ui();say(pf.mine.length?'Your part: '+pf.mine.map(x=>'colour '+(x+1)).join(', '):'No part chosen: you play every colour')});
     box.querySelector('#togOnly').onclick=()=>{pf.only=true;keep();ui()};box.querySelector('#togAll').onclick=()=>{pf.only=false;keep();ui()};
     ui();setInterval(()=>{if(box&&box.querySelector('#togMine').childElementCount!==S.nV)ui()},1500)})();
   /* a link with ?room=CODE joins on opening */
   try{const c=new URLSearchParams(location.search).get('room');if(c)setTimeout(()=>join(c,false),1200)}catch(e){}
-  window.__together={join,leave,pack,unpack,room:()=>room,pf:()=>pf,rings:()=>RINGS.map(r=>({i:r.i,j:r.j,s:r.s,sty:r.sty,col:r.col})),ring,code:()=>code,peers:()=>peers,played:()=>PLAYED.slice(),first:()=>FIRST&&{t:performance.timeOrigin+FIRST.t,ci:FIRST.ci}}})();
+  window.__together={join,leave,pack,unpack,room:()=>room,pf:()=>pf,rings:()=>RINGS.map(r=>({i:r.i,j:r.j,s:r.s,sty:r.sty,col:r.col})),ring,code:()=>code,peers:()=>peers,played:()=>PLAYED.slice(),
+    first:()=>FIRST&&{t:performance.timeOrigin+FIRST.t,ci:FIRST.ci},mode:()=>mode,pending:()=>!!PEND,lead,taps:()=>TAPLOG.slice()}})();
 /* (end of the app's closure; the panel sections below run outside it, as they did at the end of 40-the-line-up) */
 })();
 /* PANEL SECTIONS (Dimitry, 17 Nov): every group in the heads-up display opens with its icon, a title and a small descriptor
