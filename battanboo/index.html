@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261206231652";window.__VERSION__="0.9.206";window.__NOTES__=[{"v": "0.9.206", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Undo and Redo work on pads.** Making a pad, choosing its sound, removing it, its Wet and Pan, and saving, renaming or removing a set are all undoable. Use the rail's Undo and Redo or Ctrl/Cmd+Z, in one list with your grid and field edits."}, {"kind": "", "text": "**Eight-pad kit**, the new first set and the one Pads starts on: kick, snare, closed hat and open hat in front, the toms, clap and rim behind, as on a drum machine. If you already chose a set, it stays chosen."}, {"kind": "", "text": "**New pads make room.** A pad drawn over one pad redraws it and keeps its sound. Drawn over several, it takes only its own room: the others get smaller around it, and only a pad it covers completely goes."}, {"kind": "", "text": "**Resize a pad.** With the pencil on, double-tap a pad to pick it. Drag a corner to resize it or drag the pad to move it. It keeps its sound, Wet and Pan, and the pads it reaches make room. Tap it again to let go. On a keyboard: R picks it, the arrows move it, Shift+arrows resize it, Enter lets go. A single tap still opens its sounds."}, {"kind": "", "text": "**The set bar is smaller**: the same 32 px pill as the notice, on every screen."}]}]</script>
+<script>window.__BUILD__="20261206232318";window.__VERSION__="0.9.207";window.__NOTES__=[{"v": "0.9.207", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Rub a pad.** In a pad's Mix tab (pencil on, tap the pad, Mix), **Hit | Rub** chooses how it plays. A rubbed pad plays small grains of its sound while you move on it: rub faster and the grains come closer and louder (with an Apple Pencil, its pressure sets the loudness). Moving right bends them up to two semitones up and left bends them down; moving up opens the tone and down closes it. Standing still is quiet. With **Hold** on, letting go keeps the texture going until you tap the pad again. A rubbed pad shows \"rub\" and fine diagonal lines. Grains go into Loop your hand, MIDI out and Share › Notes, and the setting is kept with the set and can be undone."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -183,6 +183,9 @@ html.clean .padbar{display:none}
 .padmenu button::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pc,#888);flex:none}
 .padmenu button[aria-checked="true"]{background:rgba(255,255,255,.12)}
 .padmenu .pdx::before{display:none}
+.pdmrow.pdrub button[aria-checked="true"]{background:var(--fg,#eee);color:var(--bg,#111)}
+.pad.rub{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--pc) 22%,transparent) 7px 8px)}
+.pad span small{font-weight:500;opacity:.7;letter-spacing:.04em}
 .pad.pick{outline:2px dashed #fff;outline-offset:-5px;z-index:2}
 .pad .pdh{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--pc,#111);box-sizing:border-box;touch-action:none;cursor:nwse-resize}
 .pad .pdh[data-h=nw]{left:-3px;top:-3px}.pad .pdh[data-h=ne]{right:-3px;top:-3px;cursor:nesw-resize}.pad .pdh[data-h=sw]{left:-3px;bottom:-3px;cursor:nesw-resize}.pad .pdh[data-h=se]{right:-3px;bottom:-3px}
@@ -6423,7 +6426,7 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
 const PD={on:false,edit:false,set:'kit8',own:[],lib:[],ren:{},hid:[],bmix:{},lv:.7,mute:false,mtab:'snd',pads:[],lat:new Set(),rep:new Map(),sig:''};
 const PDKEY='battanboo.pads';
 const pdOk=a=>Array.isArray(a)?a.filter(p=>p&&isFinite(p.i0)&&isFinite(p.j0)&&isFinite(p.i1)&&isFinite(p.j1)&&p.i0>=0&&p.j0>=0&&p.i1>=p.i0&&p.j1>=p.j0&&p.src&&typeof p.src==='object').slice(0,32).map(p=>({i0:p.i0|0,j0:p.j0|0,i1:p.i1|0,j1:p.j1|0,src:p.src.t==='kit'?{t:'kit',n:String(p.src.n||'kick')}:p.src.t==='field'?{t:'field'}:{t:'col',v:(p.src.v|0)%8},mx:pdMxOk(p.mx)})):[];
-const pdMxOk=m=>m&&typeof m==='object'?{w:Math.max(0,Math.min(1,isFinite(m.w)?+m.w:.5)),p:Math.max(-1,Math.min(1,isFinite(m.p)?+m.p:0))}:undefined;
+const pdMxOk=m=>m&&typeof m==='object'?{w:Math.max(0,Math.min(1,isFinite(m.w)?+m.w:.5)),p:Math.max(-1,Math.min(1,isFinite(m.p)?+m.p:0)),rub:!!m.rub}:undefined;
 const pdNm=n=>String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,32);
 const PD_BUILT=['kit8','kit','colours','lanes','own'];
 const pdKnown=id=>PD_BUILT.includes(id)||PD.lib.some(x=>x.id===id);
@@ -6461,11 +6464,11 @@ function pdBuild(){const fam=G.fam,ab=AB(fam),A=ab[0],B=ab[1];if(fam!=='cart'||!
 /* the note a colour pad plays: the pitch of the cell in its middle, so a pad sounds the part of the grid it covers */
 function pdL(p){try{return tl(S.eff.way,Math.floor((p.i0+p.i1)/2),Math.floor((p.j0+p.j1)/2))[1]}catch(e){return 0}}
 function pdField(p){try{const ab=AB(G.fam),cx=((p.i0+p.i1+1)/2)/ab[0],cy=((p.j0+p.j1+1)/2)/ab[1];let best=null,bd=1e9;(FV||[]).forEach(v=>{if(!v||v.dead||v.ghost)return;const d=Math.hypot(v.x-cx,v.y-cy);if(d<bd){bd=d;best=v}});return best}catch(e){return null}}
-function pdSound(p,vel,when){ensureAudio();if(!AC)return;try{AC.resume()}catch(e){}const t=when||AC.currentTime+.005,bpm=Math.max(15,(S.live&&S.live.tempo)||S.tempo||96),sd=Math.min(.5,60/bpm/2),s=p.src||{};let v=1,l=pdL(p),semi=0;
+function pdSound(p,vel,when,x){ensureAudio();if(!AC)return;try{AC.resume()}catch(e){}const t=when||AC.currentTime+.005,bpm=Math.max(15,(S.live&&S.live.tempo)||S.tempo||96),sd=x&&x.g?x.g:Math.min(.5,60/bpm/2),s=p.src||{};let v=1,l=pdL(p),semi=0;
   if(s.t==='kit'){v=pdKitV();l=pdKitL(s.n)}
   else if(s.t==='field'){const f=pdField(p);if(f&&f.cfg){v=typeof f.cfg.src==='number'?f.cfg.src:1;semi=f.cfg.semi||0}}
   else v=(s.v|0)%8;
-  const lv=.45+.75*Math.max(0,Math.min(1,vel==null?.75:vel)),m0=master,ch=pdChain(p);if(ch)master=ch;
+  if(x&&x.semi)semi+=x.semi;const lv=(x&&x.g?.2:.45)+.75*Math.max(0,Math.min(1,vel==null?.75:vel)),m0=master,ch=pdChain(p,x);if(ch)master=ch;
   try{playX({v,s:1},l,t,sd,semi,lv)}catch(e){}finally{master=m0}
   /* the hit goes where every grid note goes: MIDI out (drums on 10, a colour on its channel), Share › Notes, the statistics */
   try{logHit({v,s:1},l,t,sd)}catch(e){}try{meterHit(v,t)}catch(e){}}
@@ -6477,24 +6480,42 @@ function pdSound(p,vel,when){ensureAudio();if(!AC)return;try{AC.resume()}catch(e
    sound gets; 0 is dry, 1 twice as much). */
 const PDCH=new Map();
 const pdMx=p=>Object.assign({w:.5,p:0},p&&p.mx||{});
-function pdChain(p){if(!AC||!master||!GCOMP||!REV)return null;try{let c=PDCH.get(p.id);if(!c){const g=AC.createGain(),pn=AC.createStereoPanner(),dry=AC.createGain(),snd=AC.createGain();g.connect(pn);pn.connect(dry);pn.connect(snd);dry.connect(GCOMP);if(AN)dry.connect(AN);snd.connect(REV);c={g,pn,dry,snd};PDCH.set(p.id,c);if(PDCH.size>48){const k=PDCH.keys().next().value,o=PDCH.get(k);try{o.g.disconnect();o.pn.disconnect();o.dry.disconnect();o.snd.disconnect()}catch(e){}PDCH.delete(k)}}
-  const m=pdMx(p),mg=master.gain.value,now=AC.currentTime;c.g.gain.setValueAtTime(PD.mute?0:PD.lv/.7,now);c.pn.pan.setValueAtTime(m.p,now);c.dry.gain.setValueAtTime(mg,now);c.snd.gain.setValueAtTime(mg*2*m.w,now);return c.g}catch(e){return null}}
+function pdChain(p,x){if(!AC||!master||!GCOMP||!REV)return null;try{let c=PDCH.get(p.id);if(!c){const g=AC.createGain(),fl=AC.createBiquadFilter(),pn=AC.createStereoPanner(),dry=AC.createGain(),snd=AC.createGain();fl.type='lowpass';fl.frequency.value=20000;fl.Q.value=.9;g.connect(fl);fl.connect(pn);pn.connect(dry);pn.connect(snd);dry.connect(GCOMP);if(AN)dry.connect(AN);snd.connect(REV);c={g,fl,pn,dry,snd};PDCH.set(p.id,c);if(PDCH.size>48){const k=PDCH.keys().next().value,o=PDCH.get(k);try{o.g.disconnect();o.fl&&o.fl.disconnect();o.pn.disconnect();o.dry.disconnect();o.snd.disconnect()}catch(e){}PDCH.delete(k)}}
+  const m=pdMx(p),mg=master.gain.value,now=AC.currentTime;c.g.gain.setValueAtTime(PD.mute?0:PD.lv/.7,now);c.pn.pan.setValueAtTime(m.p,now);c.dry.gain.setValueAtTime(mg,now);c.snd.gain.setValueAtTime(mg*2*m.w,now);c.fl.frequency.setTargetAtTime(x&&x.tone?x.tone:20000,now,x&&x.tone?.02:.005);return c.g}catch(e){return null}}
 /* the strip a pad shares with the mixer */
 function pdStrip(p){const s=p.src||{};if(s.t==='field')return{name:'the field',get:()=>FLD2.lv,set:x=>{FLD2.lv=x;fldGain();fldSave()},mute:()=>!!FLD2.mute,tog:()=>{FLD2.mute=!FLD2.mute;fldFade()}};
   const v=s.t==='kit'?pdKitV():(s.v|0)%8;return{name:'colour '+(v+1),get:()=>S.mix.lv[v]==null?.7:S.mix.lv[v],set:x=>{S.mix.lv[v]=x;mixDim()},mute:()=>!!S.mix.mute[v],tog:()=>{S.mix.mute[v]=!S.mix.mute[v];mixDim()}}}
 function pdMxSet(p,key,val){const k=PD.pads.indexOf(p);if(k<0)return;const m=pdMx(p);m[key]=val;p.mx=m;
   if(PD_FIX.some(x=>x[0]===PD.set)){(PD.bmix[PD.set]=PD.bmix[PD.set]||[])[k]=Object.assign({},m)}else{const it=pdList()[k];if(it)it.mx=Object.assign({},m)}pdSave()}
 function pdFlash(p){const b=PD.el&&PD.el.querySelector('[data-pid="'+p.id+'"]');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
-function pdHit(p,vel,noRec){if(!p)return;PD.n=(PD.n||0)+1;pdSound(p,vel);pdFlash(p);if(!noRec)pdRec(p,vel)}
+function pdHit(p,vel,noRec,x){if(!p)return;PD.n=(PD.n||0)+1;pdSound(p,vel,null,x);pdFlash(p);if(!noRec)pdRec(p,vel,x)}
 /* the hand loop: pad hits go into the same take as hand moves, and come back round with them */
-function pdRec(p,vel){try{if(!rec.on)return;const now=performance.now();let ev,t;if(rec.firstOn){t=(now-rec.t0)/1000;ev=rec.tmp.ev}else{t=((now-rec.loopT0)/1000)%rec.take.dur;ev=rec.take.ev}ev.push({t,type:'pad',id:'P'+rec.n+'_'+p.id,pid:p.id,set:PD.set,p:vel})}catch(e){}}
-window.__padFire=ev=>{if(ev.set!==PD.set)return;const p=PD.pads.find(q=>q.id===ev.pid);if(p)pdHit(p,ev.p,true)};
+function pdRec(p,vel,x){try{if(!rec.on)return;const now=performance.now();let ev,t;if(rec.firstOn){t=(now-rec.t0)/1000;ev=rec.tmp.ev}else{t=((now-rec.loopT0)/1000)%rec.take.dur;ev=rec.take.ev}ev.push(Object.assign({t,type:'pad',id:'P'+rec.n+'_'+p.id+'_'+(PD.n||0),pid:p.id,set:PD.set,p:vel},x?{x}:{}))}catch(e){}}
+window.__padFire=ev=>{if(ev.set!==PD.set)return;const p=PD.pads.find(q=>q.id===ev.pid);if(p)pdHit(p,ev.p,true,ev.x)};
 /* hold to repeat on the half beat; Hold on (the rail's fist) keeps a tapped pad repeating until it is tapped again */
 const pdPer=()=>Math.max(120,30000/Math.max(15,(S.live&&S.live.tempo)||S.tempo||96));
+/* RUB (Dimitry, 6 Dec 18:12-18:19: "rub the pads to massage the sound in a granular way ... velocity, pressure, and direction in terms of
+   friction"; "as a per pad setting like level, wetness"). A pad with Rub on (its Mix tab) plays grains while a finger, pen or mouse
+   moves on it: the further and faster you rub, the closer the grains (one every 6 to 30 px of travel, never more than about 30 a
+   second); speed, or a pen's pressure where there is one, sets how loud; moving right bends a grain up to two semitones up and left
+   down; moving up opens the tone, down closes it. Standing still is quiet. With Hold on, letting go keeps the last texture going until
+   the pad is tapped again. Grains go to the loop, MIDI and Share › Notes like any hit. */
+PD.rub={};PD.rubH=new Map();PD.rubT={};
+const pdIsRub=p=>!!(p&&p.mx&&p.mx.rub);
+function pdRubStart(e,p){PD.rub[e.pointerId]={p,x:e.clientX,y:e.clientY,t:performance.now(),acc:0,vx:0,vy:0,last:0,x0:null};const h=PD.rubH.get(p.id);if(h!=null){clearTimeout(h);PD.rubH.delete(p.id);PD.lat.delete(p.id);pdPaint();PD.rub[e.pointerId].stop=1;return}
+  pdHit(p,.3,false,{g:.07,semi:0,tone:2400})}
+function pdRubMove(e,p){const r=PD.rub[e.pointerId];if(!r||r.stop)return;if(r.p.id!==p.id){r.p=p;r.acc=99}const now=performance.now(),dx=e.clientX-r.x,dy=e.clientY-r.y,dt=Math.max(1,now-r.t),d=Math.hypot(dx,dy);r.x=e.clientX;r.y=e.clientY;r.t=now;if(!d)return;
+  const k=Math.min(1,dt/60);r.vx+=((dx/dt)-r.vx)*k*2;r.vy+=((dy/dt)-r.vy)*k*2;const sp=Math.hypot(r.vx,r.vy);r.acc+=d;
+  const step=Math.max(6,30-sp*16);if(r.acc<step||now-r.last<33)return;r.acc=0;r.last=now;
+  const pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:null,vel=Math.max(.12,Math.min(1,pr!=null?pr:.15+sp*.55)),n=sp?1/sp:0,semi=Math.round(Math.max(-2,Math.min(2,r.vx*n*2))*10)/10,tone=Math.round(2400*Math.pow(4,Math.max(-1,Math.min(1,-r.vy*n))));
+  r.lastX={g:Math.max(.045,Math.min(.16,.16-sp*.05)),semi,tone};r.lastV=vel;r.per=Math.max(33,Math.min(400,step/Math.max(.05,sp)));pdHit(p,vel,false,r.lastX)}
+function pdRubEnd(e){const r=PD.rub[e.pointerId];delete PD.rub[e.pointerId];if(!r||r.stop||!S.hold||!r.lastX)return;const p=r.p,x=r.lastX,v=r.lastV,per=r.per||120;
+  const go=()=>{const q=PD.pads.find(z=>z.id===p.id);if(!PD.on||!q||!PD.rubH.has(p.id)){PD.rubH.delete(p.id);return}pdHit(q,v,false,x);PD.rubH.set(p.id,setTimeout(go,per*(.8+Math.random()*.4)))};
+  PD.rubH.set(p.id,setTimeout(go,per));PD.lat.add(p.id);pdPaint();pdSay(pdName(p.src)+': rubbing held. Tap it to stop.')}
 function pdRepStart(key,p){pdRepStop(key);const id=setInterval(()=>{const q=PD.pads.find(x=>x.id===p.id);if(!PD.on||!q){pdRepStop(key);return}pdHit(q,.7)},pdPer());PD.rep.set(key,id)}
 function pdRepStop(key){const id=PD.rep.get(key);if(id)clearInterval(id);PD.rep.delete(key)}
 function pdLatch(p){const k='L'+p.id;if(PD.lat.has(p.id)){PD.lat.delete(p.id);pdRepStop(k)}else{PD.lat.add(p.id);pdRepStart(k,p)}pdPaint()}
-function pdStopAll(){[...PD.rep.keys()].forEach(pdRepStop);PD.lat.clear()}
+function pdStopAll(){[...PD.rep.keys()].forEach(pdRepStop);PD.lat.clear();try{PD.rubT&&Object.keys(PD.rubT).forEach(k=>{clearTimeout(PD.rubT[k])});PD.rubT={};PD.rubH&&PD.rubH.forEach(t=>clearTimeout(t));PD.rubH=new Map()}catch(e){}}
 /* the layer: one box over the grid, a button per pad, a small bar of sets */
 function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw');if(!w)return null;const el=document.createElement('div');el.id='padLay';el.className='padlay';el.hidden=true;el.setAttribute('role','group');el.setAttribute('aria-label','Pads');
   el.innerHTML='<div class="padbar" role="toolbar" aria-label="Pad sets"></div><div class="padbox"></div><div class="padmenu" hidden role="menu" aria-label="Pad sound"></div>';w.appendChild(el);PD.el=el;
@@ -6507,6 +6528,7 @@ function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw')
       if(k!=null){PD.rs=null;PD.rsR=null;pdPaint()}
       drag={id:e.pointerId,a:c,b:c,moved:false,pad:pp};pdPaint();return}
     const p=padOf(e);if(!p)return;const pr=pressureOf(e);
+    if(pdIsRub(p)){PD.cur=PD.cur||{};PD.cur[e.pointerId]=p.id;pdRubStart(e,p);return}
     if(S.hold){pdLatch(p);pdHit(p,pr==null?.8:pr);return}
     pdHit(p,pr==null?.85:pr);const key='H'+e.pointerId;const tm=setTimeout(()=>{if(PD.cur&&PD.cur[e.pointerId]===p.id)pdRepStart(key,p)},pdPer());PD.cur=PD.cur||{};PD.cur[e.pointerId]=p.id;PD.tm=PD.tm||{};PD.tm[e.pointerId]=tm});
   box.addEventListener('pointermove',e=>{if(drag&&drag.rs&&drag.id===e.pointerId){const c=cellOf(e);if(!c)return;const di=c[0]-drag.c0[0],dj=c[1]-drag.c0[1],o=drag.o,A=AB(G.fam);let r=Object.assign({},o);
@@ -6514,12 +6536,12 @@ function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw')
       else{if(drag.rs.includes('w'))r.i0=Math.min(o.i1,o.i0+di);else r.i1=Math.max(o.i0,o.i1+di);if(drag.rs.includes('n'))r.j0=Math.min(o.j1,o.j0+dj);else r.j1=Math.max(o.j0,o.j1+dj);r.i0=Math.max(0,r.i0);r.j0=Math.max(0,r.j0);r.i1=Math.min(A[0]-1,r.i1);r.j1=Math.min(A[1]-1,r.j1)}
       if(r.i0!==PD.rsR.i0||r.j0!==PD.rsR.j0||r.i1!==PD.rsR.i1||r.j1!==PD.rsR.j1){PD.rsR=r;drag.moved=true;pdPaint()}return}
     if(drag&&drag.id===e.pointerId){const c=cellOf(e);if(c&&(c[0]!==drag.b[0]||c[1]!==drag.b[1])){drag.b=c;drag.moved=true;pdPaint()}return}
-    if(PD.edit||!PD.cur||PD.cur[e.pointerId]==null)return;const p=padOf(e);if(p&&p.id!==PD.cur[e.pointerId]){/* surfing: sliding onto another pad plays it */PD.cur[e.pointerId]=p.id;clearTimeout(PD.tm[e.pointerId]);pdRepStop('H'+e.pointerId);pdHit(p,.75);PD.tm[e.pointerId]=setTimeout(()=>{if(PD.cur&&PD.cur[e.pointerId]===p.id)pdRepStart('H'+e.pointerId,p)},pdPer())}});
+    if(PD.edit||!PD.cur||PD.cur[e.pointerId]==null)return;const p=padOf(e);if(p&&pdIsRub(p)&&PD.rub[e.pointerId]){PD.cur[e.pointerId]=p.id;pdRubMove(e,p);return}if(p&&p.id!==PD.cur[e.pointerId]){/* surfing: sliding onto another pad plays it */PD.cur[e.pointerId]=p.id;clearTimeout(PD.tm[e.pointerId]);pdRepStop('H'+e.pointerId);pdHit(p,.75);PD.tm[e.pointerId]=setTimeout(()=>{if(PD.cur&&PD.cur[e.pointerId]===p.id)pdRepStart('H'+e.pointerId,p)},pdPer())}});
   const up=e=>{if(drag&&drag.rs&&drag.id===e.pointerId){const d=drag;drag=null;if(d.moved)pdResizeCommit(PD.rs,PD.rsR);else if(e.type==='pointerup'&&d.rs==='mv'){/* a tap on the picked pad lets it go */PD.rs=null}PD.rsR=null;pdPaint();return}
     if(drag&&drag.id===e.pointerId){const d=drag;drag=null;if(d.moved||!d.pad){pdMake(d.a,d.b);pdPaint();return}
       /* one tap: its sounds (after a breath, so a second tap can pick it to resize instead) */const now=performance.now(),k=PD.pads.indexOf(d.pad);clearTimeout(PD.menuT);
       if(PD.lastTap&&PD.lastTap.k===k&&now-PD.lastTap.t<360){PD.lastTap=null;pdMenu(null);PD.rs=k;PD.rsR=null;pdPaint();pdSay(pdName(d.pad.src)+' picked: drag a corner to resize it, drag it to move it. Tap it again to let go.');return}
-      PD.lastTap={k,t:now};PD.menuT=setTimeout(()=>{PD.lastTap=null;pdMenu(PD.pads[k]||d.pad)},300);pdPaint();return}if(PD.cur){delete PD.cur[e.pointerId];clearTimeout(PD.tm&&PD.tm[e.pointerId])}pdRepStop('H'+e.pointerId)};
+      PD.lastTap={k,t:now};PD.menuT=setTimeout(()=>{PD.lastTap=null;pdMenu(PD.pads[k]||d.pad)},300);pdPaint();return}if(PD.rub[e.pointerId])pdRubEnd(e);if(PD.cur){delete PD.cur[e.pointerId];clearTimeout(PD.tm&&PD.tm[e.pointerId])}pdRepStop('H'+e.pointerId)};
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   box.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.pad');if(!b)return;const p=PD.pads.find(q=>q.id===b.dataset.pid);if(!p)return;if(PD.edit&&PD.rs!=null&&PD.pads[PD.rs]===p){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
       if(d){e.preventDefault();const r={i0:p.i0,j0:p.j0,i1:p.i1,j1:p.j1};if(e.shiftKey){r.i1=Math.max(r.i0,r.i1+d[0]);r.j1=Math.max(r.j0,r.j1+d[1])}else{r.i0+=d[0];r.i1+=d[0];r.j0+=d[1];r.j1+=d[1];const A=AB(G.fam);if(r.i0<0||r.j0<0||r.i1>A[0]-1||r.j1>A[1]-1)return}const k=PD.rs;pdResizeCommit(k,r);setTimeout(()=>{try{PD.el.querySelectorAll('.pad')[PD.rs]?.focus()}catch(_){}},0);return}
@@ -6579,6 +6601,10 @@ function pdMixUI(m,p){const st=pdStrip(p),box=document.createElement('div');box.
     f.onkeydown=e=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05,PageUp:.2,PageDown:-.2}[e.key];if(d==null)return;e.preventDefault();if(k!=='lv'&&!e.repeat)pdHist();set(Math.max(0,Math.min(1,get()+d)));show()};
     show();paint.push(show);box.appendChild(f)});
   m.appendChild(box);
+  const rb=document.createElement('div');rb.className='pdmrow pdrub';rb.setAttribute('role','radiogroup');rb.setAttribute('aria-label','How this pad plays');
+  [[false,'Hit','Hit: a tap plays it'],[true,'Rub','Rub: rub it for grains; speed, pressure and direction shape them']].forEach(([v,t,lab])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.textContent=t;b.title=lab;b.setAttribute('aria-label',lab);
+    const sync=()=>b.setAttribute('aria-checked',String(!!pdMx(p).rub===v));sync();b.onclick=()=>{if(!!pdMx(p).rub===v)return;pdHist();pdMxSet(p,'rub',v);rb.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',String(q===b)));pdBoxes()};rb.appendChild(b)});
+  m.appendChild(rb);
   const row=document.createElement('div');row.className='pdmrow';const mu=document.createElement('button');mu.type='button';mu.className='pdmu';mu.textContent='M';mu.title='Mute '+st.name+' (the mixer’s M)';mu.setAttribute('aria-label',mu.title);
   const mp=()=>mu.setAttribute('aria-pressed',String(st.mute()));mu.onclick=()=>{st.tog();mp();try{padSync()}catch(e){}};mp();
   const h=document.createElement('button');h.type='button';h.className='pdhear';h.textContent='Hear it';h.onclick=()=>pdSound(p,.8);
@@ -6613,7 +6639,7 @@ function pdPaint(){const el=pdEnsure();if(!el)return;el.hidden=!PD.on;document.d
 function pdBoxes(){const el=PD.el;if(!el)return;const box=el.querySelector('.padbox');box.innerHTML='';const dr=PD.drag&&PD.drag();
   if(!PD.edit)PD.rs=null;PD.pads.forEach((p0,k)=>{const pick=PD.edit&&PD.rs===k,p=pick&&PD.rsR?Object.assign({},p0,PD.rsR):p0;let f0,f1;try{f0=info(p.i0,p.j0);f1=info(p.i1,p.j1)}catch(e){return}if(!f0||!f1)return;const x0=f0.cx-(f0.cw||f0.s)/2,y0=f0.cy-(f0.ch||f0.s)/2,x1=f1.cx+(f1.cw||f1.s)/2,y1=f1.cy+(f1.ch||f1.s)/2;
     const b=document.createElement('button');b.type='button';b.className='pad'+(PD.lat.has(p.id)?' lat':'');b.dataset.pid=p.id;b.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+(x1-x0)+'px;height:'+(y1-y0)+'px;--pc:'+pdColour(p.src);
-    const nm=pdName(p.src);b.setAttribute('aria-label','Pad: '+nm+(PD.lat.has(p.id)?', repeating':''));b.innerHTML='<span>'+nm.replace(/[<&]/g,'')+'</span>';if(pick){b.classList.add('pick');b.setAttribute('aria-label','Pad: '+nm+', picked: arrows move it, Shift+arrows resize it, Enter lets go');['nw','ne','sw','se'].forEach(h=>{const q=document.createElement('i');q.className='pdh';q.dataset.h=h;q.setAttribute('aria-hidden','true');b.appendChild(q)})}box.appendChild(b)});
+    const nm=pdName(p.src);b.setAttribute('aria-label','Pad: '+nm+(PD.lat.has(p.id)?', repeating':''));if(pdIsRub(p0)){b.classList.add('rub');b.setAttribute('aria-label','Pad: '+nm+', rub it'+(PD.lat.has(p.id)?', held':''))}b.innerHTML='<span>'+nm.replace(/[<&]/g,'')+(pdIsRub(p0)?' <small>rub</small>':'')+'</span>';if(pick){b.classList.add('pick');b.setAttribute('aria-label','Pad: '+nm+', picked: arrows move it, Shift+arrows resize it, Enter lets go');['nw','ne','sw','se'].forEach(h=>{const q=document.createElement('i');q.className='pdh';q.dataset.h=h;q.setAttribute('aria-hidden','true');b.appendChild(q)})}box.appendChild(b)});
   if(dr&&dr.moved){const a=dr.a,c=dr.b;try{const f0=info(Math.min(a[0],c[0]),Math.min(a[1],c[1])),f1=info(Math.max(a[0],c[0]),Math.max(a[1],c[1]));const g=document.createElement('div');g.className='padnew';g.style.cssText='left:'+(f0.cx-(f0.cw||f0.s)/2)+'px;top:'+(f0.cy-(f0.ch||f0.s)/2)+'px;width:'+(f1.cx+(f1.cw||f1.s)/2-f0.cx+(f0.cw||f0.s)/2)+'px;height:'+(f1.cy+(f1.ch||f1.s)/2-f0.cy+(f0.ch||f0.s)/2)+'px';box.appendChild(g)}catch(e){}}
   PD.sig=[G.w,G.h,PD.set,PD.edit,PD.pads.length].join()}
 function pdToggle(on){on=on==null?!PD.on:!!on;if(on&&G.fam!=='cart'){pdSay('Pads use the square grid. Choose a line-up that reads it as a grid, then press Pads again.');return}PD.on=on;if(!on){pdStopAll();PD.edit=false;pdMenu(null)}else pdBuild();
