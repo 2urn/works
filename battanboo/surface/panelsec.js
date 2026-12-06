@@ -27,6 +27,7 @@
     +'.psx{--psx-gap:10px;gap:var(--psx-gap)}'
     +'.psx-l{font:600 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}'
     +'.psx div:not([class]):has(>:is(.pcl,.psx-l)){display:flex;flex-direction:column;gap:var(--psx-gap,10px)}'
+    +'.psx div:not([class]):has(>:is(.pcl,.psx-l))>:is(canvas,img,svg,video){align-self:flex-start}'   /* a picture keeps its own size (Battanboo's room QR was stretched to the pane's width and blurred) */
     +':is(.psx,.psx div:not([class]),[data-psx-col])>:is(.pcl,.psx-l){margin:calc(18px - var(--psx-gap,10px)) 0 calc(6px - var(--psx-gap,10px))}'
     +'.psx-g{display:flex;flex-direction:column;gap:6px;margin-top:calc(18px - var(--psx-gap,10px))}.psx-g>:is(.pcl,.psx-l){margin:0}'
     +':is(.psx,.psx div:not([class]),[data-psx-col])>:is(.pcl,.psx-l,.psx-g):first-child,.psx>.psx-h+:is(.pcl,.psx-l,.psx-g){margin-top:0}'

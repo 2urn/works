@@ -68,9 +68,42 @@
   function open(url, name, o) {
     o = o || {};
     var u = url + (url.indexOf("?") < 0 ? "?" : "&") + "ch=" + encodeURIComponent(name) + (o.title ? "&title=" + encodeURIComponent(o.title) : "");
-    var w = null;
-    try { w = window.open(u, "score-" + name, "popup,width=" + (o.width || 1100) + ",height=" + (o.height || 760)); } catch (e) { w = null; }
+    var w = null, framed = false;
+    try { framed = window.top !== window; } catch (e) { framed = true; }
+    /* Inside another page (the claude.ai preview, the Claude app) a pop-up opens in the system browser, outside this
+       page's address and signed out, so it showed the tool instead of the score (Battanboo, 6 Dec 11:19). There, and
+       whenever a pop-up is blocked, the score opens on this page as a sheet: same address, so it hears the tool. */
+    if (!framed && !o.inPage) {
+      try { w = window.open(u, "score-" + name, "popup,width=" + (o.width || 1100) + ",height=" + (o.height || 760)); } catch (e) { w = null; }
+    }
+    if (!w) w = sheet(u, name, o);
     return w;
+  }
+  function sheet(u, name, o) {
+    var id = "sfScoreSheet-" + name, d = document.getElementById(id);
+    if (!d) {
+      if (!document.getElementById("sfScoreSheetCss")) {
+        var st = document.createElement("style"); st.id = "sfScoreSheetCss";
+        st.textContent = ".sfss{position:fixed;left:2vw;right:2vw;bottom:2vh;height:min(70vh,640px);min-height:200px;max-height:94vh;z-index:2147483000;margin:0;padding:0;border:1px solid rgba(127,127,127,.4);border-radius:14px;overflow:hidden;resize:vertical;display:flex;flex-direction:column;background:#fbfaf6;color:#111;box-shadow:0 20px 60px rgba(0,0,0,.45)}" +
+          ".sfss[open]{display:flex}.sfss>header{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:rgba(127,127,127,.12)}" +
+          ".sfss>header span{flex:1}.sfss>header button{font:500 13px system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;cursor:pointer}" +
+          ".sfss iframe{flex:1;width:100%;border:0;background:#fbfaf6}";
+        document.head.appendChild(st);
+      }
+      d = document.createElement("dialog"); d.id = id; d.className = "sfss"; d.setAttribute("aria-label", "Score");
+      d.innerHTML = '<header><span>Score</span><button type="button" data-a="max">Taller</button><button type="button" data-a="x" aria-label="Close the score">Close</button></header><iframe title="Score"></iframe>';
+      d.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("button[data-a]"); if (!b) return;
+        if (b.dataset.a === "x") d.close();
+        else { var tall = d.style.height === "94vh"; d.style.height = tall ? "" : "94vh"; b.textContent = tall ? "Taller" : "Shorter"; }
+      });
+      document.body.appendChild(d);
+    }
+    var f = d.querySelector("iframe"); if (f.getAttribute("src") !== u) f.setAttribute("src", u);
+    try { d.show(); } catch (e) { d.setAttribute("open", ""); }
+    var W = { closed: false, sheet: true, focus: function () { try { d.show(); f.focus(); } catch (e) {} }, close: function () { d.close(); W.closed = true; } };
+    d.addEventListener("close", function () { W.closed = true; }, { once: true });
+    return W;
   }
 
   /* ---- spelling ---- */
