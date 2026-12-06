@@ -16,6 +16,7 @@
        host,                  the positioned element the grid lies in (default: the canvas's parent)
        id,                    base id: the grid is #id, its menu #id-menu (default 'scg'; unique per mount)
        label,                 the grid's name: a string or a function (the kit adds how to use it)
+       help,                  the tool's own keys, read after the kit's ('1 to 8 colour; Delete empties'); string or function
        size(),                -> {rows, cols, rowName:'Row', colName:'Column'}, or null to hide the grid
        rect(r, c),            -> {x, y, w, h}: the cell's square in the canvas's own CSS pixels
        words(r, c),           -> what the cell holds ('E flat 5, colour 2 pad, held'); the kit puts 'Row 3, column 5: '
@@ -70,7 +71,7 @@
     const hear=(r,c)=>{try{o.hear&&o.hear(r,c,pan(c))}catch(e){}};
     const onMove=()=>{try{return o.hearOnMove?!!o.hearOnMove():true}catch(e){return true}};
     function name(){const n=typeof o.label==='function'?o.label():(o.label||'The grid');
-      return n+', '+R+' '+names.row.toLowerCase()+'s by '+C+' '+names.col.toLowerCase()+'s. Arrow keys move; Enter plays; double tap, or E, for the cell menu'+(o.playhead?'; P says where the playhead is':'')}
+      return n+', '+R+' '+names.row.toLowerCase()+'s by '+C+' '+names.col.toLowerCase()+'s. Arrow keys move; Enter plays; double tap, or E, for the cell menu'+(o.playhead?'; P says where the playhead is':'')+(o.help?'; '+(typeof o.help==='function'?o.help():o.help):'')}
     function build(){el.textContent='';cells=[];el.setAttribute('aria-rowcount',R);el.setAttribute('aria-colcount',C);
       for(let r=0;r<R;r++){const row=document.createElement('div');row.setAttribute('role','row');row.setAttribute('aria-rowindex',r+1);row.className='scg-r';cells[r]=[];
         for(let c=0;c<C;c++){const d=document.createElement('div');d.setAttribute('role','gridcell');d.setAttribute('aria-colindex',c+1);d.className='scg-c';d.tabIndex=-1;d.dataset.r=r;d.dataset.c=c;cells[r][c]=d;row.appendChild(d)}
@@ -132,5 +133,5 @@
     const tick=setInterval(()=>{if(!document.hidden)sync()},500);const rs=()=>{geo='';setTimeout(sync,60)};addEventListener('resize',rs);setTimeout(sync,300);
     return{el,sync,focus,at:()=>({r:at.r,c:at.c}),openMenu,closeMenu,say,moved,readout,
       destroy(){clearInterval(tick);removeEventListener('resize',rs);el.remove();menu&&menu.remove();cv.removeAttribute('aria-hidden')}}}
-  window.SurfaceCellGrid={mount,version:'1.0.0'};
+  window.SurfaceCellGrid={mount,version:'1.1.0'};
 })();
