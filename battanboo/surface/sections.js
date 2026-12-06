@@ -136,7 +136,7 @@
 
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  const nameOf = s => ((s.querySelector(':scope>.cx-grpbtn span') || {}).textContent || s.id || 'section').trim();
+  const nameOf = s => { const b = s.querySelector(':scope>.cx-grpbtn'); const e = b && (b.querySelector('.nm,.cx-gname') || [...b.querySelectorAll('span')].find(x => x.textContent.trim())); return ((e && e.textContent) || s.id || 'section').trim(); };   /* the first span with words (6 Dec: Battanboo's first span is its icon, so screen readers heard "Hide secGrid") */
 
   function mount(o) {
     o = Object.assign({ section: '.cx-grp', fixed: '', prose: PROSE, label: 'Index' }, o || {});
