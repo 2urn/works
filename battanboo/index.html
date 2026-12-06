@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261206232318";window.__VERSION__="0.9.207";window.__NOTES__=[{"v": "0.9.207", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Rub a pad.** In a pad's Mix tab (pencil on, tap the pad, Mix), **Hit | Rub** chooses how it plays. A rubbed pad plays small grains of its sound while you move on it: rub faster and the grains come closer and louder (with an Apple Pencil, its pressure sets the loudness). Moving right bends them up to two semitones up and left bends them down; moving up opens the tone and down closes it. Standing still is quiet. With **Hold** on, letting go keeps the texture going until you tap the pad again. A rubbed pad shows \"rub\" and fine diagonal lines. Grains go into Loop your hand, MIDI out and Share › Notes, and the setting is kept with the set and can be undone."}]}]</script>
+<script>window.__BUILD__="20261206233333";window.__VERSION__="0.9.208";window.__NOTES__=[{"v": "0.9.208", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**A playing loop is yellow and beats.** Once a hand loop is recorded and playing, Loop your hand on the rail (and its clean-screen switch) turns yellow and pulses once a beat at the current tempo. In full screen the LOOP mark pulses with it."}, {"kind": "", "text": "**Trim the loop.** Hold Loop your hand for **Trim the gaps** (the loop starts at its first sound and ends after its last), **Fit to the beat** (trimmed, then rounded up to whole beats) and **Undo trim**."}, {"kind": "", "text": "**Quantize** (also in that menu, kept on this device). While it's on, a loop with pad hits snaps to the beat as soon as you record it and after each overdub: it starts at the first hit, pad hits land on quarter beats, and the length rounds to whole beats. When the tempo changes, the loop follows it."}, {"kind": "", "text": "**A tap on a pad is always one hit**, even with **Hold** on (the hand on the rail). Before, with Hold on, every tap set the pad repeating. With Hold on, a pad you hold until it starts repeating keeps repeating after you let go. Such a pad says \"repeating\" and blinks with the beat, a tap stops it, and the set bar shows **Stop (n)** to stop them all."}, {"kind": "", "text": "Pads, their repeats and the loop now use the tempo you set when the robot is stopped. Before, they could keep a tempo left over from the last play."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -186,10 +186,22 @@ html.clean .padbar{display:none}
 .pdmrow.pdrub button[aria-checked="true"]{background:var(--fg,#eee);color:var(--bg,#111)}
 .pad.rub{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--pc) 22%,transparent) 7px 8px)}
 .pad span small{font-weight:500;opacity:.7;letter-spacing:.04em}
+.padbar .pdstop{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important;font-weight:600}
+.pad.lat{animation:padLat var(--beat,.6s) ease-out infinite}
+@keyframes padLat{0%{filter:brightness(1.5)}50%,100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.pad.lat{animation:none}}
 .pad.pick{outline:2px dashed #fff;outline-offset:-5px;z-index:2}
 .pad .pdh{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--pc,#111);box-sizing:border-box;touch-action:none;cursor:nwse-resize}
 .pad .pdh[data-h=nw]{left:-3px;top:-3px}.pad .pdh[data-h=ne]{right:-3px;top:-3px;cursor:nesw-resize}.pad .pdh[data-h=sw]{left:-3px;bottom:-3px;cursor:nesw-resize}.pad .pdh[data-h=se]{right:-3px;bottom:-3px}
 @media (pointer:coarse){.pad .pdh{width:28px;height:28px}}
+#rec.looping{background:var(--accent)!important;color:var(--accent-ink)!important}
+#rec.looping svg{animation:loopBeat var(--beat,.6s) ease-out infinite}
+#cleanBand .cbi.looping{color:var(--accent)!important;opacity:1!important}
+#cleanBand .cbi.looping svg{animation:loopBeat var(--beat,.6s) ease-out infinite}
+#loopInd.beat[data-st="loop"] .li-dot{fill:#FFCC00;opacity:1;animation:liBeat var(--beat,.6s) ease-out infinite}
+@keyframes loopBeat{0%{transform:scale(1.16)}35%,100%{transform:scale(1)}}
+@keyframes liBeat{0%{opacity:1}60%,100%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#rec.looping svg,#cleanBand .cbi.looping svg,#loopInd .li-dot{animation:none!important}}
 #loopInd{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(max(12px,env(safe-area-inset-top,0px)) + 40px);z-index:2147483000;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 var(--ui);letter-spacing:.04em;pointer-events:none}
 #loopInd[hidden]{display:none}
 #loopInd svg{width:22px;height:22px;fill:none}
@@ -1538,7 +1550,7 @@ function handFollow(now){HELD.forEach(o=>{const c=o.c;if(!c||c.i==null||!AC)retu
   /* a held note keeps its halo going for as long as it sounds, not just when it was touched (Dimitry, 12 Nov) */
   if(o.h&&!o.ghost&&k&&k.s&&now-(o.fx||0)>950){o.fx=now;fxAdd(G.fam,c.i,c.j,k,AC.currentTime+.005)}
   if(o.ghost&&!o.h){if(k&&k.s&&now-o.ghost>1500&&LOAD.live()<LOAD.cap()-2){o.ghost=0;o.lp=now;start();draw()}return}
-  if(o.h&&o.h.rec&&k&&k.s){const sl=slotOf(k),r=sl&&pick(sl,tl(S.eff.way,c.i,c.j)[1]);const per=Math.max(140,30000/Math.max(15,(S.live&&S.live.tempo)||S.tempo||96));
+  if(o.h&&o.h.rec&&k&&k.s){const sl=slotOf(k),r=sl&&pick(sl,tl(S.eff.way,c.i,c.j)[1]);const per=Math.max(140,30000/Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96));
     if(r&&!r.hold&&now-o.lp>per){o.lp=now;holdEnd(o.h,false);start()}}})}
 function handTick(){const now=performance.now();try{handFollow(now)}catch(e){}
   HELD.forEach(o=>{if(o.p==null&&o.h)holdSet(o.h,.3+.6*Math.min(1,(now-o.ts)/900))});
@@ -3743,7 +3755,13 @@ flyOn($('mHud'),(f,close)=>{
   flyBtn(f,'Audience view: only the pad and the A\u2013B slider',IC('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>'),false,()=>{close();audSet(true)},'Audience view');
   flyBtn(f,STATS?'Live stats: on':'Live stats: off',IC('<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'),STATS,()=>{statsSet(!STATS);close()},STATS?'Live stats: on':'Live stats: off')});
 /* the hand loop's notch: clear the loop. Next's notch (swipe up, right-click or the menu key; a hold is still the Scores display): add this score to the performance, go to a score, roll again in place */
-flyOn($('rec'),(f,close)=>{const b=flyBtn(f,'Clear the loop',IC('<path d="M6 6l12 12M18 6L6 18"/>'),false,()=>{close();$('clrTake').click()},'Clear the loop');if(!rec.take){b.disabled=true;b.setAttribute('aria-label','No loop to clear yet')}});
+flyOn($('rec'),(f,close)=>{const b=flyBtn(f,'Clear the loop',IC('<path d="M6 6l12 12M18 6L6 18"/>'),false,()=>{close();$('clrTake').click()},'Clear the loop');if(!rec.take){b.disabled=true;b.setAttribute('aria-label','No loop to clear yet')}
+  /* (6 Dec 18:23) trim the loop's gaps, fit it to the beat, or undo the trim (loopTrim, 44-inputs) */
+  const T=[['gaps','Trim the gaps','Trim the gaps: start at the first sound, end at the last release','<path d="M6 4v16M18 4v16M9 12h6M9 12l2-2M9 12l2 2M15 12l-2-2M15 12l-2 2"/>'],
+    ['beat','Fit to the beat','Fit to the beat: trim, then round the length up to whole beats','<path d="M5 4v16M19 4v16M9 8v8M12 8v8M15 8v8"/>'],
+    ['undo','Undo trim','Undo trim: the loop as you recorded it','<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>']];
+  {const Q=window.__loopQ,on=!!(Q&&Q.on);flyBtn(f,on?'Quantize: on. Pad hits sit on quarter beats and the loop follows the tempo. Tap to turn it off':'Quantize: off. Tap to put pad hits on the beat and let the loop follow the tempo',IC('<path d="M4 4h16v16H4zM9 4v16M14 4v16M4 9h16M4 14h16"/>'),on,()=>{close();try{Q.set(!on);if(!on)return;}catch(e){}},on?'Quantize: on':'Quantize: off')}
+  T.forEach(([m,lab,aria,ic])=>{if(m==='undo'&&!(window.__loopTake&&window.__loopTake()&&window.__loopTake().undo))return;const t=flyBtn(f,aria,IC(ic),false,()=>{close();try{window.__loopTrim&&window.__loopTrim(m)}catch(e){}},lab);if(!rec.take){t.disabled=true}})});
 (function(){const nx=$('next');if(!nx)return;nx.classList.add('nt');nx.setAttribute('aria-haspopup','true');let held=false,px=0,py=0,on=false;
   const build=(f,close)=>{flyBtn(f,'Add this score to the performance',IC('<path d="M4 7h10M4 12h7M4 17h10"/><path d="M17 11v6M14 14h6"/>'),false,()=>{close();stageToForm()},'Add to performance');
     flyBtn(f,'Go to a score',IC('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="18" r="1"/>'),false,()=>{close();if(window.__hudScores)window.__hudScores()},'Go to a score');
@@ -6464,7 +6482,7 @@ function pdBuild(){const fam=G.fam,ab=AB(fam),A=ab[0],B=ab[1];if(fam!=='cart'||!
 /* the note a colour pad plays: the pitch of the cell in its middle, so a pad sounds the part of the grid it covers */
 function pdL(p){try{return tl(S.eff.way,Math.floor((p.i0+p.i1)/2),Math.floor((p.j0+p.j1)/2))[1]}catch(e){return 0}}
 function pdField(p){try{const ab=AB(G.fam),cx=((p.i0+p.i1+1)/2)/ab[0],cy=((p.j0+p.j1+1)/2)/ab[1];let best=null,bd=1e9;(FV||[]).forEach(v=>{if(!v||v.dead||v.ghost)return;const d=Math.hypot(v.x-cx,v.y-cy);if(d<bd){bd=d;best=v}});return best}catch(e){return null}}
-function pdSound(p,vel,when,x){ensureAudio();if(!AC)return;try{AC.resume()}catch(e){}const t=when||AC.currentTime+.005,bpm=Math.max(15,(S.live&&S.live.tempo)||S.tempo||96),sd=x&&x.g?x.g:Math.min(.5,60/bpm/2),s=p.src||{};let v=1,l=pdL(p),semi=0;
+function pdSound(p,vel,when,x){ensureAudio();if(!AC)return;try{AC.resume()}catch(e){}const t=when||AC.currentTime+.005,bpm=Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96),sd=x&&x.g?x.g:Math.min(.5,60/bpm/2),s=p.src||{};let v=1,l=pdL(p),semi=0;
   if(s.t==='kit'){v=pdKitV();l=pdKitL(s.n)}
   else if(s.t==='field'){const f=pdField(p);if(f&&f.cfg){v=typeof f.cfg.src==='number'?f.cfg.src:1;semi=f.cfg.semi||0}}
   else v=(s.v|0)%8;
@@ -6493,7 +6511,7 @@ function pdHit(p,vel,noRec,x){if(!p)return;PD.n=(PD.n||0)+1;pdSound(p,vel,null,x
 function pdRec(p,vel,x){try{if(!rec.on)return;const now=performance.now();let ev,t;if(rec.firstOn){t=(now-rec.t0)/1000;ev=rec.tmp.ev}else{t=((now-rec.loopT0)/1000)%rec.take.dur;ev=rec.take.ev}ev.push(Object.assign({t,type:'pad',id:'P'+rec.n+'_'+p.id+'_'+(PD.n||0),pid:p.id,set:PD.set,p:vel},x?{x}:{}))}catch(e){}}
 window.__padFire=ev=>{if(ev.set!==PD.set)return;const p=PD.pads.find(q=>q.id===ev.pid);if(p)pdHit(p,ev.p,true,ev.x)};
 /* hold to repeat on the half beat; Hold on (the rail's fist) keeps a tapped pad repeating until it is tapped again */
-const pdPer=()=>Math.max(120,30000/Math.max(15,(S.live&&S.live.tempo)||S.tempo||96));
+const pdPer=()=>Math.max(120,30000/Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96));
 /* RUB (Dimitry, 6 Dec 18:12-18:19: "rub the pads to massage the sound in a granular way ... velocity, pressure, and direction in terms of
    friction"; "as a per pad setting like level, wetness"). A pad with Rub on (its Mix tab) plays grains while a finger, pen or mouse
    moves on it: the further and faster you rub, the closer the grains (one every 6 to 30 px of travel, never more than about 30 a
@@ -6514,7 +6532,11 @@ function pdRubEnd(e){const r=PD.rub[e.pointerId];delete PD.rub[e.pointerId];if(!
   PD.rubH.set(p.id,setTimeout(go,per));PD.lat.add(p.id);pdPaint();pdSay(pdName(p.src)+': rubbing held. Tap it to stop.')}
 function pdRepStart(key,p){pdRepStop(key);const id=setInterval(()=>{const q=PD.pads.find(x=>x.id===p.id);if(!PD.on||!q){pdRepStop(key);return}pdHit(q,.7)},pdPer());PD.rep.set(key,id)}
 function pdRepStop(key){const id=PD.rep.get(key);if(id)clearInterval(id);PD.rep.delete(key)}
-function pdLatch(p){const k='L'+p.id;if(PD.lat.has(p.id)){PD.lat.delete(p.id);pdRepStop(k)}else{PD.lat.add(p.id);pdRepStart(k,p)}pdPaint()}
+/* (Dimitry, 6 Dec 18:24: pads "have dotted lines ... playing on their own after I play them myself ... it seems like a mistake") A pad
+   only keeps repeating while Hold hand is on; it now says so each time, its label says "repeating", and the set bar shows Stop (n) to
+   stop every repeating pad at once. */
+function pdLatch(p){const k='L'+p.id;if(PD.lat.has(p.id)){PD.lat.delete(p.id);pdRepStop(k);pdSay(pdName(p.src)+' stopped.')}else{PD.lat.add(p.id);pdRepStart(k,p);pdSay('Hold is on, so '+pdName(p.src)+' keeps repeating. Tap it to stop it, or Stop on the bar stops them all.')}pdPaint()}
+function pdStopLatched(){[...PD.lat].forEach(id=>{pdRepStop('L'+id);const h=PD.rubH.get(id);if(h!=null){clearTimeout(h);PD.rubH.delete(id)}});PD.lat.clear();pdPaint();pdSay('Every repeating pad stopped.')}
 function pdStopAll(){[...PD.rep.keys()].forEach(pdRepStop);PD.lat.clear();try{PD.rubT&&Object.keys(PD.rubT).forEach(k=>{clearTimeout(PD.rubT[k])});PD.rubT={};PD.rubH&&PD.rubH.forEach(t=>clearTimeout(t));PD.rubH=new Map()}catch(e){}}
 /* the layer: one box over the grid, a button per pad, a small bar of sets */
 function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw');if(!w)return null;const el=document.createElement('div');el.id='padLay';el.className='padlay';el.hidden=true;el.setAttribute('role','group');el.setAttribute('aria-label','Pads');
@@ -6529,7 +6551,9 @@ function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw')
       drag={id:e.pointerId,a:c,b:c,moved:false,pad:pp};pdPaint();return}
     const p=padOf(e);if(!p)return;const pr=pressureOf(e);
     if(pdIsRub(p)){PD.cur=PD.cur||{};PD.cur[e.pointerId]=p.id;pdRubStart(e,p);return}
-    if(S.hold){pdLatch(p);pdHit(p,pr==null?.8:pr);return}
+    /* (Dimitry, 6 Dec 18:29: "whenever I hit the pads now, they just repeat ... There's no single hit possible") a tap is always one hit,
+       Hold on or off. With Hold on, a pad you HOLD until it repeats keeps repeating after you let go; a tap on a repeating pad stops it. */
+    if(PD.lat.has(p.id)){pdLatch(p);return}
     pdHit(p,pr==null?.85:pr);const key='H'+e.pointerId;const tm=setTimeout(()=>{if(PD.cur&&PD.cur[e.pointerId]===p.id)pdRepStart(key,p)},pdPer());PD.cur=PD.cur||{};PD.cur[e.pointerId]=p.id;PD.tm=PD.tm||{};PD.tm[e.pointerId]=tm});
   box.addEventListener('pointermove',e=>{if(drag&&drag.rs&&drag.id===e.pointerId){const c=cellOf(e);if(!c)return;const di=c[0]-drag.c0[0],dj=c[1]-drag.c0[1],o=drag.o,A=AB(G.fam);let r=Object.assign({},o);
       if(drag.rs==='mv'){const w=o.i1-o.i0,h=o.j1-o.j0;r.i0=Math.max(0,Math.min(A[0]-1-w,o.i0+di));r.j0=Math.max(0,Math.min(A[1]-1-h,o.j0+dj));r.i1=r.i0+w;r.j1=r.j0+h}
@@ -6537,7 +6561,8 @@ function pdEnsure(){if(PD.el)return PD.el;const w=document.querySelector('.cvw')
       if(r.i0!==PD.rsR.i0||r.j0!==PD.rsR.j0||r.i1!==PD.rsR.i1||r.j1!==PD.rsR.j1){PD.rsR=r;drag.moved=true;pdPaint()}return}
     if(drag&&drag.id===e.pointerId){const c=cellOf(e);if(c&&(c[0]!==drag.b[0]||c[1]!==drag.b[1])){drag.b=c;drag.moved=true;pdPaint()}return}
     if(PD.edit||!PD.cur||PD.cur[e.pointerId]==null)return;const p=padOf(e);if(p&&pdIsRub(p)&&PD.rub[e.pointerId]){PD.cur[e.pointerId]=p.id;pdRubMove(e,p);return}if(p&&p.id!==PD.cur[e.pointerId]){/* surfing: sliding onto another pad plays it */PD.cur[e.pointerId]=p.id;clearTimeout(PD.tm[e.pointerId]);pdRepStop('H'+e.pointerId);pdHit(p,.75);PD.tm[e.pointerId]=setTimeout(()=>{if(PD.cur&&PD.cur[e.pointerId]===p.id)pdRepStart('H'+e.pointerId,p)},pdPer())}});
-  const up=e=>{if(drag&&drag.rs&&drag.id===e.pointerId){const d=drag;drag=null;if(d.moved)pdResizeCommit(PD.rs,PD.rsR);else if(e.type==='pointerup'&&d.rs==='mv'){/* a tap on the picked pad lets it go */PD.rs=null}PD.rsR=null;pdPaint();return}
+  const up=e=>{if(!PD.edit&&S.hold&&PD.rep.has('H'+e.pointerId)&&PD.cur&&PD.cur[e.pointerId]!=null){const p=PD.pads.find(q=>q.id===PD.cur[e.pointerId]);pdRepStop('H'+e.pointerId);delete PD.cur[e.pointerId];if(p&&!PD.lat.has(p.id))pdLatch(p);return}
+    if(drag&&drag.rs&&drag.id===e.pointerId){const d=drag;drag=null;if(d.moved)pdResizeCommit(PD.rs,PD.rsR);else if(e.type==='pointerup'&&d.rs==='mv'){/* a tap on the picked pad lets it go */PD.rs=null}PD.rsR=null;pdPaint();return}
     if(drag&&drag.id===e.pointerId){const d=drag;drag=null;if(d.moved||!d.pad){pdMake(d.a,d.b);pdPaint();return}
       /* one tap: its sounds (after a breath, so a second tap can pick it to resize instead) */const now=performance.now(),k=PD.pads.indexOf(d.pad);clearTimeout(PD.menuT);
       if(PD.lastTap&&PD.lastTap.k===k&&now-PD.lastTap.t<360){PD.lastTap=null;pdMenu(null);PD.rs=k;PD.rsR=null;pdPaint();pdSay(pdName(d.pad.src)+' picked: drag a corner to resize it, drag it to move it. Tap it again to let go.');return}
@@ -6630,6 +6655,7 @@ function pdPaint(){const el=pdEnsure();if(!el)return;el.hidden=!PD.on;document.d
     sel.onchange=()=>{if(sel.value==='\u0000back'){PD.hid=[];pdSave();pdPaint();pdSay('The built-in pad sets are back.');return}go(sel.value,pdSetName(sel.value))};bar.appendChild(sel)}
   else SETS.forEach(([id,nm])=>{const b=document.createElement('button');b.type='button';b.textContent=nm;b.setAttribute('aria-pressed',String(PD.set===id));b.onclick=()=>go(id,nm);bar.appendChild(b)});
   const ed=document.createElement('button');ed.type='button';ed.className='pded';ed.setAttribute('aria-pressed',String(PD.edit));ed.title='Edit pads: drag across cells to make a pad, tap a pad for its sound';ed.setAttribute('aria-label',ed.title);ed.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.2 0l1 1a1.6 1.6 0 0 1 0 2.2L8.2 19z"/></svg>';ed.onclick=()=>{PD.edit=!PD.edit;pdMenu(null);pdPaint();pdSay(PD.edit?'Edit pads: drag across cells to make a pad; tap a pad for its sound.':'Pads: play.')};bar.appendChild(ed);
+  if(PD.lat.size){const st=document.createElement('button');st.type='button';st.className='pdstop';st.textContent='Stop ('+PD.lat.size+')';st.setAttribute('aria-label','Stop the '+PD.lat.size+' repeating pad'+(PD.lat.size>1?'s':''));st.onclick=pdStopLatched;bar.insertBefore(st,bar.firstChild)}
   /* with the pencil: Save keeps Your own under a name; a saved set can be renamed or deleted (Delete asks for a second tap) */
   if(PD.edit){const mk=(t,lab,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',lab);if(cls)b.className=cls;b.onclick=fn;bar.appendChild(b);return b};const L=pdLibOf(PD.set);
     if(PD.set==='own'&&PD.own.length)mk('Save','Save Your own as a named pad set',()=>{PD.naming={id:null,v:'Pads '+(PD.lib.length+1)};pdPaint()});
@@ -6639,7 +6665,7 @@ function pdPaint(){const el=pdEnsure();if(!el)return;el.hidden=!PD.on;document.d
 function pdBoxes(){const el=PD.el;if(!el)return;const box=el.querySelector('.padbox');box.innerHTML='';const dr=PD.drag&&PD.drag();
   if(!PD.edit)PD.rs=null;PD.pads.forEach((p0,k)=>{const pick=PD.edit&&PD.rs===k,p=pick&&PD.rsR?Object.assign({},p0,PD.rsR):p0;let f0,f1;try{f0=info(p.i0,p.j0);f1=info(p.i1,p.j1)}catch(e){return}if(!f0||!f1)return;const x0=f0.cx-(f0.cw||f0.s)/2,y0=f0.cy-(f0.ch||f0.s)/2,x1=f1.cx+(f1.cw||f1.s)/2,y1=f1.cy+(f1.ch||f1.s)/2;
     const b=document.createElement('button');b.type='button';b.className='pad'+(PD.lat.has(p.id)?' lat':'');b.dataset.pid=p.id;b.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+(x1-x0)+'px;height:'+(y1-y0)+'px;--pc:'+pdColour(p.src);
-    const nm=pdName(p.src);b.setAttribute('aria-label','Pad: '+nm+(PD.lat.has(p.id)?', repeating':''));if(pdIsRub(p0)){b.classList.add('rub');b.setAttribute('aria-label','Pad: '+nm+', rub it'+(PD.lat.has(p.id)?', held':''))}b.innerHTML='<span>'+nm.replace(/[<&]/g,'')+(pdIsRub(p0)?' <small>rub</small>':'')+'</span>';if(pick){b.classList.add('pick');b.setAttribute('aria-label','Pad: '+nm+', picked: arrows move it, Shift+arrows resize it, Enter lets go');['nw','ne','sw','se'].forEach(h=>{const q=document.createElement('i');q.className='pdh';q.dataset.h=h;q.setAttribute('aria-hidden','true');b.appendChild(q)})}box.appendChild(b)});
+    const nm=pdName(p.src);b.setAttribute('aria-label','Pad: '+nm+(PD.lat.has(p.id)?', repeating':''));if(pdIsRub(p0)){b.classList.add('rub');b.setAttribute('aria-label','Pad: '+nm+', rub it'+(PD.lat.has(p.id)?', held':''))}b.innerHTML='<span>'+nm.replace(/[<&]/g,'')+(pdIsRub(p0)?' <small>rub</small>':'')+(PD.lat.has(p.id)?' <small>repeating</small>':'')+'</span>';if(pick){b.classList.add('pick');b.setAttribute('aria-label','Pad: '+nm+', picked: arrows move it, Shift+arrows resize it, Enter lets go');['nw','ne','sw','se'].forEach(h=>{const q=document.createElement('i');q.className='pdh';q.dataset.h=h;q.setAttribute('aria-hidden','true');b.appendChild(q)})}box.appendChild(b)});
   if(dr&&dr.moved){const a=dr.a,c=dr.b;try{const f0=info(Math.min(a[0],c[0]),Math.min(a[1],c[1])),f1=info(Math.max(a[0],c[0]),Math.max(a[1],c[1]));const g=document.createElement('div');g.className='padnew';g.style.cssText='left:'+(f0.cx-(f0.cw||f0.s)/2)+'px;top:'+(f0.cy-(f0.ch||f0.s)/2)+'px;width:'+(f1.cx+(f1.cw||f1.s)/2-f0.cx+(f0.cw||f0.s)/2)+'px;height:'+(f1.cy+(f1.ch||f1.s)/2-f0.cy+(f0.ch||f0.s)/2)+'px';box.appendChild(g)}catch(e){}}
   PD.sig=[G.w,G.h,PD.set,PD.edit,PD.pads.length].join()}
 function pdToggle(on){on=on==null?!PD.on:!!on;if(on&&G.fam!=='cart'){pdSay('Pads use the square grid. Choose a line-up that reads it as a grid, then press Pads again.');return}PD.on=on;if(!on){pdStopAll();PD.edit=false;pdMenu(null)}else pdBuild();
@@ -6734,6 +6760,44 @@ const INP=(function(){if(!window.SurfaceKeys)return null;const click=id=>()=>{co
     if(show||rec.on)raf=requestAnimationFrame(tick)};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
   new MutationObserver(kick).observe(R,{attributes:true,attributeFilter:['class']});const rb=$('rec');if(rb)new MutationObserver(kick).observe(rb,{attributes:true,attributeFilter:['aria-pressed']});setInterval(kick,1000)})();
+/* THE LOOP, PLAYING, IS YELLOW AND BEATS; TRIM IT (Dimitry, 6 Dec 18:23: "after a recording, let the icon be yellow and animated with
+   the beat. And ... trim the loop so that we can eliminate some of the extra gaps before and after a recording"). While a hand loop
+   plays (and is not recording), Loop your hand on the rail and its clean-screen switch are yellow and pulse once a beat at the current
+   tempo; the full-screen LOOP mark pulses with them. The loop's hold menu (hold Loop your hand) gains Trim the gaps (from the first sound
+   to the last release, so the loop starts where you started playing), Fit to the beat (the same, its length rounded up to whole beats)
+   and Undo trim; the loop then starts again from its first sound. */
+const LT={prev:null};
+function loopTrim(mode){const tk=rec.take;if(!tk||!tk.ev||!tk.ev.length)return false;
+  if(mode==='undo'){if(!LT.prev)return false;rec.take=LT.prev;LT.prev=null}
+  else{const ts=tk.ev.map(e=>e.t),a=Math.max(0,Math.min(...ts)-.02),z=Math.max(...ts)+.06;let dur=Math.max(.3,z-a);
+    if(mode==='beat'){const bt=60/Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96);dur=Math.max(bt,Math.ceil((dur-.001)/bt)*bt)}
+    if(a<.001&&Math.abs(dur-tk.dur)<.001)return false;LT.prev=JSON.parse(JSON.stringify(tk));rec.take={ev:tk.ev.map(e=>Object.assign({},e,{t:Math.min(dur-.001,e.t-a)})),dur}}
+  [...HELD.keys()].filter(k=>typeof k==='string').forEach(k=>handOff(k));rec.loopT0=performance.now();rec.last=-1e-6;
+  try{$('status').textContent=mode==='undo'?'The loop is as you recorded it.':'The loop is '+rec.take.dur.toFixed(2)+' s'+(mode==='beat'?' ('+Math.round(rec.take.dur*Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96)/60)+' beats)':'')+', from its first sound.'}catch(e){}return true}
+window.__loopTrim=loopTrim;window.__loopEv=()=>rec.take&&rec.take.ev.filter(e=>e.type==='pad').map(e=>Math.round(e.t*1e6)/1e6).sort((a,b)=>a-b);window.__loopTake=()=>rec.take&&{dur:rec.take.dur,n:rec.take.ev.length,t0:Math.min(...rec.take.ev.map(e=>e.t)),undo:!!LT.prev};
+(function(){const R=document.documentElement;let lastB=0;
+  setInterval(()=>{const looping=!!rec.take&&!rec.on,bpm=Math.max(15,(S.playing&&S.live?S.live.tempo:S.tempo)||96),b=$('rec');
+    if(bpm!==lastB){lastB=bpm;R.style.setProperty('--beat',(60/bpm).toFixed(3)+'s')}
+    if(b&&b.classList.contains('looping')!==looping){b.classList.toggle('looping',looping);b.setAttribute('aria-description',looping?'A loop is playing':'')}
+    document.querySelectorAll('#cleanBand .cbi[data-k="loop"]').forEach(q=>q.classList.toggle('looping',looping));
+    const li=$('loopInd');if(li)li.classList.toggle('beat',looping);
+    if(!rec.take)LT.prev=null},250)})();
+/* QUANTIZE THE LOOP'S DRUMS (Dimitry, 6 Dec 18:27: "something that quantizes drum beats to the tempo of the grid automatically when it
+   changes, and also when set, like an option in the flyout menu for the loop recorder ... during pads"). Hold Loop your hand ›
+   Quantize: on (kept on this device). While on, a loop with pad hits is put on the grid's time as soon as it is recorded (and after each
+   overdub): it starts at its first sound, every pad hit moves to the nearest quarter of a beat, and its length rounds to whole beats.
+   When the tempo changes, the loop follows it (it keeps its beats, not its seconds). Hand moves keep their own timing inside it. */
+const LQ={on:(()=>{try{return localStorage.getItem('battanboo.loopq')==='1'}catch(e){return false}})(),seen:null,n:0};
+const lqBpm=()=>Math.max(15,S.playing&&S.live?S.live.tempo:S.tempo||96);
+function loopQuantize(){const tk=rec.take;if(!tk||!tk.ev||!tk.ev.some(e=>e.type==='pad'))return false;const bpm=lqBpm(),bt=60/bpm,q=bt/4;LT.prev=JSON.parse(JSON.stringify(tk));
+  const a=Math.min(...tk.ev.filter(e=>e.type==='pad').map(e=>e.t)),ev=tk.ev.map(e=>{let t=e.t-a;if(t<0)t+=tk.dur;if(e.type==='pad')t=Math.round(t/q)*q;return Object.assign({},e,{t})});
+  const z=Math.max(...ev.map(e=>e.t));let dur=Math.max(bt,Math.ceil((z+q*.5)/bt)*bt);ev.forEach(e=>{if(e.t>=dur-1e-6)e.t=e.t%dur});
+  [...HELD.keys()].filter(k=>typeof k==='string').forEach(k=>handOff(k));rec.take={ev,dur,bpm,q:1};rec.loopT0=performance.now();rec.last=-1e-6;LQ.seen=rec.take;LQ.n=ev.length;
+  try{$('status').textContent='Loop on the beat: '+Math.round(dur/bt)+' beat'+(Math.round(dur/bt)>1?'s':'')+', pad hits on quarter beats.'}catch(e){}return true}
+function loopFollow(){const tk=rec.take;if(!tk||!tk.q||!tk.bpm||rec.on)return;const bpm=lqBpm();if(Math.abs(bpm-tk.bpm)<.01)return;const k=tk.bpm/bpm,now=performance.now(),f=(((now-rec.loopT0)/1000)%tk.dur)/tk.dur;
+  tk.ev.forEach(e=>{e.t*=k});tk.dur*=k;tk.bpm=bpm;rec.loopT0=now-f*tk.dur*1000;rec.last=f*tk.dur}
+window.__loopQ={get on(){return LQ.on},set:v=>{LQ.on=!!v;try{localStorage.setItem('battanboo.loopq',LQ.on?'1':'0')}catch(e){}if(LQ.on)loopQuantize()},run:loopQuantize};
+setInterval(()=>{if(!LQ.on)return;const tk=rec.take;if(tk&&!rec.on&&(tk!==LQ.seen||tk.ev.length!==LQ.n)){LQ.seen=tk;LQ.n=tk.ev.length;loopQuantize()}loopFollow()},200);
 /* (end of the app's closure; the panel sections below run outside it, as they did at the end of 40-the-line-up) */
 })();
 /* PANEL SECTIONS (Dimitry, 17 Nov): every group in the heads-up display opens with its icon, a title and a small descriptor
