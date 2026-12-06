@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261206092415";window.__VERSION__="0.9.184";window.__NOTES__=[{"v": "0.9.184", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**Edit the score with VoiceOver alone, no keyboard.** Double tap a cell to open its menu: Play, the colours, the shapes and Empty this cell. Each choice takes effect at once and the menu stays open for the next one; Close or Escape returns you to the cell, and undo takes a change back. On a keyboard, E opens the same menu."}, {"kind": "", "text": "**Where is the playhead?** On the grid, P says which column it is on. In the Statistics pane, **Read out the playhead** (or Shift+P on the grid) has it read out as it moves, no more often than every 1.4 seconds so it does not drown the music. Off by default."}]}]</script>
+<script>window.__BUILD__="20261206093112";window.__VERSION__="0.9.185";window.__NOTES__=[{"v": "0.9.185", "date": "6 Dec 2026", "items": [{"kind": "", "text": "**The grid for screen readers now comes from the shared kit**, so Battanboo's other sister tools can offer the same thing: moving cell by cell, hearing each cell, the cell menu a double tap opens, and the playhead. Nothing changes in how it works here."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -634,11 +634,7 @@ html.intro #cv{opacity:0}html.introOut #cv{opacity:1;transition:opacity .5s ease
 @media (prefers-reduced-motion:reduce){#launch,#launch .lc-above,#launch .lc-title,#launch .lc-below{transition:opacity .2s}}
 .ixintro{margin:14px 0 0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* the accessible grid over the score canvas (41-access-grid): invisible, takes no touches, rings the cell that has keyboard focus */
-.agrid{position:absolute;z-index:4;pointer-events:none}.agrid[hidden]{display:none}.agr{display:block;height:0}.agc{position:absolute;box-sizing:border-box;border-radius:3px}.agc:focus{outline:none}.agc:focus-visible{outline:2px solid #fff;outline-offset:-2px;box-shadow:0 0 0 4px rgba(0,0,0,.65)}
 .agrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.agout{margin:0 0 8px;font-size:13px;line-height:1.45;opacity:.85}.agout:empty{display:none}
-/* the cell menu (41-access-grid): the kit pop-up card, centred over the stage */
-.agmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3000;width:min(340px,92vw);max-height:86vh;overflow:auto;box-sizing:border-box}.agmenu[hidden]{display:none!important}.agmb{padding:4px 14px 14px}.agms{margin:0 0 10px;font-size:13px;line-height:1.4}.agml{margin:12px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.agmg{display:flex;flex-wrap:wrap;gap:6px}.agmb>.chip[data-a=empty]{margin-top:14px}.agmenu .chip[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}.agmenu .chip[aria-disabled=true]{opacity:.45}
 #dscMark{position:fixed;z-index:24;top:calc(var(--gut) + env(safe-area-inset-top,0px));right:max(var(--gut),env(safe-area-inset-right,0px));height:var(--nmh);color:var(--fg);pointer-events:none;opacity:1;transition:opacity 1.2s ease}
 #dscMark.tucked{opacity:0}
 /* THE CREDITS CARD (Dimitry, 1 Dec 11:03): in full screen, one switch in the bar turns the stage into a card: the grid shrinks to a square in the middle; the duck-rabbit with BATTANBOO top left; his namemark top right; the CHAMY·XYZ word standing at bottom left (reading down, as on his grid) with the QR code beside it, the same height. His files, never redrawn. */
@@ -1037,7 +1033,7 @@ html.nolimit #mLoad .lb.on{fill:#d9663f}.bedglow{position:absolute;width:42%;asp
 <script src="surface/ring.js"></script>
 <script src="surface/audiowake.js"></script>
 <script src="surface/auto.js"></script>
-<script src="surface/pop.js"></script>
+<script src="surface/pop.js"></script><script src="surface/cellgrid.js"></script>
 <script src="surface/sheetnav.js"></script>
 <script src="surface/selftest.js"></script><script src="surface/report.js"></script><script src="surface/score.js"></script><script src="surface/size.js"></script><script>try{SurfaceSize.init({min:46,max:46,vw:9,vh:9,finger:46,ref:46})}catch(e){}</script>
 <script src="surface/surround.js"></script>
@@ -5955,22 +5951,19 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
   const wake=()=>{ if(PAT.spk!=='stereo') spcApply(); paintPane(); }; document.addEventListener('pointerdown',()=>setTimeout(wake,300),{once:true});
 })();
 /*@@ 41-access-grid */
-/* ACCESSIBLE GRID (Dimitry, 5 Dec, his order 3: the grid for blind and low-vision players). The canvas cannot be reached
-   by a screen reader, so an invisible grid of cells sits over it (the WAI-ARIA grid pattern: role grid, rows, gridcells,
-   one cell in the tab order). Arrow keys, or VoiceOver swipes, move from cell to cell; each cell says its row, column,
-   note, colour, shape and whether it is muted, and moving onto it sounds it, panned by its place from left to right
-   (an empty cell gives a soft tick, a muted one a quiet muffled note), so the score can be learnt by ear.
-   Keys on a cell: Enter plays it, 1-8 give it a colour, [ and ] change its shape, Delete empties it, D describes the
-   score, H turns the sounds on moving on or off, E (or a screen reader's double tap) opens the cell menu, P says where
-   the playhead is. Reading out the playhead as it moves is an option, off by default (column numbers every beat would
-   drown the music; 6 Dec, his choice: an option). The overlay takes no pointer events: touch and the mouse still reach the canvas. */
+/* ACCESSIBLE GRID (Dimitry, 5-6 Dec: the grid for blind and low-vision players). Since 0.9.185 the machinery is the kit's
+   (sys surface/v1/cellgrid.js, his "-> sys": every tool with a drawn grid gets it): the invisible WAI-ARIA grid over the
+   canvas, arrow keys and VoiceOver swipes, the cell menu a double tap opens, the playhead on demand (P) and as an
+   option. This section is Battanboo's side of it: what a cell says (note, colour, shape, muted), how it sounds (its own
+   note panned by column; an empty cell ticks, a muted one is quiet and muffled), what the menu offers (Play, colours,
+   shapes, Empty), its own keys (1-8 colour, [ ] shape, Delete empties, D describes, H sounds on moving), Describe the
+   score, and the Statistics pane's three buttons. Rows are what the eye reads as rows: on the square grid g[i][j] is
+   column i, row j; on the round one, ring i, spoke j. */
 (function(){
-  const box=cv.closest('.cvw');if(!box)return;
+  const box=cv.closest('.cvw');if(!box||!window.SurfaceCellGrid)return;
   const KEY='battanboo.agrid';let pref={snd:true,ph:false};try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
   const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(pref))}catch(e){}};
-  const el=document.createElement('div');el.id='agrid';el.className='agrid';el.setAttribute('role','grid');
-  box.appendChild(el);
-  let cells=[],geo='',lab='',at={i:0,j:0},A=0,B=0,fam='cart';
+  let A=0,B=0,fam='cart';
   const say=t=>{const a=$('announce');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=t},30)};
   const WORDS=['C','C sharp','D','E flat','E','F','F sharp','G','A flat','A','B flat','B'];
   const DRUMN=['kick','snare','closed hat','open hat','low tom','high tom','clap','rim'];
@@ -5979,93 +5972,53 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
     return WORDS[((r%12)+12)%12]+' '+(Math.floor(r/12)-1)+(c>=8?', a little sharp':c<=-8?', a little flat':'')}
   const colName=v=>{const n=(cnm(v)||'').replace(/^[^:]{1,14}:\s*/,'');return'colour '+(v+1)+(n?' '+n:'')};
   const shapeName=s=>(SHAPES[s]||SHAPES[1])[1].toLowerCase();
-  function where(i,j){return fam==='cart'?'Row '+(j+1)+', column '+(i+1):'Ring '+(i+1)+', spoke '+(j+1)}
-  function text(i,j){const g=S.g[fam],k=g&&g[i]&&g[i][j];if(!k)return where(i,j);if(!k.s)return where(i,j)+': empty';
-    const st=cellSt(fam,i,j),l=tl(S.eff.way,i,j)[1];
-    return where(i,j)+': '+noteName(k,l)+', '+colName(k.v)+', '+shapeName(k.s)+(st===1?', muted':st===2?', always on':'')}
-  /* rows are what the eye reads as rows: on the square grid g[i][j] is column i, row j; on the round one, ring i, spoke j */
-  const rc=(i,j)=>fam==='cart'?[j,i]:[i,j];
-  function build(){const g=S.g[fam];el.textContent='';cells=[];A=g.length;B=g[0].length;const[R,C]=fam==='cart'?[B,A]:[A,B];
-    el.setAttribute('aria-rowcount',R);el.setAttribute('aria-colcount',C);
-    el.setAttribute('aria-label','The score, '+R+(fam==='cart'?' rows by ':' rings by ')+C+(fam==='cart'?' columns':' spokes')+'. Arrow keys move; Enter plays; 1 to 8 colour; [ and ] shape; Delete empties; D describes the score. Double tap, or E, for the cell menu; P says where the playhead is');
-    for(let r=0;r<R;r++){const row=document.createElement('div');row.setAttribute('role','row');row.setAttribute('aria-rowindex',r+1);row.className='agr';
-      for(let c=0;c<C;c++){const[i,j]=fam==='cart'?[c,r]:[r,c],d=document.createElement('div');d.setAttribute('role','gridcell');d.setAttribute('aria-colindex',c+1);
-        d.className='agc';d.tabIndex=-1;d.dataset.i=i;d.dataset.j=j;(cells[i]||(cells[i]=[]))[j]=d;row.appendChild(d)}el.appendChild(row)}
-    at.i=Math.min(at.i,A-1);at.j=Math.min(at.j,B-1);cells[at.i][at.j].tabIndex=0;lab=''}
-  function place(){const sk=cv.offsetWidth/Math.max(1,G.w||cv.offsetWidth);el.style.left=cv.offsetLeft+'px';el.style.top=cv.offsetTop+'px';el.style.width=cv.offsetWidth+'px';el.style.height=cv.offsetHeight+'px';
-    for(let i=0;i<A;i++)for(let j=0;j<B;j++){const d=cells[i]&&cells[i][j];if(!d)continue;let q;try{q=info(i,j)}catch(e){q=null}if(!q)continue;
-      const w=fam==='cart'?q.cw:q.s,h=fam==='cart'?q.ch:q.s,x=fam==='cart'?q.X:q.cx-q.s/2,y=fam==='cart'?q.Y:q.cy-q.s/2;
-      d.style.cssText='left:'+(x*sk).toFixed(1)+'px;top:'+(y*sk).toFixed(1)+'px;width:'+(w*sk).toFixed(1)+'px;height:'+(h*sk).toFixed(1)+'px'}}
-  function relabel(){for(let i=0;i<A;i++)for(let j=0;j<B;j++){const d=cells[i]&&cells[i][j];if(!d)continue;const t=text(i,j);if(d.getAttribute('aria-label')!==t)d.setAttribute('aria-label',t)}}
-  function sync(){try{const f=G.fam,g=f&&S.g[f];/* the field pad lies over the canvas all the time (it only takes touch when the field is on), so it does not hide the grid */const hide=!g||!g.length||cv.offsetWidth<10;
-      if(el.hidden!==hide)el.hidden=hide;if(hide)return;
-      if(f!==fam||g.length!==A||g[0].length!==B){fam=f;build();geo=''}
-      const gs=[cv.offsetLeft,cv.offsetTop,cv.offsetWidth,cv.offsetHeight,G.w,G.xs&&G.xs.join(),G.ys&&G.ys.join(),G.r0,G.dr,G.cx,G.cy].join('|');if(gs!==geo){geo=gs;place()}
-      let ls=S.eff.way+S.scale+S.root+S.tuning+JSON.stringify(S.tune)+S.slots.map((s,v)=>v+cnm(v)).join()+JSON.stringify(S.sw[fam]);for(let i=0;i<A;i++)for(let j=0;j<B;j++){const k=g[i][j];ls+=k?k.v+'.'+k.s:'-'}
-      if(ls!==lab){lab=ls;relabel()}}catch(e){}}
+  const UP=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const rc=(i,j)=>fam==='cart'?[j,i]:[i,j],ij=(r,c)=>fam==='cart'?[c,r]:[r,c];
+  const cellK=(r,c)=>{const[i,j]=ij(r,c),g=S.g[fam];return g&&g[i]&&g[i][j]};
+  function words(r,c){const k=cellK(r,c);if(!k||!k.s)return'';const[i,j]=ij(r,c),st=cellSt(fam,i,j),l=tl(S.eff.way,i,j)[1];
+    return noteName(k,l)+', '+colName(k.v)+', '+shapeName(k.s)+(st===1?', muted':st===2?', always on':'')}
   /* hearing a cell: its own note, panned by its place; an empty cell, a soft tick; a muted one, quiet and muffled */
-  function sound(i,j){try{ensureAudio();if(!AC)return;AC.resume&&AC.resume();const g=S.g[fam],k=g&&g[i]&&g[i][j];
-      const x=fam==='cart'?(A>1?i/(A-1)*2-1:0):Math.sin(j/B*Math.PI*2),pan=clamp(x*.8,-1,1),t=AC.currentTime+.02;
+  function sound(r,c,pn){try{ensureAudio();if(!AC)return;AC.resume&&AC.resume();const[i,j]=ij(r,c),k=cellK(r,c);
+      const x=fam==='cart'?(pn==null?(A>1?i/(A-1)*2-1:0):pn):Math.sin(j/B*Math.PI*2),pan=clamp(x*.8,-1,1),t=AC.currentTime+.02;
       if(!k||!k.s||cg(k.v)<=.001){const o=AC.createOscillator(),a=AC.createGain(),p=AC.createStereoPanner();o.frequency.value=1700;a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(.05,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+.05);
         o.connect(a);a.connect(p);p.pan.value=pan;p.connect(master||AC.destination);o.start(t);o.stop(t+.06);return}
       const mut=cellSt(fam,i,j)===1;playMark(k,tl(S.eff.way,i,j)[1],t,.45,{pan,send:0,soft:mut?.7:0,dark:mut?.6:0})}catch(e){}}
-  function focusCell(i,j,hear){i=clamp(i,0,A-1);j=clamp(j,0,B-1);const d=cells[i]&&cells[i][j];if(!d)return;
-    cells[at.i]&&cells[at.i][at.j]&&(cells[at.i][at.j].tabIndex=-1);at={i,j};d.tabIndex=0;d.focus({preventScroll:true});if(hear&&pref.snd)sound(i,j)}
-  function edit(f){const g=S.g[fam],k=g&&g[at.i]&&g[at.i][at.j];if(!k)return;histPush();f(k);try{pflHit({i:at.i,j:at.j})}catch(e){}draw();sync();say(text(at.i,at.j));if(pref.snd)sound(at.i,at.j)}
-  el.addEventListener('focusin',e=>{const d=e.target.closest('.agc');if(!d)return;const i=+d.dataset.i,j=+d.dataset.j;if(i!==at.i||j!==at.j){cells[at.i]&&cells[at.i][at.j]&&(cells[at.i][at.j].tabIndex=-1);at={i,j};d.tabIndex=0;if(pref.snd)sound(i,j)}});
-  /* a screen reader's activation (VoiceOver's double tap) arrives as a click on the cell */
-  el.addEventListener('click',e=>{const d=e.target.closest('.agc');if(!d)return;openMenu(+d.dataset.i,+d.dataset.j)});
-  /* THE CELL MENU (6 Dec, his item 1: editing without a keyboard). VoiceOver on the iPad can move and play but has no keys
-     for colour and shape, and ARIA's own actions are not read by iOS, so a double tap on a cell opens a small dialog in
-     the kit's pop-up chrome: Play, the colours, the shapes and Empty. Each choice applies at once (undo takes it back),
-     the dialog stays open for the next one, and Close or Escape returns to the cell. */
-  let menu=null;const UP=t=>t.charAt(0).toUpperCase()+t.slice(1);
-  function fillMenu(){if(!menu)return;const g=S.g[fam],k=g&&g[at.i]&&g[at.i][at.j];menu.querySelector('#agmT').textContent=where(at.i,at.j);
-    menu.querySelector('#agmS').textContent=text(at.i,at.j).replace(/^[^:]*: /,'');
-    const cv_=menu.querySelector('#agmC');cv_.textContent='';for(let v=0;v<S.nV;v++){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=v;b.textContent=UP(colName(v));b.setAttribute('aria-pressed',String(!!(k&&k.s&&k.v===v)));cv_.appendChild(b)}
-    const sh=menu.querySelector('#agmH');sh.textContent='';for(let q=1;q<=7;q++){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.s=q;b.textContent=UP(shapeName(q));b.setAttribute('aria-pressed',String(!!(k&&k.s===q)));sh.appendChild(b)}
-    const em=menu.querySelector('[data-a=empty]');em.setAttribute('aria-disabled',String(!(k&&k.s)))}
-  function closeMenu(){if(!menu||menu.hidden)return;menu.hidden=true;focusCell(at.i,at.j,false)}
-  function openMenu(i,j){sync();if(!cells[i]||!cells[i][j])return;cells[at.i]&&cells[at.i][at.j]&&(cells[at.i][at.j].tabIndex=-1);at={i,j};cells[i][j].tabIndex=0;
-    if(!menu){menu=document.createElement('div');menu.id='agMenu';menu.className='agmenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');menu.setAttribute('aria-labelledby','agmT');menu.setAttribute('aria-describedby','agmS');menu.hidden=true;
-      menu.innerHTML='<div class="agmh"><span id="agmT"></span><button type="button" class="agmx" aria-label="Close the cell menu">\u00d7</button></div><div class="agmb"><p id="agmS" class="agms"></p><button type="button" class="chip" data-a="play">Play</button><p class="agml" id="agmCl">Colour</p><div class="agmg" id="agmC" role="group" aria-labelledby="agmCl"></div><p class="agml" id="agmHl">Shape</p><div class="agmg" id="agmH" role="group" aria-labelledby="agmHl"></div><button type="button" class="chip" data-a="empty">Empty this cell</button></div>';
-      document.body.appendChild(menu);menu.querySelector('.agmx').addEventListener('click',closeMenu);try{SurfacePop.dress(menu,{head:'.agmh',close:'.agmx',label:'Close the cell menu'})}catch(e){}
-      menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('agmx'))return;
-        if(b.dataset.a==='play')sound(at.i,at.j);
-        else if(b.dataset.a==='empty'){if(b.getAttribute('aria-disabled')==='true')return;edit(q=>{q.s=0})}
-        else if(b.dataset.v!=null){const v=+b.dataset.v;edit(q=>{q.v=v;if(!q.s)q.s=1})}
-        else if(b.dataset.s!=null){const q2=+b.dataset.s;edit(q=>{q.s=q2})}
-        const keep=b.dataset.v!=null?'[data-v="'+b.dataset.v+'"]':b.dataset.s!=null?'[data-s="'+b.dataset.s+'"]':b.dataset.a?'[data-a="'+b.dataset.a+'"]':'';fillMenu();const f=keep&&menu.querySelector(keep);f&&f.focus()});
-      menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMenu();return}
-        if(e.key==='Tab'){const f=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
-        e.stopPropagation()})}
-    fillMenu();menu.hidden=false;const p=menu.querySelector('[data-a=play]');p&&p.focus()}
-  /* THE PLAYHEAD (6 Dec, his item 2: an option). P on the grid says where it is now; with Read out the playhead on, it is
-     said as it moves, no closer than 1.4 s apart, so a fast tempo skips columns rather than piling them up. Line 1 only. */
-  let ph=null,phSaid=0;
+  let grid=null;
+  const here=()=>{const a=grid.at();return ij(a.r,a.c)};
+  function edit(f){const a=grid.at(),k=cellK(a.r,a.c);if(!k)return;const[i,j]=ij(a.r,a.c);histPush();f(k);try{pflHit({i,j})}catch(e){}draw();grid.sync();
+    say((fam==='cart'?'Row '+(a.r+1)+', column '+(a.c+1):'Ring '+(a.r+1)+', spoke '+(a.c+1))+': '+(words(a.r,a.c)||'empty'));if(pref.snd)sound(a.r,a.c)}
+  /* the playhead: line 1's step, stored when it sounds; the kit reads it out when asked (P) or, if on, as it moves */
+  let ph=null;
   function phText(){if(!S.playing||!ph)return'The playhead is stopped.';const V=ph.V,at_=V.ij&&V.ij[ph.t];const A_=new Set(),B_=new Set();
     if(at_)for(const x of at_){if(!x)continue;for(const[a,b]of x.more){const[r,c]=V.fam==='cart'?[b,a]:[a,b];A_.add(c);B_.add(r)}}
     const rn=V.fam==='cart'?'Row ':'Ring ',cn=V.fam==='cart'?'Column ':'Spoke ';
     if(A_.size===1)return cn+([...A_][0]+1);if(B_.size===1)return rn+([...B_][0]+1);return'Step '+(ph.t+1)+' of '+(V.v?V.v.length:'?')}
   try{const PS0=playStep;playStep=function(e){PS0(e);try{if(e.line!==0)return;const ms=Math.max(0,(e.time-AC.currentTime)*1000);
-    setTimeout(()=>{ph={t:e.t,V:e.v};if(pref.ph&&S.playing&&performance.now()-phSaid>1400){phSaid=performance.now();say(phText())}},ms)}catch(x){}}}catch(e){}
-  el.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const d=e.target.closest('.agc');if(!d)return;const k=e.key;
-    /* moves in rows and columns as seen: on the square grid i is the column */
-    const[r,c]=rc(at.i,at.j),[R,C]=fam==='cart'?[B,A]:[A,B];let nr=r,nc=c,mv=true;
-    if(k==='ArrowRight')nc++;else if(k==='ArrowLeft')nc--;else if(k==='ArrowDown')nr++;else if(k==='ArrowUp')nr--;
-    else if(k==='Home'){nc=0;if(e.shiftKey)nr=0}else if(k==='End'){nc=C-1;if(e.shiftKey)nr=R-1}else if(k==='PageUp')nr=0;else if(k==='PageDown')nr=R-1;else mv=false;
-    if(mv){e.preventDefault();e.stopPropagation();nr=clamp(nr,0,R-1);nc=clamp(nc,0,C-1);if(nr===r&&nc===c){sound(at.i,at.j);return}const[i,j]=fam==='cart'?[nc,nr]:[nr,nc];focusCell(i,j,true);return}
-    if(k==='Enter'){e.preventDefault();e.stopPropagation();sound(at.i,at.j);return}
-    if(/^[1-8]$/.test(k)){e.preventDefault();e.stopPropagation();const v=+k-1;if(v>=S.nV){say('There are '+S.nV+' colours. Add more in Sounds.');return}edit(q=>{q.v=v;if(!q.s)q.s=1});return}
-    if(k===']'||k==='['){e.preventDefault();e.stopPropagation();edit(q=>{q.s=q.s?((q.s-1+(k===']'?1:6))%7)+1:1});return}
-    if(k==='Delete'||k==='Backspace'){e.preventDefault();e.stopPropagation();edit(q=>{q.s=0});return}
-    if(k==='d'||k==='D'){e.preventDefault();e.stopPropagation();say(describe());return}
-    if(k==='e'||k==='E'||k==='ContextMenu'||(k==='F10'&&e.shiftKey)){e.preventDefault();e.stopPropagation();openMenu(at.i,at.j);return}
-    if(k==='p'){e.preventDefault();e.stopPropagation();say(phText());return}
-    if(k==='P'){e.preventDefault();e.stopPropagation();pref.ph=!pref.ph;keep();sndSync();say(pref.ph?'The playhead is read out as it moves':'The playhead is quiet');return}
-    if(k==='h'||k==='H'){e.preventDefault();e.stopPropagation();pref.snd=!pref.snd;keep();sndSync();say(pref.snd?'Cells sound as you move':'Cells are silent as you move');return}
-    /* S (swell) and F (freeze) would act on the whole field from here; inside the grid they are held back */
-    if(k==='s'||k==='S'||k==='f'||k==='F')e.stopPropagation()});
+    setTimeout(()=>{ph={t:e.t,V:e.v};if(S.playing&&grid)grid.moved()},ms)}catch(x){}}}catch(e){}
+  grid=SurfaceCellGrid.mount({canvas:cv,host:box,id:'agrid',announce:say,
+    label:()=>'The score. 1 to 8 colour; [ and ] shape; Delete empties; D describes the score',
+    size(){const f=G.fam,g=f&&S.g[f];if(!g||!g.length)return null;fam=f;A=g.length;B=g[0].length;
+      return fam==='cart'?{rows:B,cols:A}:{rows:A,cols:B,rowName:'Ring',colName:'Spoke'}},
+    rect(r,c){const[i,j]=ij(r,c),q=info(i,j),sk=cv.offsetWidth/Math.max(1,G.w||cv.offsetWidth);if(!q)return null;
+      const w=fam==='cart'?q.cw:q.s,h=fam==='cart'?q.ch:q.s,x=fam==='cart'?q.X:q.cx-q.s/2,y=fam==='cart'?q.Y:q.cy-q.s/2;return{x:x*sk,y:y*sk,w:w*sk,h:h*sk}},
+    geometry:()=>[G.fam,G.w,G.xs&&G.xs.join(),G.ys&&G.ys.join(),G.r0,G.dr,G.cx,G.cy].join('|'),
+    words,
+    signature(){const g=S.g[fam];let ls=fam+S.eff.way+S.scale+S.root+S.tuning+JSON.stringify(S.tune)+S.nV+S.slots.map((s,v)=>v+cnm(v)).join()+JSON.stringify(S.sw[fam]);
+      if(g)for(let i=0;i<A;i++)for(let j=0;j<B;j++){const k=g[i]&&g[i][j];ls+=k?k.v+'.'+k.s:'-'}return ls},
+    hear:(r,c)=>sound(r,c),hearOnMove:()=>pref.snd,
+    keys(e,r,c){const k=e.key;
+      if(/^[1-8]$/.test(k)){const v=+k-1;if(v>=S.nV){say('There are '+S.nV+' colours. Add more in Sounds.');return true}edit(q=>{q.v=v;if(!q.s)q.s=1});return true}
+      if(k===']'||k==='['){edit(q=>{q.s=q.s?((q.s-1+(k===']'?1:6))%7)+1:1});return true}
+      if(k==='Delete'||k==='Backspace'){edit(q=>{q.s=0});return true}
+      if(k==='d'||k==='D'){say(describe());return true}
+      if(k==='h'||k==='H'){pref.snd=!pref.snd;keep();sndSync();say(pref.snd?'Cells sound as you move':'Cells are silent as you move');return true}
+      /* S (swell) and F (freeze) would act on the whole field from here; inside the grid they are held back */
+      if(k==='s'||k==='S'||k==='f'||k==='F')e.stopPropagation();return false},
+    menu(r,c){const k=cellK(r,c),on=!!(k&&k.s);const cols=[];for(let v=0;v<S.nV;v++)cols.push({key:'v'+v,label:UP(colName(v)),pressed:!!(on&&k.v===v)});
+      const sh=[];for(let q=1;q<=7;q++)sh.push({key:'s'+q,label:UP(shapeName(q)),pressed:!!(k&&k.s===q)});
+      return{status:words(r,c)||'Empty',sections:[{items:[{key:'play',label:'Play'}]},{label:'Colour',items:cols},{label:'Shape',items:sh},{items:[{key:'empty',label:'Empty this cell',disabled:!on}]}]}},
+    choose(key,r,c){if(key==='play')sound(r,c);else if(key==='empty')edit(q=>{q.s=0});else if(key[0]==='v'){const v=+key.slice(1);edit(q=>{q.v=v;if(!q.s)q.s=1})}else if(key[0]==='s'){const q2=+key.slice(1);edit(q=>{q.s=q2})}},
+    playhead:phText,readout:pref.ph,onReadout(on){pref.ph=on;keep();sndSync()}});
   /* DESCRIBE THE SCORE: a short summary from the same counts as the Statistics pane */
   function describe(){let st;try{st=scoreStats(fam)}catch(e){return'The score is not ready yet.'}
     const n=S.ex.filter(e=>e.way!=='none').length+1,sc=S.scale+' on '+WORDS[((S.root||0)%12+12)%12],pc=x=>Math.round(x*100)+' percent';
@@ -6090,12 +6043,9 @@ const BIN=(function(){const K='battanboo.bin',MODES=[['delta','Delta',2],['theta
     sb=document.createElement('button');sb.type='button';sb.className='chip';sb.id='agSound';sb.textContent='Hear cells as you move';sb.title='Moving through the grid with the arrow keys or a screen reader sounds each cell (H, on the grid)';
     out=document.createElement('p');out.className='agout';out.id='agOut';
     pb=document.createElement('button');pb.type='button';pb.className='chip';pb.id='agPlayhead';pb.textContent='Read out the playhead';pb.title='While it plays, a screen reader says which column the playhead is on (Shift+P on the grid; P says it once)';
-    b.onclick=()=>{const t=describe();out.textContent=t;say(t)};sb.onclick=()=>{pref.snd=!pref.snd;keep();sndSync()};pb.onclick=()=>{pref.ph=!pref.ph;keep();sndSync()};sndSync();
+    b.onclick=()=>{const t=describe();out.textContent=t;say(t)};sb.onclick=()=>{pref.snd=!pref.snd;keep();sndSync()};pb.onclick=()=>{grid.readout(!grid.readout())};sndSync();
     w.append(b,sb,pb);const h=sec.querySelector('.ptl');(h||sec.firstChild).after(w,out)})();
-  /* the canvas stays for touch and the mouse; the grid speaks for it, so a screen reader meets the score once */
-  cv.setAttribute('aria-hidden','true');
-  setInterval(()=>{if(!document.hidden)sync()},500);addEventListener('resize',()=>{geo='';setTimeout(sync,60)});setTimeout(sync,300);
-  window.__agrid={sync,describe,openMenu,phText,text:(i,j)=>text(i,j),at:()=>at,pref:()=>pref}})();
+  window.__agrid={sync:()=>grid.sync(),describe,openMenu:(r,c)=>grid.openMenu(r,c),phText,at:()=>{const[i,j]=here();return{i,j}},pref:()=>pref,grid}})();
 /* (end of the app's closure; the panel sections below run outside it, as they did at the end of 40-the-line-up) */
 })();
 /* PANEL SECTIONS (Dimitry, 17 Nov): every group in the heads-up display opens with its icon, a title and a small descriptor
