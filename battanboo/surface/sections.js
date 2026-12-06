@@ -47,6 +47,10 @@
        groups: [{ name: 'Start', icon: '<svg…>', ids: ['guide','paths'] }, …], // optional (26 Oct): heading rows over the column. Each
                                         //   sits above the first shown section of its group, wherever the person has put it;
                                         //   a section in no group has no heading. Headings never move or fold.
+       kinds: [{ id: 'learn', name: 'Learn', icon: SurfaceSections.KIND.learn, ids: ['guide','grid'] }, …],   // optional (6 Dec):
+                                        //   what each section is for. A row of chips over the toolbar (All + each kind) shows one kind
+                                        //   at a time, and each section's header carries its kind's small icon. A section may be in
+                                        //   several kinds; one in none shows only under All. Remembered on the device.
        order: ['guide','pack','paths'],  // optional: the shipped order by id (sections built in script can be ordered too);
                                         //   ids it leaves out follow in their page order
        orderVersion: 2,                 // optional: bump it when the shipped order changes; a saved order from an older
@@ -83,7 +87,19 @@
 .sfs-root>.sfs-head svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sfs-root>.sfs-sec.sfs-sub>.cx-grpbtn{padding-left:26px}
 .sfs-root>.sfs-sec>.cx-grpbtn{padding-right:88px}.sfs-root>.sfs-sec.sfs-can>.cx-grpbtn{padding-right:128px}
-.sfs-gone{display:none!important}
+.sfs-gone,.sfs-off{display:none!important}
+/* KINDS (Dimitry, 6 Dec 12:35: "sections that are really settings based … set them apart … a filter that says things that are
+   settings-based and things that are explanation and things that are related to performance"): chips at the right under the
+   search box, and a small icon on each header after its name. The icon is a label, not a control */
+.sfs-kinds{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin:10px 0 0}
+.sfs-kinds button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:15px;background:none;color:var(--muted,#8a9396);font:500 12px/1 var(--ui,system-ui,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sfs-kinds button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sfs-kinds button:hover{color:var(--fg,#eef1f2)}
+.sfs-kinds button[aria-pressed="true"]{color:var(--bg,#111);background:var(--fg,#eef1f2);border-color:var(--fg,#eef1f2)}
+.sfs-kinds button:focus-visible{outline:2px solid var(--accent,#55b8c9);outline-offset:2px}
+@media (pointer:coarse){.sfs-kinds button{min-height:40px;padding:0 14px}}
+.sfs-ktag{display:inline-flex;gap:3px;vertical-align:-2px;margin-left:8px;color:var(--muted,#8a9396);opacity:.85}
+.sfs-ktag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sfs-hide{position:absolute;top:0;right:74px;width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--muted,#8a9396);cursor:pointer;opacity:.7;-webkit-tap-highlight-color:transparent}
 .sfs-hide:hover,.sfs-hide:focus-visible{opacity:1;color:var(--fg,#eef1f2)}.sfs-hide:focus-visible{outline:2px solid var(--accent,#55b8c9);outline-offset:2px}
 @media (hover:none){.sfs-hide{opacity:.7}}
@@ -171,7 +187,7 @@
         if (me !== pv && me !== nx && (pv || nx)) { const to = pv || nx; st.grp = st.grp || {}; if (to === shipped(c.id)) delete st.grp[c.id]; else st.grp[c.id] = to; } }); }
     function placeHeads() { if (!HEADS.length) return;
       for (const c of secs()) c.classList.toggle('sfs-sub', !!groupOf(c.id));   // one step in, under its heading
-      const shown = c => !c.classList.contains('sfs-gone') && !c.hidden;
+      const shown = c => !c.classList.contains('sfs-gone') && !c.classList.contains('sfs-off') && !c.hidden;
       for (const x of HEADS) { const first = [...root.children].find(c => c.matches(o.section) && groupOf(c.id) === x.g.name && shown(c));
         if (first) { if (first.previousElementSibling !== x.h) root.insertBefore(x.h, first); } else if (x.h.parentNode) x.h.remove(); } }
     const setShut = (s, shut) => { s.classList.toggle('cx-shut', shut); const b = s.querySelector(':scope>.cx-grpbtn'); if (b) b.setAttribute('aria-expanded', String(!shut)); };
@@ -193,8 +209,15 @@
     const shownAuto = {};
     const autoOn = id => { const f = o.auto && o.auto[id]; try { return !!(f && f() && !shownAuto[id]); } catch (e) { return false; } };
     const isHidden = s => (st.hidden || []).indexOf(s.id) >= 0 || autoOn(s.id);
-    const paintHidden = () => { for (const s of secs()) s.classList.toggle('sfs-gone', canHide(s) && isHidden(s)); HL.forEach(f => f()); placeHeads(); };
+    const paintHidden = () => { for (const s of secs()) s.classList.toggle('sfs-gone', canHide(s) && isHidden(s)); paintKinds(); HL.forEach(f => f()); placeHeads(); };
     const HL = [];
+
+    /* kinds: st.kind is the chip in use ('' = all) */
+    const KINDS = (o.kinds || []).filter(k => k && k.id && Array.isArray(k.ids));
+    const kindsOf = id => KINDS.filter(k => k.ids.indexOf(id) >= 0);
+    if (st.kind && !KINDS.some(k => k.id === st.kind)) delete st.kind;
+    const isOff = s => !!(st.kind && KINDS.length && !kindsOf(s.id).some(k => k.id === st.kind));
+    const paintKinds = () => { for (const s of secs()) s.classList.toggle('sfs-off', isOff(s)); };
 
     /* the toolbar */
     const bar = document.createElement('div'); bar.className = 'sfs-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', o.label + ': sections');
@@ -227,6 +250,18 @@
     const bReset = mk('reset order', 'Put the sections back in their first order', () => { delete st.grp; applyOrder(DEFAULT); persist(); say('Order reset'); }, 'reset');
     const first = movable()[0] || secs()[0];
     root.insertBefore(bar, first);
+    let kbar = null; const kbtn = [];
+    if (KINDS.length) {
+      kbar = document.createElement('div'); kbar.className = 'sfs-kinds'; kbar.setAttribute('role', 'group'); kbar.setAttribute('aria-label', o.label + ': show');
+      const chip = (id, name, icon) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.kind = id; b.innerHTML = (icon ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg>' : '') + '<span></span>'; b.lastChild.textContent = name;
+        b.onclick = () => { st.kind = id; if (!id) delete st.kind; persist(); paintHidden(); syncKinds(); const n = secs().filter(x => !x.classList.contains('sfs-off') && !x.classList.contains('sfs-gone')).length; say(id ? 'Showing ' + name + ': ' + n + ' sections' : 'Showing every section'); };
+        kbar.appendChild(b); kbtn.push(b); };
+      chip('', o.kindsAll || 'All', '');
+      KINDS.forEach(k => chip(k.id, k.name, k.icon || ''));
+      root.insertBefore(kbar, bar);
+    }
+    function syncKinds() { kbtn.forEach(b => b.setAttribute('aria-pressed', String((st.kind || '') === b.dataset.kind))); }
+    syncKinds();
     function sync() {
       const loose = secs().filter(s => !kept(s)), all = loose.length && loose.every(s => s.classList.contains('cx-shut'));
       setIco(bFold, all ? 'open' : 'fold', all ? 'open all' : 'fold all');
@@ -252,6 +287,10 @@
     const wired = new WeakSet();
     function wire(s) {
       if (wired.has(s)) return; wired.add(s);
+      { const ks = kindsOf(s.id), hb = s.querySelector(':scope>.cx-grpbtn');
+        if (ks.length && hb && !hb.querySelector('.sfs-ktag')) { const t = document.createElement('span'); t.className = 'sfs-ktag'; t.setAttribute('aria-hidden', 'true'); t.title = ks.map(k => k.name).join(', ');
+          t.innerHTML = ks.map(k => '<svg viewBox="0 0 24 24" focusable="false">' + (k.icon || '') + '</svg>').join('');
+          const nm = hb.querySelector('.nm,.cx-gname,.cx-grptitle,b,strong'); if (nm && nm.parentNode === hb) nm.after(t); else hb.appendChild(t); } }
       if (isFixed(s)) s.classList.add('sfs-sec', 'sfs-fixed');
       else {
         s.classList.add('sfs-sec');
@@ -370,8 +409,9 @@
         HL.push(paint); paint();
         h.insertBefore(row, opts.before || null); return row;
       },
-      open(id) { const s = document.getElementById(id); if (!s) return null; if (secs().indexOf(s) >= 0 && isHidden(s)) showSec(id); setShut(s, false); if (st.focus) secs().forEach(x => { if (x !== s && !kept(x)) setShut(x, true); }); persist(); return s; },
+      open(id) { const s = document.getElementById(id); if (!s) return null; if (secs().indexOf(s) >= 0 && isHidden(s)) showSec(id); if (isOff(s)) { delete st.kind; paintHidden(); syncKinds(); } setShut(s, false); if (st.focus) secs().forEach(x => { if (x !== s && !kept(x)) setShut(x, true); }); persist(); return s; },
       state: () => JSON.parse(JSON.stringify(st)),
+      kind(id) { const b = kbtn.find(x => x.dataset.kind === (id || '')); if (b) b.click(); return st.kind || ''; },
       /* end(el, name): a tool's own control at the right end of the row, over the grips (Dimitry, 20 Oct: the drawer's
          pin goes here, and the rest move left by one). It gets the row's look and its hint. */
       end(el, name) { if (!el) return null; el.classList.add('sfs-end'); if (name) el.dataset.name = name;
@@ -382,7 +422,11 @@
     ROOTS.push(api); sync();
     return api;
   }
-  window.SurfaceSections = { mount, open: id => { for (const r of ROOTS) { const s = r.open(id); if (s) return s; } return null; },
+  /* ready-made kind icons, in the studio's line style: learn (an open book), setup (sliders), perform (people) */
+  const KIND = { learn: '<path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/>',
+    setup: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.9"/><circle cx="15.5" cy="12" r="1.9"/><circle cx="7.5" cy="17" r="1.9"/>',
+    perform: '<circle cx="8.5" cy="8" r="2.8"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3.5 19.5a5 5 0 0 1 10 0M14 15.2a4 4 0 0 1 6.5 3.3"/>' };
+  window.SurfaceSections = { KIND, mount, open: id => { for (const r of ROOTS) if (r.owns(id)) return r.open(id); for (const r of ROOTS) { const s = r.open(id); if (s) return s; } return null; },   /* the column that owns the section first (6 Dec: with two columns on a page, the first one opened it without clearing its own filter) */
     show: id => { for (const r of ROOTS) if (r.owns(id)) return r.show(id); return false; },
     hide: id => { for (const r of ROOTS) if (r.owns(id)) return r.hide(id); return false; },
     showAll: () => ROOTS.reduce((n, r) => n + r.showAll(), 0),
