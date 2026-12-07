@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261207180048";window.__VERSION__="0.9.218";window.__NOTES__=[{"v": "0.9.218", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**The Beat panel keeps its width.** A long description (\"Zouk to Dembow, 98% of the way\") made the panel wider and its left edge jump. The panel now has a set width, and the description wraps inside it."}, {"kind": "", "text": "**Each bar always shows its rhythm.** A and B draw their rhythm's own wave, a burst for every hit and bigger on the accents, at the height of their share, even with the beat stopped. When the beat plays, the wave shivers with each hit and a playhead runs through it."}]}]</script>
+<script>window.__BUILD__="20261207180331";window.__VERSION__="0.9.219";window.__NOTES__=[{"v": "0.9.219", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**Auto sits at the start of the A to B line**, in the pad bar's Beat panel and in the heads-up display, instead of on a line of its own."}, {"kind": "", "text": "**The morph knob shows what moves it.** While Auto is on, the wave inside the round knob is Auto's own shape: sine, triangle, square, saw, noise or random. With Auto off it is the plain wave."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -272,6 +272,22 @@ html.clean .padbar{display:none}
 .padbeat .pbnow,#padsPane .ppnow{display:block;max-width:none;min-height:2.7em;line-height:1.35;margin-top:2px}
 .padbeat{min-width:0;width:min(300px,calc(100% - 12px));box-sizing:border-box}
 .padbeat .pbnow{overflow-wrap:anywhere}
+/* the morph knob shows the Auto shape that moves it (0.9.219); Auto sits at the start of the A to B line */
+.bmorph input[type=range].bmk[data-sh="tri"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="tri"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="square"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="square"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="saw"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="saw"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="noise"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="noise"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="random"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="random"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="signal"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="signal"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph.hasauto{grid-template-columns:auto auto minmax(0,1fr) auto}
+.bmorph .sa-btn{margin:0}
+
 #padsPane{display:flex;flex-direction:column;gap:0}
 #padsPane .ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #padsPane .ppsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:10px}
@@ -6837,7 +6853,8 @@ function beatMeters(ids){const box=document.createElement('div');box.className='
   return box}
 function beatMorphRow(id,cls){const d=document.createElement('div');d.className='bmorph';d.innerHTML='<span aria-hidden="true">A</span>';const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=1;r.className='bmk'+(cls?' '+cls:'');if(id)r.id=id;r.setAttribute('aria-label','Morph from rhythm A to rhythm B');d.appendChild(r);const b=document.createElement('span');b.setAttribute('aria-hidden','true');b.textContent='B';d.appendChild(b);return d}
 const BMW=[{buf:new Float32Array(72),ph:0},{buf:new Float32Array(72),ph:1.3}];let bmRaf=0,bmIdle=0;
-function bmPaintAll(){const m=beatM(),P=[1-m,m];
+function bmPaintAll(){const m=beatM(),P=[1-m,m],sh=BEAT.mot?(['sine','tri','square','saw','noise','random'].includes(BEAT.mot.shape)?BEAT.mot.shape:'signal'):'';
+  document.querySelectorAll('input.bmk').forEach(k=>{if((k.dataset.sh||'')!==sh){if(sh)k.dataset.sh=sh;else delete k.dataset.sh}});
   document.querySelectorAll('.bmeters').forEach(box=>{if(!box.offsetParent)return;box.querySelectorAll('.bmr').forEach(r=>{const k=+r.dataset.k,R=RHY[k?BEAT.b:BEAT.a],pc=Math.round(P[k]*100);
     r.style.setProperty('--p',pc+'%');const n=r.querySelector('.bmn'),q=r.querySelector('.bmp');if(n.textContent!==R.n)n.textContent=R.n;const t=pc+'%';if(q.textContent!==t)q.textContent=t;r.classList.toggle('quiet',pc<12);
     const c=r.querySelector('canvas'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
@@ -6870,7 +6887,8 @@ function beatPaint(){const b=PD.el&&PD.el.querySelector('.pdbeatb');if(b){b.setA
     const x=document.createElement('button');x.type='button';x.className='pdx';x.textContent='Close';x.onclick=()=>{BEAT.open=false;beatPaint();PD.el.querySelector('.pdbeatb')?.focus()};
     const now=document.createElement('small');now.className='pbnow';now.setAttribute('aria-live','polite');
     const au=window.SurfaceAuto?SurfaceAuto.button('the morph'):null;if(au){au.onclick=()=>{beatAutoToggle();beatPaint()};au.title='Auto: the morph swings between A and B by itself. Its shape and timing are in the heads-up display, Pads.'}
-    m.append(mt,mr,...(au?[au]:[]),go,now,x)}
+    if(au){mr.prepend(au);mr.classList.add('hasauto')}
+    m.append(mt,mr,go,now,x)}
   else{const ss=m.querySelectorAll('select');ss[0].value=BEAT.a;ss[1].value=BEAT.b}
   bmKick();
   const r=m.querySelector('.pbm');r.value=Math.round(BEAT.m*100);r.setAttribute('aria-valuetext',beatName());m.querySelector('.pbnow').textContent=beatName()+' · the kit, at the grid’s tempo';
@@ -6911,7 +6929,7 @@ function padsPaneSync(){const root=document.getElementById('padsPane');if(!root)
     [['#ppA',0],['#ppB',1]].forEach(([q,k])=>{$$(q).onchange=()=>{const v=+$$(q).value;if(k)BEAT.b=v;else BEAT.a=v;if(BEAT.on&&BEAT.tr[k]){BEAT.tr[k].i=0;BEAT.tr[k].next=BEAT.tr[1-k].next}beatSave();beatPaint();pdSay((k?'B: ':'A: ')+RHY[v].n+'.')}});
     const m=$$('#ppM');m.oninput=()=>{BEAT.m=+m.value/100;beatSave();beatPaint();bmPaintAll()};m.ondblclick=()=>{m.value=BEAT.m<.5?100:0;m.oninput()};
     $$('#ppGo').onclick=()=>{BEAT.on?beatStop():beatStart()};
-    if(window.SurfaceAuto){const ab=SurfaceAuto.button('the morph');$$('.ppautob').appendChild(ab);const host=$$('#ppAutoEd');root._ab=ab;root._host=host;
+    if(window.SurfaceAuto){const ab=SurfaceAuto.button('the morph');{const row=$$('.bmorph');row.prepend(ab);row.classList.add('hasauto');$$('.ppautob').remove()}const host=$$('#ppAutoEd');root._ab=ab;root._host=host;
       root._ed=SurfaceAuto.editor(host,{label:'Beat morph',get:()=>BEAT.mot,set:q=>{BEAT.mot=q},onChange:()=>{beatSave();padsPaneSync()}});
       ab.onclick=()=>{if(!BEAT.mot){beatAutoToggle();root._open=true}else root._open=!root._open;beatPaint();padsPaneSync();if(root._open)try{root._ed.redraw()}catch(e){}}}
     else $$('.ppauto').hidden=true}
