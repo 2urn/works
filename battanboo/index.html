@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261207180331";window.__VERSION__="0.9.219";window.__NOTES__=[{"v": "0.9.219", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**Auto sits at the start of the A to B line**, in the pad bar's Beat panel and in the heads-up display, instead of on a line of its own."}, {"kind": "", "text": "**The morph knob shows what moves it.** While Auto is on, the wave inside the round knob is Auto's own shape: sine, triangle, square, saw, noise or random. With Auto off it is the plain wave."}]}]</script>
+<script>window.__BUILD__="20261207181128";window.__VERSION__="0.9.220";window.__NOTES__=[{"v": "0.9.220", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**The A to B line sits between the A and B bars**, in the Beat panel and in the heads-up display."}, {"kind": "", "text": "**The Beat's colours: A is the pads' pink, B the metronome's blue**, in the bars, their waves, the line and the knob."}, {"kind": "", "text": "**The pads glow with the beat that plays them.** When the Beat hits a pad, the inside blooms softly in its rhythm's colour (pink for A, blue for B, both when they land together), as bright as the hit, and fades; the pad's edge keeps its own colour."}, {"kind": "", "text": "**Drum pads rest white**, so the beat's colours read clearly. A colour's pad (Eight colours, Surf lanes) keeps its colour."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -160,6 +160,10 @@ html.pads #lkT{visibility:hidden}
 .pad{position:absolute;box-sizing:border-box;margin:0;min-height:0;min-width:0;max-height:none;overflow:hidden;padding:6px 8px;border:2px solid var(--pc);border-radius:0;background:color-mix(in srgb,var(--pc) 18%,transparent);color:#fff;font:600 12px/1.2 var(--ui);display:flex;align-items:flex-end;justify-content:flex-start;text-align:left;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline-offset:-4px;inset:auto}
 .pad span{pointer-events:none;text-shadow:0 1px 2px #000;opacity:.9}
 .pad.hit{animation:padhit .35s ease-out}
+/* a pad the Beat plays glows in its rhythm's colour (0.9.220) */
+.pad.bglow{animation:padglow .55s ease-out}
+@keyframes padglow{0%{background:radial-gradient(closest-side,color-mix(in srgb,var(--gc) calc(85%*var(--gv)),transparent),color-mix(in srgb,var(--gc) calc(30%*var(--gv)),transparent) 70%,transparent),color-mix(in srgb,var(--pc) 18%,transparent)}100%{background:radial-gradient(closest-side,transparent,transparent),color-mix(in srgb,var(--pc) 18%,transparent)}}
+@media (prefers-reduced-motion:reduce){.pad.bglow{animation-duration:.2s}}
 @keyframes padhit{0%{background:color-mix(in srgb,var(--pc) 75%,transparent);transform:scale(.97)}100%{background:color-mix(in srgb,var(--pc) 18%,transparent);transform:none}}
 .pad.lat{border-style:dashed;background:color-mix(in srgb,var(--pc) 32%,transparent)}
 .pad:focus-visible{outline:3px solid #fff}
@@ -250,8 +254,7 @@ html.clean .padbar{display:none}
 .padbeat button::before{display:none}
 /* the Beat's meters and morph knob (0.9.217): two bars that fill to each rhythm's share, a wave in each; a round knob */
 .bmeters{display:grid;gap:6px}
-.bmr{display:grid;grid-template-columns:14px minmax(0,1fr);gap:6px;align-items:center;--bcv:#FFCC00}
-.bmr[data-k="1"]{--bcv:#2a9d8f}
+.bmr{display:grid;grid-template-columns:14px minmax(0,1fr);gap:6px;align-items:center}
 .bml{font:700 12px/1 var(--ui);color:var(--fg,#eee)}
 .bmbar{position:relative;height:40px;border:1px solid var(--line,rgba(127,127,127,.4));border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--fg,#eee) 6%,transparent)}
 .bmbar .bmf{position:absolute;left:0;top:0;bottom:0;width:var(--p,50%);background:color-mix(in srgb,var(--bc) 26%,transparent);border-right:2px solid var(--bc);box-sizing:border-box;transition:width .15s linear}
@@ -264,29 +267,30 @@ html.clean .padbar{display:none}
 .bmbar:focus-within{outline:2px solid var(--fg,#eee);outline-offset:2px}
 .bmorph{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:2px;font:700 12px/1 var(--ui);color:var(--fg,#eee)}
 .bmorph input[type=range].bmk{-webkit-appearance:none;appearance:none;width:100%;height:34px;min-height:34px;margin:0;background:transparent;accent-color:auto;cursor:pointer}
-.bmorph input[type=range].bmk::-webkit-slider-runnable-track{height:10px;border:0;border-radius:5px;background:radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 25% 50%/10px 10px no-repeat,radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 75% 50%/10px 10px no-repeat,linear-gradient(90deg,var(--accent,#FFCC00),#2a9d8f) center/100% 3px no-repeat}
-.bmorph input[type=range].bmk::-moz-range-track{height:10px;border:0;background:radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 25% 50%/10px 10px no-repeat,radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 75% 50%/10px 10px no-repeat,linear-gradient(90deg,var(--accent,#FFCC00),#2a9d8f) center/100% 3px no-repeat}
-.bmorph input[type=range].bmk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;border:2px solid var(--fg,#eee);box-shadow:0 0 0 2px var(--surface,#15171A);background:var(--surface,#15171A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
-.bmorph input[type=range].bmk::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2px solid var(--fg,#eee);background:var(--surface,#15171A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.bmorph input[type=range].bmk::-webkit-slider-runnable-track{height:10px;border:0;border-radius:5px;background:radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 25% 50%/10px 10px no-repeat,radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 75% 50%/10px 10px no-repeat,linear-gradient(90deg,var(--v4,#F08CB8),var(--qty,#2F6E9E)) center/100% 3px no-repeat}
+.bmorph input[type=range].bmk::-moz-range-track{height:10px;border:0;background:radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 25% 50%/10px 10px no-repeat,radial-gradient(circle,var(--fg,#eee) 0 2.5px,transparent 3px) 75% 50%/10px 10px no-repeat,linear-gradient(90deg,var(--v4,#F08CB8),var(--qty,#2F6E9E)) center/100% 3px no-repeat}
+.bmorph input[type=range].bmk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;border:2px solid var(--fg,#eee);box-shadow:0 0 0 2px var(--surface,#15171A);background:var(--surface,#15171A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.bmorph input[type=range].bmk::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2px solid var(--fg,#eee);background:var(--surface,#15171A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
 .bmorph input[type=range].bmk:focus-visible{outline:2px solid var(--fg,#eee);outline-offset:2px;border-radius:8px}
 .padbeat .pbnow,#padsPane .ppnow{display:block;max-width:none;min-height:2.7em;line-height:1.35;margin-top:2px}
 .padbeat{min-width:0;width:min(300px,calc(100% - 12px));box-sizing:border-box}
 .padbeat .pbnow{overflow-wrap:anywhere}
 /* the morph knob shows the Auto shape that moves it (0.9.219); Auto sits at the start of the A to B line */
-.bmorph input[type=range].bmk[data-sh="tri"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="tri"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="square"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="square"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="saw"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="saw"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="noise"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="noise"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="random"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="random"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="signal"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.bmorph input[type=range].bmk[data-sh="signal"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23E0B400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="tri"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="tri"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12L6 7L12 17L18 7L21 12' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="square"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="square"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15V9h4.5v6H12V9h4.5v6H21' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="saw"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="saw"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15L9 8v7l6-7v7l6-7' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="noise"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="noise"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12l2-3 2 6 2-8 2 7 2-4 2 5 2-6 2 3' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="random"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="random"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 14h3V9h4v7h4V7h4v6h3' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="signal"]::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bmorph input[type=range].bmk[data-sh="signal"]::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 15h3l2-6 3 9 3-12 2 9h5' fill='none' stroke='%23D9709F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .bmorph.hasauto{grid-template-columns:auto auto minmax(0,1fr) auto}
 .bmorph .sa-btn{margin:0}
+.bmr .bmf{background:color-mix(in srgb,var(--bc) 24%,transparent)}
 
 #padsPane{display:flex;flex-direction:column;gap:0}
 #padsPane .ppbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -6580,6 +6584,14 @@ function pdStrip(p){const s=p.src||{};if(s.t==='field')return{name:'the field',g
   const v=s.t==='kit'?pdKitV():(s.v|0)%8;return{name:'colour '+(v+1),get:()=>S.mix.lv[v]==null?.7:S.mix.lv[v],set:x=>{S.mix.lv[v]=x;mixDim()},mute:()=>!!S.mix.mute[v],tog:()=>{S.mix.mute[v]=!S.mix.mute[v];mixDim()}}}
 function pdMxSet(p,key,val){const k=PD.pads.indexOf(p);if(k<0)return;const m=pdMx(p);m[key]=val;p.mx=m;
   if(PD_FIX.some(x=>x[0]===PD.set)){(PD.bmix[PD.set]=PD.bmix[PD.set]||[])[k]=Object.assign({},m)}else{const it=pdList()[k];if(it)it.mx=Object.assign({},m)}pdSave()}
+/* (Dimitry, 7 Dec 13:03: "make the pads resonate with the color from their particular beats") a pad the Beat plays glows in its
+   rhythm's colour, A yellow and B teal, as bright as the hit and ringing out over about half a second; a pad both rhythms hit at once
+   glows in both. Your own hits keep the plain flash. (13:07: "a soft gradient so that the pad's original color stays, but the inside
+   picks up the color of the sound rhythms ... maybe the pads are actually white normally") the glow is a soft radial wash inside the
+   pad; its border keeps the pad's own colour. Drum pads (the kit, which the Beat plays) rest white; a colour's pad keeps its colour. */
+function pdGlow(p,k,vel){const b=PD.el&&PD.el.querySelector('[data-pid="'+p.id+'"]');if(!b)return;const now=performance.now();b._gk=b._gk||[0,0];b._gk[k]=now;
+  const both=Math.abs(b._gk[0]-b._gk[1])<40;b.style.setProperty('--gc',both?'color-mix(in srgb,'+BMC[0]+' 50%,'+BMC[1]+')':BMC[k]);b.style.setProperty('--gv',Math.max(.25,Math.min(1,vel)).toFixed(2));
+  b.classList.remove('bglow');void b.offsetWidth;b.classList.add('bglow');b.dataset.glow=both?'ab':(k?'b':'a')}
 function pdFlash(p){const b=PD.el&&PD.el.querySelector('[data-pid="'+p.id+'"]');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
 /* DRUM SKIN (Dimitry, 7 Dec 07:47: "invisible sensitivity zones ... the middle of the pad is the sweet spot with the most resonant
    sound and louder ... as you slide to the edge it gets flatter and slightly higher in pitch, as if it was a real drum"; a tall pad:
@@ -6766,7 +6778,7 @@ function pdPaint(){const el=pdEnsure();if(!el)return;el.hidden=!PD.on;document.d
   pdBoxes()}
 function pdBoxes(){const el=PD.el;if(!el)return;const box=el.querySelector('.padbox');box.innerHTML='';const dr=PD.drag&&PD.drag();
   if(!PD.edit)PD.rs=null;PD.pads.forEach((p0,k)=>{const pick=PD.edit&&PD.rs===k,p=pick&&PD.rsR?Object.assign({},p0,PD.rsR):p0;let f0,f1;try{f0=info(p.i0,p.j0);f1=info(p.i1,p.j1)}catch(e){return}if(!f0||!f1)return;const x0=f0.cx-(f0.cw||f0.s)/2,y0=f0.cy-(f0.ch||f0.s)/2,x1=f1.cx+(f1.cw||f1.s)/2,y1=f1.cy+(f1.ch||f1.s)/2;
-    const b=document.createElement('button');b.type='button';b.className='pad'+(PD.lat.has(p.id)?' lat':'');b.dataset.pid=p.id;b.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+(x1-x0)+'px;height:'+(y1-y0)+'px;--pc:'+pdColour(p.src);
+    const b=document.createElement('button');b.type='button';b.className='pad'+(PD.lat.has(p.id)?' lat':'');b.dataset.pid=p.id;b.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+(x1-x0)+'px;height:'+(y1-y0)+'px;--pc:'+(p.src&&p.src.t==='kit'?'var(--padw,#F4F1EA)':pdColour(p.src));
     const nm=pdName(p.src);b.setAttribute('aria-label','Pad: '+nm+(PD.lat.has(p.id)?', repeating':''));if(pdIsRub(p0)){b.classList.add('rub');b.setAttribute('aria-label','Pad: '+nm+', rub it'+(PD.lat.has(p.id)?', held':''))}b.innerHTML='<span>'+nm.replace(/[<&]/g,'')+(pdIsRub(p0)?' <small>rub</small>':'')+(PD.lat.has(p.id)?' <small>repeating</small>':'')+'</span>';if(pick){b.classList.add('pick');b.setAttribute('aria-label','Pad: '+nm+', picked: arrows move it, Shift+arrows resize it, Enter lets go');['nw','ne','sw','se'].forEach(h=>{const q=document.createElement('i');q.className='pdh';q.dataset.h=h;q.setAttribute('aria-hidden','true');b.appendChild(q)})}box.appendChild(b)});
   if(dr&&dr.moved){const a=dr.a,c=dr.b;try{const f0=info(Math.min(a[0],c[0]),Math.min(a[1],c[1])),f1=info(Math.max(a[0],c[0]),Math.max(a[1],c[1]));const g=document.createElement('div');g.className='padnew';g.style.cssText='left:'+(f0.cx-(f0.cw||f0.s)/2)+'px;top:'+(f0.cy-(f0.ch||f0.s)/2)+'px;width:'+(f1.cx+(f1.cw||f1.s)/2-f0.cx+(f0.cw||f0.s)/2)+'px;height:'+(f1.cy+(f1.ch||f1.s)/2-f0.cy+(f0.ch||f0.s)/2)+'px';box.appendChild(g)}catch(e){}}
   PD.sig=[G.w,G.h,PD.set,PD.edit,PD.pads.length].join()}
@@ -6830,7 +6842,7 @@ function beatTick(){if(!BEAT.on||!AC)return;const ahead=AC.currentTime+.12;
       if(g>=.12)R.parts.forEach(P=>{if(!P.hits.includes(step))return;const pad=beatPad(P.d),vel=((P.acc||[]).includes(step)?.95:.7)*g,vp=pad||{id:'beat'+P.d,src:{t:'kit',n:beatDrum(P.d)}};
         try{pdSound(vp,vel,Math.max(AC.currentTime+.003,when));BEAT.n=(BEAT.n||0)+1}catch(e){}
         {const ms=Math.max(0,(when-AC.currentTime)*1000);setTimeout(()=>{BEAT.wv[k]=Math.max(BEAT.wv[k]||0,Math.min(1,vel*1.15))},ms)}
-        if(pad){const ms=Math.max(0,(when-AC.currentTime)*1000);setTimeout(()=>{try{if(PD.on){pdFlash(pad);BEAT.lit=(BEAT.lit||0)+1}}catch(e){}},ms)}});
+        if(pad){const ms=Math.max(0,(when-AC.currentTime)*1000);setTimeout(()=>{try{if(PD.on){pdGlow(pad,k,vel);BEAT.lit=(BEAT.lit||0)+1}}catch(e){}},ms)}});
       t.i++;t.next+=dur}})}
 function beatStart(){ensureAudio();if(!AC)return;try{AC.resume()}catch(e){}const t0=AC.currentTime+.06;BEAT.tr=[{i:0,next:t0},{i:0,next:t0}];BEAT.on=true;clearInterval(BEAT.T);BEAT.T=setInterval(beatTick,25);beatTick();beatPaint();
   pdSay('Beat: '+beatName()+'.')}
@@ -6845,7 +6857,8 @@ const beatName=()=>{const A=RHY[BEAT.a],B=RHY[BEAT.b],m=beatM();return m<.05?A.n
    rhythm's name sits in its bar, and the bar is the rhythm's list (a native select laid over it, so screen readers and keyboards keep
    it). The morph is a round knob with a wave in it, on a line from yellow to teal with marks at a quarter and three quarters. The line
    under it says what is playing and always keeps room for two lines. */
-const BMC=['var(--accent,#FFCC00)','#2a9d8f'];
+/* (13:06: "the pink from the pads and the blue from the metronome instead of yellow and green") A is the pads' pink, B the metronome's blue */
+const BMC=['var(--v4,#F08CB8)','var(--qty,#2F6E9E)'];
 function beatMeters(ids){const box=document.createElement('div');box.className='bmeters';
   [0,1].forEach(k=>{const r=document.createElement('div');r.className='bmr';r.dataset.k=k;r.style.setProperty('--bc',BMC[k]);
     r.innerHTML='<span class="bml" aria-hidden="true">'+(k?'B':'A')+'</span><div class="bmbar"><i class="bmf"></i><canvas aria-hidden="true"></canvas><span class="bmn" aria-hidden="true"></span><span class="bmp" aria-hidden="true"></span></div>';
@@ -6863,7 +6876,7 @@ function bmPaintAll(){const m=beatM(),P=[1-m,m],sh=BEAT.mot?(['sine','tri','squa
        rhythm's share. While the beat plays the wave shivers (its phase runs, each hit kicks it) and a playhead crosses it. */
     const N=R.steps,env=new Float32Array(N);R.parts.forEach(Pp=>Pp.hits.forEach(st=>{if(st<N)env[st]+=(Pp.acc||[]).includes(st)?1:.65}));let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,env[i]);
     const W=BMW[k],live=BEAT.on?1:0,kick=1+.6*(BEAT.wv[k]||0),A=P[k]*kick*h*.3/Math.max(1,mx*.8);
-    const g=c.getContext('2d'),fw=w*P[k];g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.6;g.strokeStyle=getComputedStyle(r).getPropertyValue('--bcv').trim()||'#FFCC00';
+    const g=c.getContext('2d'),fw=w*P[k];g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.6;g.strokeStyle=getComputedStyle(r).getPropertyValue('--bc').trim()||'#F08CB8';
     let pk=0;const pts=[];for(let X=0;X<=w;X+=1.5){const u=X/w*N,s0=Math.floor(u)%N,f=u-Math.floor(u);let e=0;for(let b=0;b<2;b++){const si=(s0-b+N)%N;e+=env[si]*Math.exp(-(f+b)*2.6)}
       const y=e*Math.sin(X*1.15+W.ph*live*2)*A;pk=Math.max(pk,Math.abs(y));pts.push([X,h*.62-y])}
     W.pk=h?pk/(h*.3):0;
@@ -6888,7 +6901,8 @@ function beatPaint(){const b=PD.el&&PD.el.querySelector('.pdbeatb');if(b){b.setA
     const now=document.createElement('small');now.className='pbnow';now.setAttribute('aria-live','polite');
     const au=window.SurfaceAuto?SurfaceAuto.button('the morph'):null;if(au){au.onclick=()=>{beatAutoToggle();beatPaint()};au.title='Auto: the morph swings between A and B by itself. Its shape and timing are in the heads-up display, Pads.'}
     if(au){mr.prepend(au);mr.classList.add('hasauto')}
-    m.append(mt,mr,go,now,x)}
+    mt.insertBefore(mr,mt.children[1]);
+    m.append(mt,go,now,x)}
   else{const ss=m.querySelectorAll('select');ss[0].value=BEAT.a;ss[1].value=BEAT.b}
   bmKick();
   const r=m.querySelector('.pbm');r.value=Math.round(BEAT.m*100);r.setAttribute('aria-valuetext',beatName());m.querySelector('.pbnow').textContent=beatName()+' · the kit, at the grid’s tempo';
@@ -6920,7 +6934,7 @@ function padsPaneSync(){const root=document.getElementById('padsPane');if(!root)
      +'<div class="hsec"><div class="pcl">Beat</div><div id="ppMeters"></div><div id="ppMorph"></div>'
      +'<div class="ppauto"><span class="ppautob"></span><span class="ppnote" style="margin:0" id="ppAutoNote"></span></div><div class="ppautoed" id="ppAutoEd" hidden></div><div class="ppbtns"><button type="button" class="chip" id="ppGo"></button></div><p class="ppnote ppnow" aria-live="polite"></p></div>';
     const $$=q=>root.querySelector(q);
-    $$('#ppMeters').replaceWith(beatMeters(['ppA','ppB']));$$('#ppMorph').replaceWith(beatMorphRow('ppM'));
+    {const mt=beatMeters(['ppA','ppB']);$$('#ppMeters').replaceWith(mt);$$('#ppMorph').remove();mt.insertBefore(beatMorphRow('ppM'),mt.children[1])}
     $$('#ppShow').onclick=()=>{pdToggle();padsPaneSync()};
     $$('#ppEdit').onclick=()=>{if(!PD.on){pdToggle(true);if(!PD.on)return}PD.edit=!PD.edit;pdMenu(null);pdPaint();pdSay(PD.edit?'Edit pads: drag across cells to make a pad; tap a pad for its sound.':'Pads: play.');padsPaneSync()};
     const lv=$$('#ppLv');lv.oninput=()=>{PD.lv=+lv.value/100;pdSave();try{padSync()}catch(e){}$$('#ppLvO').textContent=lv.value+'%'};
