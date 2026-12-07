@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261207041556";window.__VERSION__="0.9.210";window.__NOTES__=[{"v": "0.9.210", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**The Index's Pads section is corrected:** pad hits sound on your own device only and are not sent to a room yet. In a room, tap the grid's marks to play with the others."}]}]</script>
+<script>window.__BUILD__="20261207063544";window.__VERSION__="0.9.211";window.__NOTES__=[{"v": "0.9.211", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**The Pads button shows when pads are playing.** While a pad repeats, a rubbed pad's texture is held, or Loop your hand plays pad hits, the four squares of the Pads button in the score bar light one after another, one per beat, like a drum machine's step lights. With the pads hidden (the marks on screen) they are yellow on black; with the pads shown the button keeps its yellow. With reduced motion on, the colour alone shows it."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -199,6 +199,14 @@ html.clean .padbar{display:none}
 #cleanBand .cbi.looping{color:var(--accent)!important;opacity:1!important}
 #cleanBand .cbi.looping svg{animation:loopBeat var(--beat,.6s) ease-out infinite}
 #loopInd.beat[data-st="loop"] .li-dot{fill:#FFCC00;opacity:1;animation:liBeat var(--beat,.6s) ease-out infinite}
+/* the Pads button while pads play (0.9.211): yellow squares on the bar's dark, stepping one per beat; pressed keeps its look */
+#mPads.padsLive:not([aria-pressed="true"]){color:var(--accent)!important;background:#0E0F11!important;border-radius:8px}
+#mPads.padsLive rect{fill:currentColor;fill-opacity:0;animation:padStep calc(var(--beat,.6s)*4) steps(1,end) infinite}
+#mPads.padsLive rect:nth-of-type(2){animation-delay:var(--beat,.6s)}
+#mPads.padsLive rect:nth-of-type(4){animation-delay:calc(var(--beat,.6s)*2)}
+#mPads.padsLive rect:nth-of-type(3){animation-delay:calc(var(--beat,.6s)*3)}
+@keyframes padStep{0%{fill-opacity:.95}25%,100%{fill-opacity:0}}
+@media (prefers-reduced-motion:reduce){#mPads.padsLive rect{animation:none}}
 @keyframes loopBeat{0%{transform:scale(1.16)}35%,100%{transform:scale(1)}}
 @keyframes liBeat{0%{opacity:1}60%,100%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#rec.looping svg,#cleanBand .cbi.looping svg,#loopInd .li-dot{animation:none!important}}
@@ -6691,6 +6699,17 @@ LOCALP.push({id:'pads',local:1,label:'Pads',def:.7,get:()=>PD.lv,set:x=>{PD.lv=x
 {const PB0=padBuild;padBuild=function(){const r=PB0.apply(this,arguments);try{const c=LOCALP.find(x=>x.id==='pads');if(c&&c.el){c.el.style.order='1';c.el.dataset.g='lv'}const f=LOCALP.find(x=>x.id==='fld');if(f&&f.el&&c&&c.el&&f.el.nextSibling!==c.el)f.el.after(c.el)}catch(e){}return r};try{padBuild();padSync()}catch(e){}}
 /* the pads follow the grid: its size, its line-up, a new grid size */
 {const D0=draw;draw=function(){D0.apply(this,arguments);if(PD.on){if(G.fam!=='cart'){pdToggle(false);return}const s=[G.w,G.h,PD.set,PD.edit].join();if(s!==PD.sig.split(',').slice(0,4).join()){pdBuild();pdPaint()}}}}
+/* PADS AT WORK, ON THE ICON (Dimitry, 7 Dec 01:32: "the four pad squares in the icon animate when the pad is active ... yellow on a black
+   background ... black on yellow only when the drum pad itself is turned on"). While a pad repeats (held, or latched with Hold), a rubbed
+   pad's texture is held, or the hand loop plays pad hits, the score bar's Pads button is .padsLive: its squares light one after another,
+   one per beat at the current tempo (a drum machine's step lights). Pads hidden: yellow squares on the bar's dark. Pads shown: the
+   pressed look stays (dark squares on yellow) and the squares still step. Reduced motion: no stepping, the colour alone. */
+(function(){let was=null;
+  setInterval(()=>{try{const b=$('mPads');if(!b)return;
+    let loopPads=false;try{loopPads=!!($('rec')&&$('rec').classList.contains('looping')&&(window.__loopEv&&window.__loopEv()||[]).length)}catch(e){}
+    const live=PD.rep.size>0||PD.lat.size>0||(PD.rubH&&PD.rubH.size>0)||loopPads;
+    if(live!==was){was=live;b.classList.toggle('padsLive',live);b.setAttribute('aria-description',live?'Pads are playing':'')}}catch(e){}},250)})();
+window.__padsLive=()=>{const b=$('mPads');return !!(b&&b.classList.contains('padsLive'))};
 /*@@ 44-inputs */
 /* INPUTS: KEYS, MIDI AND OSC UNDER ONE BUTTON (Dimitry, 6 Dec: "a keyboard shortcut heads up display in Current that I think is
    missing ... all of this should be part of the system itself ... maybe MIDI is actually a multiple button that involves keyboard
