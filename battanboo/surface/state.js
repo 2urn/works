@@ -7,7 +7,7 @@
    holds (get), how to put it back (set) and how to check what arrives (check). The reload, the shared link and the one file are
    all made from that list, so a feature on the list is in all three, and a feature that is not on the list is plainly missing.
 
-     const ST = SurfaceState.make('Battanboo', {key:'battanboo.state'})
+     const ST = SurfaceState.make('Battanboo', {key:'battanboo.savelist'})   key: never one a tool already uses
      ST.reg('chords', {v:1, label:'Chord shapes', get, set, check, reload:true, link:true, file:true, order:50})
      ST.save()                         after a change: the reload parts are written (debounced)
      ST.restore()                      on load: puts the reload parts back; returns {ok, skipped, notes}
