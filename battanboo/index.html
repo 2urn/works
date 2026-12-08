@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261208004357";window.__VERSION__="0.9.233";window.__NOTES__=[{"v": "0.9.233", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**Pads overlap freely.** A new pad no longer shrinks or replaces the pads it crosses. Two big pads can overlap, a small pad can sit across several bigger ones, or inside one. A hit where pads overlap sounds all of them together; a hit where only one pad is sounds just that one. A smaller pad is always on top, so it never gets lost behind a bigger one. Moving or resizing a pad no longer pushes others out of the way either. Drawn exactly over a pad, a new pad still redraws it and keeps its sound."}]}]</script>
+<script>window.__BUILD__="20261208020555";window.__VERSION__="0.9.234";window.__NOTES__=[{"v": "0.9.234", "date": "7 Dec 2026", "items": [{"kind": "", "text": "**The Arpeggio note reads again.** Its line of help in the pad bar's Beat panel was drawn with no line height (it sat inside the grid's frame, which has none), so its lines piled on top of each other. Fixed for everything in that panel."}, {"kind": "", "text": "**A new hit on the pads.** A hit now opens as a ring, the rim bright and the centre faint, and within a tenth of a second flips into a core, the centre bright and the rim faint, which fades. In the pad's own colour for a tap, in the Beat's pink or blue when the Beat plays it, white for your hand. With reduced motion it is a short soft core."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -151,7 +151,7 @@ button.chip.busy{position:relative;opacity:.9}.chip .dots{display:inline-flex;ga
 #cleanBand .cbi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:none;box-shadow:none}
 @media (hover:hover){#cleanBand .cbi:hover{opacity:1;color:#fff}}
 #cleanBand .cbi:focus-visible{opacity:1;color:#fff;outline:2px solid #fff;outline-offset:1px;border-radius:6px}
-.cvw{position:relative;line-height:0;background:#000}html{overflow-x:hidden;overflow-y:auto}body{overflow-y:clip}#fx{position:absolute;left:0;top:0;pointer-events:none;max-width:none}/* a score slides under the field: while the grid moves the field stays where it is (Dimitry, 4 Dec) */.cvw.trfx #fx,.cvw.trfx .fldlay{z-index:5}.fldlay{position:absolute;left:0;top:0;z-index:3;pointer-events:none;touch-action:none}
+.cvw{position:relative;line-height:0;background:#000}.cvw .padmenu,.cvw .padbar{line-height:1.35}html{overflow-x:hidden;overflow-y:auto}body{overflow-y:clip}#fx{position:absolute;left:0;top:0;pointer-events:none;max-width:none}/* a score slides under the field: while the grid moves the field stays where it is (Dimitry, 4 Dec) */.cvw.trfx #fx,.cvw.trfx .fldlay{z-index:5}.fldlay{position:absolute;left:0;top:0;z-index:3;pointer-events:none;touch-action:none}
 /* GRID PADS (6 Dec): a layer of large pads over the grid */
 html.pads #lkT{visibility:hidden}
 .padlay{position:absolute;left:0;top:0;z-index:7;touch-action:none}
@@ -160,11 +160,22 @@ html.pads #lkT{visibility:hidden}
 .pad{position:absolute;box-sizing:border-box;margin:0;min-height:0;min-width:0;max-height:none;overflow:hidden;padding:6px 8px;border:2px solid var(--pc);border-radius:0;background:color-mix(in srgb,var(--pc) 18%,transparent);color:#fff;font:600 12px/1.2 var(--ui);display:flex;align-items:flex-end;justify-content:flex-start;text-align:left;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline-offset:-4px;inset:auto}
 .pad span{pointer-events:none;text-shadow:0 1px 2px #000;opacity:.9}
 .pad.hit{animation:padhit .35s ease-out}
+/* (Dimitry, 7 Dec 21:01: "hit effect to go from translucent rounded gradient with less opaque center which quickly inverts to rim being more translucent") a hit is two layers: a ring first (rim strong, centre faint), which flips within a tenth of a second into a core (centre strong, rim faint) that fades */
+.pad::before,.pad::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.pad::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--fx,var(--pc)) 8%,transparent),color-mix(in srgb,var(--fx,var(--pc)) 22%,transparent) 55%,color-mix(in srgb,var(--fx,var(--pc)) 80%,transparent) 92%,color-mix(in srgb,var(--fx,var(--pc)) 55%,transparent))}
+.pad::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--fx,var(--pc)) 88%,transparent),color-mix(in srgb,var(--fx,var(--pc)) 45%,transparent) 45%,color-mix(in srgb,var(--fx,var(--pc)) 8%,transparent) 90%,transparent)}
+.pad.bglow{--fx:var(--gc)}
+.pad.hit::before,.pad.bglow::before{animation:padring .16s ease-out}
+.pad.hit::after,.pad.bglow::after{animation:padcore .55s cubic-bezier(.2,.7,.3,1)}
+.pad.bglow::before,.pad.bglow::after{filter:opacity(calc(35% + 65%*var(--gv,1)))}
+@keyframes padring{0%{opacity:1}55%{opacity:.6}100%{opacity:0}}
+@keyframes padcore{0%,12%{opacity:0}28%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pad.hit::before{animation:none}.pad.hit::after{animation:padcore .3s linear}}
 /* a pad the Beat plays glows in its rhythm's colour (0.9.220) */
 .pad.bglow{animation:padglow .55s ease-out}
-@keyframes padglow{0%{background:radial-gradient(closest-side,color-mix(in srgb,var(--gc) calc(85%*var(--gv)),transparent),color-mix(in srgb,var(--gc) calc(30%*var(--gv)),transparent) 70%,transparent),color-mix(in srgb,var(--pc) 18%,transparent)}100%{background:radial-gradient(closest-side,transparent,transparent),color-mix(in srgb,var(--pc) 18%,transparent)}}
+@keyframes padglow{0%{background:color-mix(in srgb,var(--pc) 18%,transparent)}100%{background:color-mix(in srgb,var(--pc) 18%,transparent)}}
 @media (prefers-reduced-motion:reduce){.pad.bglow{animation-duration:.2s}}
-@keyframes padhit{0%{background:color-mix(in srgb,var(--pc) 75%,transparent);transform:scale(.97)}100%{background:color-mix(in srgb,var(--pc) 18%,transparent);transform:none}}
+@keyframes padhit{0%{background:color-mix(in srgb,var(--pc) 26%,transparent);transform:scale(.97)}100%{background:color-mix(in srgb,var(--pc) 18%,transparent);transform:none}}
 .pad.lat{border-style:dashed;background:color-mix(in srgb,var(--pc) 32%,transparent)}
 .pad:focus-visible{outline:3px solid #fff}
 .padlay.edit .pad{border-style:dotted}
