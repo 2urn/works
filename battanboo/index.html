@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261208235432";window.__VERSION__="0.9.244";window.__NOTES__=[{"v": "0.9.244", "date": "8 Dec 2026", "items": [{"kind": "", "text": "The Index catches up: In and out has a new row, Everything at once, for the Battanboo file (save it, open it, or take only part of it)."}, {"kind": "", "text": "In and out also explains how a MIDI file is read (Faithful, Battanboo, Sparse, Flat, each track's role, Guide me) and the Chord shape track in MIDI out."}, {"kind": "", "text": "The field's guide has a Chord shapes section, and the Share button's description names the Battanboo file."}]}]</script>
+<script>window.__BUILD__="20261209000940";window.__VERSION__="0.9.245";window.__NOTES__=[{"v": "0.9.245", "date": "8 Dec 2026", "items": [{"kind": "", "text": "**The piece's title and composer travel with your work.** Share › Battanboo file now shows the title and composer from Performance › Title and credits at the top of the sheet, with a link straight there to add or change them. The file inside is named after the piece (Gymnopédie No. 1 · Erik Satie) instead of a date; the file you download keeps its CHAMY·XYZ number."}, {"kind": "", "text": "**The MIDI export carries them too.** Its first track is named after the title, and the composer and year ride as text, so a notation program or DAW shows them. Accented names (Gymnopédie, Saïd) now come through whole."}, {"kind": "", "text": "The file's version field no longer ends in an empty space: it carries the version number."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -1070,6 +1070,7 @@ html.nolimit #mLoad .lb.on{fill:#d9663f}.bedglow{position:absolute;width:42%;asp
 .spRow{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:center;max-width:560px}.spRow .vd{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}.spTr{position:relative;height:10px;border-radius:5px;background:var(--line)}.spTr i{position:absolute;top:0;bottom:0;background:var(--c);opacity:.4;border-radius:5px}.spTr u{position:absolute;top:-3px;width:3px;height:16px;background:var(--c);border-radius:2px;text-decoration:none}
 @container play (min-width:640px){#stBox>.stSp{grid-column:1/-1}}
 /* chord shapes (0.9.241): the box under Patterns in the field pane */
+.bbpc{border:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:10px 12px;margin:8px 0}.bbpc .bbpcl{margin:0 0 4px;font-weight:600}.bbpc .ahint{margin:0 0 8px}
 #chBox .chrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
 #chBox .chnow{font-weight:700}
 #chBox .chseg{display:flex;flex-wrap:wrap;gap:6px}
@@ -5178,11 +5179,14 @@ const capPop=SurfaceCapture.panel({host:'#capPop',label:'Capture',
 /* export: MIDI, score, moves */
 function vlq(n){const b=[n&127];while(n>>=7)b.unshift(n&127|128);return b}
 const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16b=n=>[n>>8&255,n&255];
+function midiPiece(){try{const c=FORM.cr||{};return{t:String(c.t||'').trim(),c:String(c.c||'').trim(),y:String(c.y||'').trim()}}catch(e){return{t:'',c:'',y:''}}}
 function midiBytes(ev,tempo){const PPQ=480,t0=ev[0].t,tk=s=>Math.round((s-t0)*tempo/60*PPQ);
-  const trk=(name,list)=>{const d=[];let last=0;const nm=[...name].map(c=>c.charCodeAt(0)&127);d.push(0,0xFF,3,nm.length,...nm);
+  const trk=(name,list)=>{const d=[];let last=0;const nm=[...new TextEncoder().encode(name)];d.push(0,0xFF,3,...vlq(nm.length),...nm);
     list.sort((a,b)=>a.tk-b.tk||a.o-b.o).forEach(e=>{d.push(...vlq(e.tk-last),...e.b);last=e.tk});d.push(0,0xFF,0x2F,0);return[0x4D,0x54,0x72,0x6B,...u32(d.length),...d]};
   const mpq=Math.round(60e6/tempo),meta=[{tk:0,o:0,b:[0xFF,0x51,3,mpq>>16&255,mpq>>8&255,mpq&255]},{tk:0,o:0,b:[0xFF,0x58,4,4,2,24,8]}];
-  const by={};ev.forEach(e=>{(by[e.v]=by[e.v]||[]).push(e)});const tracks=[trk('Battanboo',meta)];
+  /* the piece's title names the file's first track, and its composer and year ride as text (Dimitry, 8 Dec: performance and composer metadata in the exports) */
+  const pc=midiPiece(),tx=t=>{const b=[...new TextEncoder().encode(t)];return[0xFF,1,...vlq(b.length),...b]};if(pc.c)meta.push({tk:0,o:0,b:tx('Composer: '+pc.c)});if(pc.y)meta.push({tk:0,o:0,b:tx(pc.y)});
+  const by={};ev.forEach(e=>{(by[e.v]=by[e.v]||[]).push(e)});const tracks=[trk(pc.t||'Battanboo',meta)];
   Object.keys(by).sort((a,b)=>a-b).forEach(v=>{const L=by[v],drum=L[0].drum,ch=drum?9:(+v>=9?+v+1:+v),list=[];
     L.forEach(e=>{const on=tk(e.t),len=Math.max(30,Math.round(e.len!=null?e.len*.98*tempo/60*PPQ:(e.s===2?3:e.s===5?.5:1)*e.sd*.95*tempo/60*PPQ));
       list.push({tk:on,o:1,b:[0x90|ch,e.p,e.vel]},{tk:on+len,o:0,b:[0x80|ch,e.p,0]})});
@@ -5303,15 +5307,20 @@ function bbFile(mode,fileText){if(!STATE)return;const mk=(t,c,x)=>{const e=docum
   const p=mk('p','ahint',mode==='save'?'Everything is in, so it opens the same on any device. Switch off what you want to leave out.':(rd.file.app?rd.file.app+', ':'')+(rd.file.saved?new Date(rd.file.saved).toLocaleString():'')+'. Switch off what you do not want to take.');
   const g=mk('div','imrg');g.setAttribute('role','group');g.setAttribute('aria-label','Parts');
   parts.forEach(pt=>{const b=mk('button','chip',pt.label);b.type='button';b.setAttribute('aria-pressed','true');b.onclick=()=>{if(on.has(pt.name))on.delete(pt.name);else on.add(pt.name);b.setAttribute('aria-pressed',String(on.has(pt.name)));go.disabled=!on.size};g.appendChild(b)});
+  /* the piece: title and composer from Performance › Title and credits name the file, and a link goes there (Dimitry, 8 Dec) */
+  let pcBox=null;if(mode==='save'){const c=(typeof FORM!=='undefined'&&FORM.cr)||{},t=String(c.t||'').trim(),cm=String(c.c||'').trim();pcBox=mk('div','bbpc');
+    pcBox.append(mk('p','bbpcl',t||cm?[t,cm].filter(Boolean).join(' \u00b7 '):'No title or composer yet'),mk('p','ahint',t||cm?'The file is named after the piece, and its MIDI carries the same title and composer.':'Add them and the file, the MIDI, the end credit and the Score window all carry them.'));
+    const ed=mk('button','chip',t||cm?'Edit title and composer':'Add a title and composer');ed.type='button';ed.onclick=()=>{close();try{const inp=$('crIn-t');hudReveal(inp,7);setTimeout(()=>{try{inp&&inp.focus()}catch(e){}},420)}catch(e){}};pcBox.append(ed)}
   const nt=mk('p','ahint');if(rd&&rd.notes.length)nt.textContent=rd.notes.join(' ');
   if(mode==='open'&&!parts.length)nt.textContent='There is nothing in this file this version can open.';
   const nav=mk('div','imnav'),cancel=mk('button','chip','Cancel'),go=mk('button','chip imgo',mode==='save'?'Save the file':'Open');cancel.type=go.type='button';nav.append(cancel,go);
-  bx.append(h,p,g,nt,nav);document.body.appendChild(bk);
+  bx.append(h,p);if(pcBox)bx.append(pcBox);bx.append(g,nt,nav);document.body.appendChild(bk);
   const close=()=>{bk.remove();document.removeEventListener('keydown',key,true);try{opener&&opener.focus&&opener.focus()}catch(e){}};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',key,true);cancel.onclick=close;
   go.onclick=async()=>{const names=[...on];close();
     if(mode==='save'){const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const all=names.length===parts.length;
-      const f=STATE.file({app:'Battanboo '+(window.__bbVersion||''),name:(all?'Battanboo ':'Battanboo, part ')+stamp},null,names);
+      const c=(typeof FORM!=='undefined'&&FORM.cr)||{},pn=[String(c.t||'').trim(),String(c.c||'').trim()].filter(Boolean).join(' \u00b7 '),v=window.__VERSION__||'';
+      const f=STATE.file({app:'Battanboo'+(v?' '+v:''),name:(all?'':'Part of ')+(pn||'Battanboo '+stamp)},null,names);
       const r=await fileSave('Battanboo '+stamp+'.battanboo.json',new Blob([JSON.stringify(f)],{type:'application/json'}));
       $('status').textContent=(all?'Saved everything':'Saved '+names.length+' part'+(names.length>1?'s':''))+' in one Battanboo file.';return}
     try{ensureAudio()}catch(e){}why('Opened a Battanboo file');const r=STATE.apply(rd.file.parts,'file',names);
