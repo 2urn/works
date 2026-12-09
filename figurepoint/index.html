@@ -1,0 +1,2756 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8"><style>html,body{background:#000000}</style>
+<script>(function(){var h=location.hash;if(h&&h.length>1){try{window.__LINK__=decodeURIComponent(h.slice(1))}catch(e){window.__LINK__=h.slice(1)}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})()</script>
+<script>window.__BUILD__="20261209234757";window.__VERSION__="";window.__NOTES__=[]</script>
+<title>Point Player</title>
+<meta name="description" content="Your phone's camera turns a body into a cloud of points: colour it, leave trails, let sound move it, and draw in the air with a pinch.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Point Player"><meta property="og:description" content="Your phone's camera turns a body into a cloud of points: colour it, leave trails, let sound move it, and draw in the air with a pinch.">
+<script>window.CLAUDE_WEB={"app":"figurepoint","backend":"local"}</script>
+<script src="claude-web.js?v=20261209234757"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+  :root { --bg:#000; --panel:rgba(18,18,26,.9); --text:#e9e9f0; --dim:#9a9aad; --accent:#ffb020; --rec:#ff3b3b; --mod:#b06cff; --react:#4dd2ff; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; overflow:hidden; }
+  /* The 3D view, centred and cropped to the chosen frame. Pixelated = crisp dots, no smoothing. */
+  #view { position:fixed; display:block; image-rendering:pixelated; outline:1px solid #222; }
+  #recCanvas { position:fixed; left:-100000px; top:0; image-rendering:pixelated; }
+
+  /* One slim row of essentials along the bottom; everything else lives in section panels. */
+  #bar { position:fixed; left:0; right:0; bottom:0; display:flex; align-items:center; gap:8px;
+    flex-wrap:wrap; padding:7px 12px; background:var(--panel); backdrop-filter:blur(8px);
+    border-top:1px solid #2a2a38; transition:transform .25s; z-index:2; }
+  #bar.hidden { transform:translateY(110%); }
+  body.barHidden .panel, body.barHidden #modPop { display:none !important; }
+  .title { font-weight:650; white-space:nowrap; }
+  .grp { display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  .lbl { color:var(--dim); font-size:11px; }
+  .val { min-width:40px; font-variant-numeric:tabular-nums; font-size:12px; }
+  input[type=range] { width:90px; accent-color:var(--accent); }
+  .seg { display:flex; gap:2px; }
+  button { padding:4px 8px; border:1px solid #3a3a4a; background:transparent; color:var(--text);
+    border-radius:6px; cursor:pointer; font:inherit; font-size:12px; white-space:nowrap; }
+  button:hover { border-color:#5a5a70; }
+  button:disabled { opacity:.4; cursor:default; }
+  .seg button.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
+  .sep { width:1px; align-self:stretch; background:#2e2e3c; }
+  #meter { width:44px; height:7px; border-radius:4px; background:#2a2a36; overflow:hidden; }
+  #meterFill { height:100%; width:0; background:var(--accent); transition:width .1s; }
+  #presence { font-size:11px; color:var(--dim); min-width:50px; }
+  #presence.here { color:var(--accent); font-weight:600; }
+  #rec { border-color:var(--rec); color:var(--rec); font-weight:600; }
+  #rec.on { background:var(--rec); color:#fff; }
+  #rec.on::before { content:"● "; }
+  #recTime { font-variant-numeric:tabular-nums; color:var(--rec); font-size:12px; }
+  #recTime:empty { display:none; }
+  button.mod { padding:1px 5px; font-size:12px; line-height:1.3; color:var(--dim); }
+  button.mod.on { background:var(--mod); border-color:var(--mod); color:#fff; font-weight:700; }
+  button.mod.open { outline:2px solid var(--mod); }
+
+  /* Section tabs on the bar; a small dot shows the section is doing something. */
+  .tabs { display:flex; gap:3px; flex-wrap:wrap; }
+  .tab { position:relative; padding:4px 7px; }
+  .tab.open { background:#2d2d3e; border-color:#7a7a98; }
+  .tab.live::after { content:""; position:absolute; top:3px; right:3px; width:5px; height:5px; border-radius:50%; background:var(--react); }
+  #movesBtn.live::after { background:var(--accent); }
+  #tabAnim.live::after { background:var(--mod); }
+  #tabExport.live::after { background:var(--rec); }
+
+  /* Section panels: one open at a time, above the bar on the left. */
+  .panel { position:fixed; left:12px; display:none; flex-direction:column; gap:10px; padding:10px 12px; z-index:4;
+    width:min(500px, calc(100vw - 24px)); max-height:calc(100vh - 110px); overflow:auto; overscroll-behavior:contain;
+    background:var(--panel); backdrop-filter:blur(8px); border:1px solid #3a3a4a; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  .panel.open { display:flex; }
+  .panel.wide { width:min(640px, calc(100vw - 24px)); }
+  .sec { display:flex; flex-direction:column; gap:7px; border-top:1px solid #2e2e3c; padding-top:8px; }
+  .sec h4 { margin:0; font-size:11px; font-weight:650; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .sec h4 .lbl { text-transform:none; letter-spacing:0; font-weight:400; }
+  .row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .help { color:var(--dim); font-size:11px; line-height:1.4; }
+  .modHead { display:flex; justify-content:space-between; align-items:center; }
+  .pClose, #modClose { padding:0 6px; }
+
+  /* Look: palette swatches */
+  #palNow { width:100%; height:16px; border-radius:4px; image-rendering:pixelated; display:block; }
+  .swHead { font-size:11px; color:var(--dim); margin-top:2px; }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:5px; }
+  .sw { display:flex; flex-direction:column; gap:4px; padding:4px; text-align:left; }
+  .sw canvas { width:100%; height:20px; border-radius:3px; image-rendering:pixelated; display:block; pointer-events:none; }
+  .sw span { font-size:11px; color:var(--dim); pointer-events:none; }
+  .sw.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .sw.on span { color:var(--text); }
+  .cpick { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; color:var(--dim); cursor:pointer; }
+  input[type=color] { width:44px; height:30px; padding:0; border:1px solid #3a3a4a; border-radius:6px; background:none; cursor:pointer; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding:2px; }
+  input[type=color]::-webkit-color-swatch { border:none; border-radius:4px; }
+  .pv { display:flex; gap:8px; }
+  .pv figure { margin:0; display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--dim); }
+  .pv canvas { width:160px; height:120px; background:#000; border:1px solid #2e2e3c; border-radius:4px; image-rendering:pixelated; }
+
+  /* Animation and audio tables */
+  .grid { display:grid; align-items:center; gap:5px 8px; }
+  #amGrid { grid-template-columns:minmax(96px, auto) 44px 92px 1fr 1fr; }
+  #auGrid { grid-template-columns:minmax(96px, auto) auto 1fr; }
+  .grid input[type=range] { width:100%; min-width:60px; }
+  #amGrid input[type=range], #modPop input[type=range], #auGrid input[type=range] { accent-color:var(--mod); }
+  .cell { display:flex; align-items:center; gap:5px; }
+  .cell .val { min-width:44px; font-size:11px; color:var(--dim); }
+  .bar6 { height:6px; background:#2a2a36; border-radius:3px; overflow:hidden; }
+  .bar6 i { display:block; height:100%; width:0; background:var(--mod); }
+  .gName { font-size:12px; white-space:nowrap; }
+  .gName.on { color:#d9b8ff; }
+  #amGrid select { width:100%; }
+  #auGrid .seg button { padding:2px 7px; }
+  #auGrid .seg button.on { background:var(--react); border-color:var(--react); color:#111; }
+  #spec { width:100%; height:56px; background:#101018; border-radius:4px; display:block; }
+
+  #sndBtn.on, #motBtn.on, #fxBtn.on, #glyBtn.on, #drawBtn.on { background:var(--react); border-color:var(--react); color:#111; font-weight:600; }
+  #midiBtn.on, #learnBtn.on { background:#3ddc84; border-color:#3ddc84; color:#111; font-weight:600; }
+  body.learning .midiable { outline:1px dashed #3ddc84; outline-offset:2px; cursor:crosshair; }
+  body.learning .midiTarget { outline:2px solid #3ddc84 !important; }
+  .midiMapped { box-shadow:0 0 0 2px rgba(61,220,132,.55); border-radius:6px; }
+  #learnPill { position:fixed; left:50%; top:12px; transform:translateX(-50%); display:none; align-items:center; gap:10px; z-index:6;
+    background:#123524; border:1px solid #3ddc84; color:#d8ffe9; padding:6px 8px 6px 14px; border-radius:999px; font-size:12px; }
+  body.learning #learnPill { display:flex; }
+  #midiList { display:flex; flex-direction:column; gap:2px; max-height:220px; overflow:auto; }
+  .mRow { display:flex; align-items:center; gap:6px; padding:2px 4px; border-radius:6px; font-size:12px; }
+  .mRow:hover { background:#22222e; }
+  .mRow b { font-weight:500; flex:1; }
+  .mRow .lbl { min-width:96px; }
+
+  /* Moves and States lists */
+  .seg.wrap { flex-wrap:wrap; }
+  #mvRecipes button.on, #mvSeqPlay.on, #stSeqPlay.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
+  #mvLib { display:flex; flex-direction:column; gap:2px; max-height:180px; overflow:auto; }
+  .mvRow, .stRow { display:flex; align-items:center; gap:4px; padding:2px 4px; border-radius:6px; }
+  .mvRow:hover, .stRow:hover { background:#22222e; } .mvRow.playing, .stRow.cur { background:#3a2f14; }
+  .mvName, .stName { flex:1; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:default; }
+  .mvName i { color:var(--dim); font-style:normal; font-size:11px; }
+  .mvRow button, .stRow button { padding:1px 7px; }
+  #mvSeq, #stSeq { display:flex; flex-wrap:wrap; gap:4px; min-height:24px; }
+  #stList { display:flex; flex-direction:column; gap:3px; max-height:240px; overflow:auto; }
+  .stRow button.stGo { padding:0; width:72px; height:42px; overflow:hidden; background:#111; flex:none; }
+  .stRow button.stGo img { width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
+  .chip { border-radius:999px; } .chip.on { background:var(--accent); border-color:var(--accent); color:#111; }
+  #plySeq.on, #moveRec.on { background:var(--rec); border-color:var(--rec); color:#fff; }
+  #movePlay.on { background:var(--accent); border-color:var(--accent); color:#111; font-weight:600; }
+  #outInfo { color:var(--dim); font-size:11px; font-variant-numeric:tabular-nums; }
+  .spacer { flex:1; }
+  select { background:#1d1d28; color:var(--text); border:1px solid #3a3a4a; border-radius:6px;
+    font:inherit; font-size:12px; padding:3px 4px; }
+  input[type=text] { background:#1d1d28; color:var(--text); border:1px solid #3a3a4a; border-radius:6px; padding:3px 6px; font:inherit; font-size:12px; }
+  #fps { color:var(--dim); font-size:11px; }
+  #tabAbout { color:var(--dim); font-size:11px; border-color:transparent; padding:4px 6px; }
+  #tabAbout.new { color:#111; background:#3ddc84; border-color:#3ddc84; font-weight:600; }
+  #upNews { margin:0; padding-left:18px; font-size:12px; line-height:1.5; }
+  #upNews:empty { display:none; }
+
+  #modPop { position:fixed; display:none; flex-direction:column; gap:8px; padding:10px 12px; z-index:5;
+    background:var(--panel); backdrop-filter:blur(8px); border:1px solid #3a3a4a; border-radius:10px;
+    box-shadow:0 8px 30px rgba(0,0,0,.5); }
+  #modPop .seg button.on { background:var(--mod); border-color:var(--mod); color:#fff; }
+
+  #status { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    pointer-events:none; color:var(--dim); font-size:15px; padding:16px; z-index:1; }
+  #showBar { position:fixed; right:12px; bottom:10px; display:none; opacity:.35; z-index:2; }
+  #showBar:hover { opacity:1; }
+  #toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--panel);
+    padding:8px 14px; border-radius:8px; font-size:12px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:7; }
+  #toast.show { opacity:1; }
+  #drawLayer { position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; display:none; }
+  #drawLayer.on { display:block; }
+  #drawPreset { flex-wrap:nowrap; overflow-x:auto; max-width:100%; scrollbar-width:thin; }
+  #drawPreset button { flex:none; }
+  #drawLayer.mouse { pointer-events:auto; cursor:crosshair; touch-action:none; }
+
+  /* ===== CHAMY·XYZ chrome (Dimitry, 9 Dec 2026: "full CHAMY·XYZ chrome", the full Surface player) =====
+     The bar is Current's: one row of icon buttons with a word under each, floating at the foot; the top belongs to the
+     brand (duck-rabbit and index top left, namemark top right); panels are Current's panel chrome over the stage. */
+  :root { --bg:#000; --panel:rgba(14,14,16,.9); --text:#f2f2f2; --dim:#9a9a9a; --accent:#ffb020; --sc-acc:#ffb020;
+    --sans:'Archivo',system-ui,-apple-system,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace; --s-ctl:54px; }
+  html,body { font:13px/1.35 var(--sans); }
+  #view { outline:none; }
+  #bar { left:50%; right:auto; bottom:calc(10px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); width:max-content;
+    max-width:calc(100vw - 16px); flex-wrap:nowrap; gap:2px; padding:4px 6px; border:0; border-radius:18px;
+    background:rgba(14,14,16,.72); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 6px 24px rgba(0,0,0,.45); overflow-x:auto; scrollbar-width:none; }
+  #bar::-webkit-scrollbar { display:none; }
+  #bar.hidden { transform:translate(-50%,140%); }
+  #bar .tabs { flex-wrap:nowrap; gap:0; }
+  .bb { flex:none; min-width:var(--s-ctl); height:var(--s-ctl); padding:6px 4px 5px; border:0; border-radius:12px; background:none;
+    color:rgba(255,255,255,.86); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .bb svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; display:block; }
+  .bb .lab { font:600 9px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; opacity:.78; white-space:nowrap; }
+  .bb:hover { border-color:transparent; color:#fff; }
+  .tab.bb.open { background:none; color:var(--accent); }
+  .tab.bb.open .lab { opacity:1; }
+  .tab.bb.live::after { top:7px; right:9px; }
+  .bb:focus-visible, #tabAbout:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  #bar .sep { margin:10px 4px; background:rgba(255,255,255,.16); }
+  #rec.bb { width:auto; padding:0 12px; color:var(--rec); font:700 10px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; }
+  #rec.bb::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--rec); margin-bottom:2px; }
+  #rec.bb.on { background:none; color:#fff; } #rec.bb.on::before { content:""; border-radius:2px; animation:recPulse 1s ease-in-out infinite; }
+  @keyframes recPulse { 50% { opacity:.35; } }
+  #recTime { font:600 11px/1 var(--mono); align-self:center; padding-right:4px; }
+  #tabAbout { align-self:center; margin:0 4px 0 2px; padding:5px 9px; border-radius:999px; border:1px solid rgba(255,255,255,.18); font:600 9px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+  #tabAbout.new { color:#111; background:#3ddc84; border-color:#3ddc84; }
+  #showBar { right:auto; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom,0px)); border-radius:999px; font:600 10px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; padding:8px 14px; }
+  /* panels: Current's panel chrome over the stage, centred above the bar */
+  .panel { left:50%; transform:translateX(-50%); border:1px solid rgba(255,255,255,.1); border-radius:16px; background:var(--panel);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2); box-shadow:0 10px 40px rgba(0,0,0,.55); padding:12px 14px 14px; }
+  .modHead b { font:700 11px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; }
+  .pClose { border:0; font-size:15px; color:var(--dim); padding:2px 6px; }
+  .pClose:hover { color:#fff; }
+  .panel h4 { font:600 10px/1.2 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  button { border-radius:999px; }
+  #pRange .grp { padding:4px 0; }
+  #status { font:500 13px/1.5 var(--sans); }
+  @media (max-width:700px) { .bb { min-width:48px; } .bb .lab { font-size:8px; } }
+  /* the chrome expects plain buttons: this page's own button look stays out of the cover, the marks and the index */
+  #sc-idx button, #sc-launch button { padding:0; border:0; border-radius:0; background:none; color:inherit; font:inherit; white-space:normal; }
+  #sc-idx #ixUpdates { padding:7px 12px; border:1px solid rgba(255,255,255,.25); border-radius:999px; font:600 10px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div id="bar" role="toolbar" aria-label="Point Player">
+  <div class="tabs" id="tabs">
+    <button class="tab bb" id="tabRange" data-panel="pRange" title="Near, far and zoom: what part of the room is seen, and how close" aria-label="Near, far and zoom: what part of the room is seen, and how close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2.2" fill="currentColor" stroke="none"/></svg><span class="lab">Range</span></button>
+    <button class="tab bb" id="tabLook" data-panel="pLook" title="Colours, palettes, camera blend, dots and glyphs" aria-label="Colours, palettes, camera blend, dots and glyphs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16c1.6 0 1.4-2 .4-3s-.2-3 1.6-3H17a3 3 0 0 0 3-3"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg><span class="lab">Look</span></button>
+    <button class="tab bb" id="tabAnim" data-panel="pAnim" title="Every Auto animation in one place, with tempo and sync" aria-label="Every Auto animation in one place, with tempo and sync"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 15.5C7 15.5 8 7 12 7s5 8.5 9 8.5"/><circle cx="12" cy="7" r="2.2" fill="currentColor" stroke="none"/></svg><span class="lab">Animate</span></button>
+    <button class="tab bb" id="tabAudio" data-panel="pAudio" title="Sound input and what follows the music" aria-label="Sound input and what follows the music"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg><span class="lab">Audio</span></button>
+    <button class="tab bb" id="tabMotion" data-panel="pMotion" title="Motion reactivity and Speed FX" aria-label="Motion reactivity and Speed FX"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="15" cy="12" r="4"/><path d="M3 9h6M2 12h6M3 15h6"/></svg><span class="lab">Motion</span></button>
+    <button class="tab bb" id="movesBtn" data-panel="pMoves" title="Camera moves, recipes, library and sequence (O)" aria-label="Camera moves, recipes, library and sequence (O)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="11" height="9" rx="1.5"/><path d="m14 11 6-3v9l-6-3"/><path d="M4 5c4-2 9-2 13 0" stroke-dasharray="2 2"/></svg><span class="lab">Moves</span></button>
+    <button class="tab bb" id="tabStates" data-panel="pStates" title="Save looks as states and morph between them" aria-label="Save looks as states and morph between them"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10.5" width="14" height="5" rx="1"/><path d="M5 18.5h14"/></svg><span class="lab">States</span></button>
+    <button class="tab bb" id="tabPhone" data-panel="pPhone" title="Add the iPhone's LiDAR to the scene, lined up with the Astra (I)" aria-label="Add the iPhone's LiDAR to the scene, lined up with the Astra (I)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.2"/><circle cx="12" cy="7" r="1.4"/><path d="M10.5 18h3"/></svg><span class="lab">iPhone</span></button>
+    <button class="tab bb" id="tabAccrue" data-panel="pAccrue" title="Keep the points: a still camera builds a 3D trail of everything that moves (A)" aria-label="Keep the points: a still camera builds a 3D trail of everything that moves (A)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16l8 4 8-4M4 12l8 4 8-4M12 4l8 4-8 4-8-4z"/></svg><span class="lab">Accrue</span></button>
+    <button class="tab bb" id="tabDraw" data-panel="pDraw" title="Draw in the air: a pinch draws, a reader plays the ink (D)" aria-label="Draw in the air: a pinch draws, a reader plays the ink (D)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20c2-5 4-7 6-7s1.5 4 3.5 4S17 13 20 10"/><path d="m15 4 5 5"/></svg><span class="lab">Draw</span></button>
+    <button class="tab bb" id="tabExport" data-panel="pExport" title="Frame, HD/4K, auto-record and 3D export" aria-label="Frame, HD/4K, auto-record and 3D export"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg><span class="lab">Export</span></button>
+    <button class="tab bb" id="tabMidi" data-panel="pMidi" title="MIDI controllers and learn" aria-label="MIDI controllers and learn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span class="lab">MIDI</span></button>
+  </div>
+  <span class="sep" aria-hidden="true"></span>
+  <button id="rec" class="bb" title="Record to a video file (R)" aria-label="Record to a video file (R)">Record</button>
+  <span id="recTime"></span>
+  <button id="hide" class="bb" title="Hide the controls for a clean screen (H)" aria-label="Hide the controls for a clean screen (H)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12s3.4-6 9-6c2 0 3.7.7 5 1.6M21 12s-3.4 6-9 6c-2 0-3.7-.7-5-1.6"/><path d="m4 20 16-16"/></svg><span class="lab">Hide</span></button>
+  <button class="tab nomidi" id="tabAbout" data-panel="pAbout" title="Version and updates">Version</button>
+</div>
+<button id="showBar" title="Show controls (H)">Controls</button>
+<div id="status">Connecting to the Astra…</div>
+<div id="toast"></div>
+<div id="learnPill">MIDI Learn: click a control, then move a knob or hit a pad. Right-click a control to unmap it. <button id="learnDone" class="nomidi">Done</button></div>
+
+<!-- ============ Range ============ -->
+<div class="panel" id="pRange">
+  <div class="modHead"><b>Range</b><button class="pClose nomidi" title="Close (Esc)" aria-label="Close">✕</button></div>
+  <div class="sec"><h4>Source</h4>
+    <div class="row">
+      <div class="seg" id="srcSeg" title="Where the points come from"><button data-v="astra">Astra</button><button data-v="camera">Camera</button><button data-v="demo">Demo</button></div>
+      <button id="srcFlip" class="nomidi" title="Front or back camera" aria-label="Switch between the front and back camera">⇄ Flip</button>
+      <label class="lbl" title="The camera's picture behind the figure, as a wall of points"><input id="srcBackdrop" type="checkbox" checked> Backdrop</label>
+    </div>
+    <span class="lbl" id="srcInfo">Astra: the depth camera on this Mac. Camera: this phone's or laptop's camera; the body's depth is estimated, so it is a figure, not a room. Demo: the dancing figure.</span>
+  </div>
+  <div class="sec"><span class="lbl">What part of the room becomes points (Near to Far), and how close the virtual camera flies.</span>
+  <div class="grp"><span class="lbl">Near</span><input id="near" type="range" min="300" max="4000" step="50" value="400" style="width:170px"><span class="val" id="nearV"></span><button class="mod" data-p="near" title="Animate Near">~</button></div>
+  <div class="grp"><span class="lbl">Far</span><input id="far" type="range" min="400" max="8000" step="50" value="4000" style="width:170px"><span class="val" id="farV"></span><button class="mod" data-p="far" title="Animate Far">~</button></div>
+  <div class="grp" title="Fly the virtual camera in and out (scroll, or + / − keys)"><span class="lbl">Zoom</span><input id="zoom" type="range" min="0.05" max="6" step="0.01" value="2.2" style="width:60px"><button class="mod" data-p="zoom" title="Animate Zoom">~</button><button id="resetView" title="Back to the starting view (0)">Reset</button></div>
+  <div class="grp" title="How much of the picture is inside Near–Far"><div id="meter"><div id="meterFill"></div></div><span id="presence"></span></div>
+    <div class="row"><span id="fps" class="lbl"></span></div>
+  </div>
+</div>
+
+<!-- ============ Look ============ -->
+<div class="panel" id="pLook">
+  <div class="modHead"><b>Look</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><h4>Colour <span class="lbl">· C cycles</span></h4>
+    <div class="row"><div class="seg" id="colorMode" title="Colour mode (C)">
+      <button data-v="camera">Camera</button><button data-v="depth" class="on">Depth</button><button data-v="mono">Mono</button>
+    </div></div>
+  </div>
+  <div class="sec"><h4>Palette <span class="lbl">· P cycles · stretches across Near–Far</span></h4>
+    <canvas id="palNow" width="256" height="1" title="The colours you're seeing now, near → far"></canvas>
+    <div class="swHead">Gradients</div><div class="swatches" id="swGrad"></div>
+    <div class="swHead">3 bands</div><div class="swatches" id="swBands"></div>
+    <div class="swHead">Animated</div><div class="swatches" id="swAnim"></div>
+    <select id="palette" hidden>
+      <optgroup label="Gradients" data-box="swGrad">
+        <option value="thermal">Thermal</option><option value="viridis">Viridis</option><option value="ocean">Ocean</option>
+        <option value="sunset">Sunset</option><option value="ice">Ice</option><option value="customGradient">My gradient</option>
+      </optgroup>
+      <optgroup label="3 bands" data-box="swBands">
+        <option value="neon">Neon</option><option value="pop">Pop art</option><option value="acid">Acid</option><option value="customBands">My bands</option>
+      </optgroup>
+      <optgroup label="Animated" data-box="swAnim">
+        <option value="rainbow">Rainbow flow</option><option value="scan">Scan lines</option><option value="bandflow">Band flow</option><option value="breathe">Breathing</option>
+      </optgroup>
+    </select>
+    <div class="row" id="speedGrp"><span class="lbl">Flow speed</span><input id="speed" type="range" min="0.05" max="3" step="0.05" value="0.6" style="width:140px"><button class="mod" data-p="speed" title="Animate palette speed">~</button></div>
+  </div>
+  <div class="sec"><h4>My colours <span class="lbl">· used by My gradient, My bands and Band flow</span></h4>
+    <div class="row" id="pickers">
+      <label class="cpick" title="Near colour"><input type="color" id="c0" value="#ff2bd6">Near</label>
+      <label class="cpick" title="Middle colour"><input type="color" id="c1" value="#22e5ff">Middle</label>
+      <label class="cpick" title="Far colour"><input type="color" id="c2" value="#f6ff00">Far</label>
+      <button id="copyPal" class="nomidi" title="Copy the near, middle and far colours of the palette you're seeing into My colours">Take from current palette</button>
+    </div>
+  </div>
+  <div class="sec"><h4>Camera blend</h4>
+    <div class="row" title="Blend the camera's own picture into the colours">
+      <span class="lbl">Cam</span><input id="camMix" type="range" min="0" max="1" step="0.01" value="0" style="width:140px" title="0 = palette only, 1 = the camera's picture"><span class="val" id="camMixV"></span><button class="mod" data-p="camMix" title="Animate the camera blend">~</button>
+      <label class="lbl" title="Show the camera's picture in black and white"><input id="camBW" type="checkbox"> B&amp;W</label>
+      <label class="lbl" title="Use the camera's light and shadow to shade the palette, instead of mixing in its colours"><input id="camShade" type="checkbox"> Shade</label>
+    </div>
+    <div class="pv"><figure><canvas id="pvCam" width="160" height="120"></canvas>Camera</figure><figure><canvas id="pvMix" width="160" height="120"></canvas>Result (flat, inside Near–Far)</figure></div>
+  </div>
+  <div class="sec"><h4>Dots</h4>
+    <div class="row"><span class="lbl">Dot</span><input id="size" type="range" min="1" max="10" step="1" value="2" style="width:140px"><span class="val" id="sizeV" style="min-width:20px"></span><button class="mod" data-p="size" title="Animate Dot size">~</button><span class="help">Hard-edged square pixels, never smoothed.</span></div>
+  </div>
+  <div class="sec"><h4>Glyphs <span class="lbl">· G</span></h4>
+    <div class="row">
+      <button id="glyBtn" title="Turn active points into glyphs (G)">Aa Glyphs</button>
+      <select id="glySrc" title="What the points become">
+        <option value="letters">Letters</option><option value="digits">Numbers</option><option value="symbols">Symbols</option>
+        <option value="blocks">Blocks</option><option value="text">My text</option><option value="speech">Speech</option>
+      </select>
+      <input id="glyText" type="text" placeholder="type words…" maxlength="200" style="width:150px;display:none">
+    </div>
+    <div class="row">
+      <span class="lbl" title="How active a point must be to become a glyph. 0 = every point. Activity comes from Motion and Sound.">When</span><input id="glyThr" type="range" min="0" max="1" step="0.01" value="0.25" style="width:100px"><button class="mod" data-p="glyThr" title="Animate the glyph threshold">~</button>
+      <span class="lbl">Size</span><input id="glySize" type="range" min="4" max="40" step="1" value="12" style="width:100px"><button class="mod" data-p="glySize" title="Animate glyph size">~</button>
+    </div>
+    <span id="glyHeard" class="lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+  </div>
+</div>
+
+<!-- ============ Animation ============ -->
+<div class="panel wide" id="pAnim">
+  <div class="modHead"><b>Animation</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><h4>Tempo</h4>
+    <div class="row">
+      <span class="lbl">BPM</span><input id="bpm" type="range" min="40" max="200" step="1" value="120" style="width:140px"><span class="val" id="bpmV"></span>
+      <button id="tapBtn" title="Tap a few times in time with the music">Tap</button>
+      <label class="lbl" title="Lock every wave to the tempo: speeds become bars and beats, all in step"><input id="modSync" type="checkbox"> Sync to tempo</label>
+    </div>
+    <div class="row">
+      <span class="lbl" title="Speeds every free-running wave up or down together">Master speed</span><input id="modRate" type="range" min="0" max="1" step="0.01" value="0.5" style="width:140px"><span class="val" id="modRateV"></span>
+      <button id="modAlign" title="Start every wave from the top, together">Realign</button>
+      <button id="modAllOff" title="Stop every animation (the sliders keep their centre values)">All off</button>
+    </div>
+  </div>
+  <div class="sec"><h4>Every animatable setting</h4>
+    <div class="grid" id="amGrid"></div>
+    <div class="help">The setting's own slider is the centre; the wave swings around it by Amount. Sound, Bass and Highs follow the music (turn on Audio first).</div>
+  </div>
+</div>
+
+<!-- ============ Audio ============ -->
+<div class="panel" id="pAudio">
+  <div class="modHead"><b>Audio reactivity</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><h4>Input <span class="lbl">· S</span></h4>
+    <div class="row" title="Sound: frequencies pulse the cloud by depth — bass moves near points, treble moves far points">
+      <button id="sndBtn" title="React to sound from a microphone or audio input (S)">♪ Sound</button>
+      <select id="sndDev" style="display:none;max-width:220px" title="Audio input"></select>
+      <span id="sndMeter" style="width:60px;height:7px;border-radius:4px;background:#2a2a36;overflow:hidden;display:none"><span id="sndFill" style="display:block;height:100%;width:0;background:var(--react)"></span></span>
+    </div>
+    <canvas id="spec" width="288" height="56" title="Bass on the left, treble on the right"></canvas>
+  </div>
+  <div class="sec"><h4>Strength</h4>
+    <div class="row"><span class="lbl">Pulse</span><input id="sndAmt" type="range" min="0" max="2" step="0.05" value="1" style="width:160px" title="How strongly sound pulses the cloud"><span class="val" id="sndAmtV"></span><button class="mod" data-p="sndAmt" title="Animate sound strength">~</button></div>
+    <div class="help">Bass pushes the nearest points towards you, treble the farthest; loud parts also get brighter and bigger.</div>
+  </div>
+  <div class="sec"><h4>Settings that follow the music</h4>
+    <div class="grid" id="auGrid"></div>
+  </div>
+</div>
+
+<!-- ============ Motion ============ -->
+<div class="panel" id="pMotion">
+  <div class="modHead"><b>Motion</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><h4>Motion reactivity <span class="lbl">· V</span></h4>
+    <div class="row" title="Motion: moving things get bigger and more colourful">
+      <button id="motBtn" title="React to movement (V)">≈ Motion</button>
+      <input id="motAmt" type="range" min="0" max="2" step="0.05" value="1" style="width:120px" title="How strongly motion grows the dots"><button class="mod" data-p="motAmt" title="Animate motion strength">~</button>
+      <label class="lbl" title="Things that aren't moving fade to grey"><input id="stillMono" type="checkbox" checked> Still = mono</label>
+      <span class="bar6" style="width:60px" title="How much is moving"><i id="motFill" style="background:var(--react)"></i></span>
+    </div>
+  </div>
+  <div class="sec"><h4>Speed FX <span class="lbl">· X · the faster the virtual camera moves, the more abstract the cloud</span></h4>
+    <div class="row">
+      <button id="fxBtn" title="Camera-speed effects (X)">⇶ Speed FX</button>
+      <input id="fxAmt" type="range" min="0" max="2" step="0.05" value="1" style="width:120px" title="How strongly speed changes the cloud"><button class="mod" data-p="fxAmt" title="Animate Speed FX strength">~</button>
+      <span class="bar6" style="width:60px" title="Camera speed"><i id="fxFill"></i></span>
+    </div>
+    <div class="row">
+      <label class="lbl" title="Leave light trails while moving"><input id="fxTrails" type="checkbox" checked> Trails</label>
+      <label class="lbl" title="Fewer, bigger points while moving"><input id="fxCoarse" type="checkbox" checked> Bigger</label>
+      <label class="lbl" title="Cloud expands outwards while moving"><input id="fxExpand" type="checkbox"> Expand</label>
+      <label class="lbl" title="Cloud twists around while moving"><input id="fxTwist" type="checkbox" checked> Twist</label>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Moves ============ -->
+<div class="panel" id="pMoves">
+  <div class="modHead"><b>Moves</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><span class="lbl">Record a camera move (orbit, zoom, pan), then loop it while you play</span>
+    <div class="row">
+      <button id="moveRec" title="Record a camera move (M)">● Rec</button>
+      <button id="movePlay" title="Loop the recorded move (L)" disabled>▶ Loop</button>
+      <label class="lbl" title="Play forwards then backwards, so the loop has no jump"><input id="moveBounce" type="checkbox" checked> Bounce</label>
+      <label class="lbl" title="Spin the view slowly"><input id="spin" type="checkbox"> Rotate</label>
+      <span id="moveInfo" class="lbl"></span>
+    </div>
+    <div class="row"><span class="lbl">Speed</span><input id="moveSpeed" type="range" min="0.1" max="4" step="0.05" value="1" style="width:140px" title="How fast camera moves play"><span class="val" id="moveSpeedV" style="min-width:34px"></span><button class="mod" data-p="moveSpeed" title="Animate move speed (try Bass)">~</button></div>
+  </div>
+  <div class="sec"><span class="lbl">Recipes — click to preview on loop</span>
+    <div id="mvRecipes" class="seg wrap"></div>
+    <div class="grp"><span class="lbl" style="width:44px">Length</span><input id="mvDur" type="range" min="4" max="60" step="1" value="16" style="width:140px"><span class="val" id="mvDurV"></span></div>
+    <div class="grp"><span class="lbl" style="width:44px">Size</span><input id="mvSize" type="range" min="0.3" max="2" step="0.05" value="1" style="width:140px"><span class="val"></span>
+      <button id="mvSaveRecipe" title="Keep this recipe with these settings in your library">Save to library</button></div>
+  </div>
+  <div class="sec"><span class="lbl">Library — ▶ play on loop · ＋ add to sequence · double-click a name to rename</span>
+    <div id="mvLib"></div>
+    <div class="grp"><button id="mvExport" title="Save all your moves and the sequence to a file">Export…</button><button id="mvImport" title="Load moves from a file">Import…</button><input id="mvImportFile" type="file" accept=".json,application/json" hidden></div>
+  </div>
+  <div class="sec"><span class="lbl">Sequence — click a move to remove it</span>
+    <div id="mvSeq"></div>
+    <div class="row">
+      <select id="mvOrder" title="Which move comes next"><option value="order">In order</option><option value="random">Random</option><option value="shuffle">Shuffle</option></select>
+      <label class="lbl"><input id="mvEndless" type="checkbox" checked> Endless</label>
+      <label class="lbl" title="Start the sequence when someone steps into the Near–Far range"><input id="mvTrigger" type="checkbox"> Start when someone approaches</label>
+      <label class="lbl" title="When they have been gone for 3 seconds, glide back to the front view"><input id="mvHome" type="checkbox" checked> Go home when they leave</label>
+    </div>
+    <div class="grp"><button id="mvSeqPlay">▶ Play sequence</button><button id="mvSeqClear">Clear</button></div>
+  </div>
+</div>
+
+<!-- ============ States ============ -->
+<div class="panel" id="pStates">
+  <div class="modHead"><b>States</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><span class="lbl">A state is the whole look: colours, palette, sliders, effects and every ~ animation. Click a picture to morph to it.</span>
+    <div class="row"><input id="stName" type="text" placeholder="Name this look…" maxlength="40" style="flex:1"><button id="stSave" class="nomidi">Save current look</button></div>
+    <div id="stList"></div>
+  </div>
+  <div class="sec"><h4>Morph</h4>
+    <div class="row"><span class="lbl" style="width:52px">Time</span><input id="stMorph" type="range" min="0" max="30" step="0.1" value="4" style="width:160px"><span class="val" id="stMorphV"></span>
+      <select id="stCurve" title="How the morph moves"><option value="smooth">Smooth</option><option value="linear">Even</option></select></div>
+    <div class="help">Numbers glide, colours and palettes blend, switches flip half-way, and animations fade in and out.</div>
+  </div>
+  <div class="sec"><h4>A / B crossfader <span class="lbl">· map Mix to a MIDI fader</span></h4>
+    <div class="row"><span class="lbl">A</span><select id="stA" style="max-width:140px"></select><span class="lbl">B</span><select id="stB" style="max-width:140px"></select></div>
+    <div class="row"><span class="lbl" style="width:52px">Mix</span><input id="stMix" type="range" min="0" max="1" step="0.005" value="0" style="width:220px"><span class="val" id="stMixV"></span></div>
+  </div>
+  <div class="sec"><h4>Sequence <span class="lbl">· click a state to remove it</span></h4>
+    <div id="stSeq"></div>
+    <div class="row"><span class="lbl" style="width:52px" title="How long to stay on each state after the morph">Stay</span><input id="stStay" type="range" min="1" max="120" step="1" value="10" style="width:160px"><span class="val" id="stStayV"></span></div>
+    <div class="row">
+      <select id="stOrder" title="Which state comes next"><option value="order">In order</option><option value="random">Random</option><option value="shuffle">Shuffle</option></select>
+      <label class="lbl"><input id="stEndless" type="checkbox" checked> Endless</label>
+      <label class="lbl" title="Start when someone steps into the Near–Far range"><input id="stTrigger" type="checkbox"> Start when someone approaches</label>
+    </div>
+    <div class="row"><span class="lbl">When they leave</span><select id="stLeave" title="3 seconds after they've gone, morph to this state"></select></div>
+    <div class="row"><button id="stSeqPlay">▶ Play states</button><button id="stSeqClear" class="nomidi">Clear</button>
+      <span class="spacer"></span><button id="stExport" class="nomidi" title="Save all your states to a file">Export…</button><button id="stImport" class="nomidi" title="Load states from a file">Import…</button><input id="stImportFile" type="file" accept=".json,application/json" hidden></div>
+  </div>
+</div>
+
+<!-- ============ Export ============ -->
+<div class="panel" id="pAccrue">
+  <div class="modHead"><b>Accrue</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><span class="lbl">Keep the camera still. Nothing is erased: points pile up into a 3D trail of whatever moves, like a long exposure you can walk around.</span>
+    <div class="row">
+      <button id="accBtn" title="Start or stop keeping points (A)">◍ Accrue</button>
+      <button id="accClear" title="Throw the kept points away">Clear</button>
+      <button id="accPly" title="Save the kept points as a 3D point cloud (.ply)">Save .ply</button>
+      <span class="bar6" style="width:60px" title="How full the memory is"><i id="accFill"></i></span>
+      <span id="accInfo" class="lbl"></span>
+    </div>
+  </div>
+  <div class="sec"><h4>Presets</h4>
+    <div class="row"><div class="seg" id="accPreset"></div></div>
+  </div>
+  <div class="sec"><h4>What it keeps</h4>
+    <div class="row">
+      <div class="seg" id="accMode" title="Keep only what moves, or everything in Near–Far"><button data-v="moving">Movers</button><button data-v="all">Everything</button></div>
+      <label class="lbl" title="Show only the kept points, not the live picture"><input id="accHide" type="checkbox"> Hide live</label>
+    </div>
+    <div class="row" title="How much movement a point needs to be kept (Movers)"><span class="lbl">Threshold</span><input id="accThresh" type="range" min="0.05" max="0.9" step="0.05" style="width:110px"><span class="val" id="accThreshV"></span></div>
+    <div class="row" title="Keep a frame every N camera frames (1 = every frame, 30 = once a second)"><span class="lbl">Every</span><input id="accEvery" type="range" min="1" max="60" step="1" style="width:110px"><span class="val" id="accEveryV"></span></div>
+    <div class="row" title="Keep one point in every N×N block of pixels (1 = all of them)"><span class="lbl">Density</span><input id="accDensity" type="range" min="1" max="8" step="1" style="width:110px"><span class="val" id="accDensityV"></span></div>
+    <div class="row" title="How many points it remembers (thousands); when full, the oldest go first"><span class="lbl">Memory</span><input id="accMemory" type="range" min="100" max="4000" step="100" style="width:110px"><span class="val" id="accMemoryV"></span></div>
+    <div class="row" title="Seconds before a kept point fades out (0 = keep for ever)"><span class="lbl">Fade</span><input id="accFade" type="range" min="0" max="60" step="0.5" style="width:110px"><span class="val" id="accFadeV"></span></div>
+  </div>
+</div>
+
+<div class="panel" id="pPhone">
+  <div class="modHead"><b>iPhone</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><span class="lbl">The Astra stays put; the iPhone moves and adds what it sees to the same scene. Needs <b>Astra iPhone.command</b> running and Record3D streaming over USB.</span>
+    <div class="row"><span id="phStatus" class="lbl">Waiting for the iPhone bridge…</span></div>
+  </div>
+  <div class="sec"><h4>Line them up</h4>
+    <span class="lbl">Hold the iPhone on top of the Astra, pointing the same way, and press Align. Refine fixes it later from anywhere both see the same surfaces.</span>
+    <div class="row">
+      <button id="phAlign" title="Line the iPhone up with the Astra, starting from 'the phone is on the Astra'">Align</button>
+      <button id="phRefine" title="Improve the current alignment (both must see the same surfaces)">Refine</button>
+      <button id="phReset" title="Forget the alignment and the nudges">Reset</button>
+      <span id="phFit" class="lbl"></span>
+    </div>
+    <div class="row" title="Turn the iPhone's points about the vertical axis"><span class="lbl">Turn</span><input id="phYaw" type="range" min="-30" max="30" step="0.5" style="width:110px"><span class="val" id="phYawV"></span></div>
+    <div class="row" title="Move the iPhone's points left or right"><span class="lbl">Left · right</span><input id="phX" type="range" min="-50" max="50" step="0.5" style="width:110px"><span class="val" id="phXV"></span></div>
+    <div class="row" title="Move the iPhone's points down or up"><span class="lbl">Down · up</span><input id="phY" type="range" min="-50" max="50" step="0.5" style="width:110px"><span class="val" id="phYV"></span></div>
+    <div class="row" title="Move the iPhone's points nearer or farther"><span class="lbl">Near · far</span><input id="phZ" type="range" min="-50" max="50" step="0.5" style="width:110px"><span class="val" id="phZV"></span></div>
+  </div>
+  <div class="sec"><h4>Paint</h4>
+    <div class="row"><div class="seg" id="phPreset"></div></div>
+    <div class="row">
+      <button id="phLive" title="Show what the iPhone sees right now">Live</button>
+      <button id="phPaint" title="Keep what the iPhone sees, so walking around paints the scene (I)">◍ Paint</button>
+      <button id="phClear" title="Throw the painted points away">Clear</button>
+      <button id="phPly" title="Save the painted points, in the Astra's space, as a .ply">Save .ply</button>
+      <span class="bar6" style="width:60px" title="How full the paint memory is"><i id="phFill"></i></span>
+    </div>
+    <div class="row" title="Keep one iPhone frame in N"><span class="lbl">Every</span><input id="phEvery" type="range" min="1" max="30" step="1" style="width:110px"><span class="val" id="phEveryV"></span></div>
+    <div class="row" title="Keep one point in N of each frame"><span class="lbl">Density</span><input id="phDensity" type="range" min="1" max="12" step="1" style="width:110px"><span class="val" id="phDensityV"></span></div>
+    <div class="row" title="How many painted points it remembers (thousands); when full, the oldest go first"><span class="lbl">Memory</span><input id="phMemory" type="range" min="100" max="4000" step="100" style="width:110px"><span class="val" id="phMemoryV"></span></div>
+  </div>
+</div>
+
+<div class="panel" id="pExport">
+  <div class="modHead"><b>Export</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><h4>Frame and size <span class="lbl">· F cycles the frame</span></h4>
+    <div class="row">
+      <div class="seg" id="frame" title="Crop frame (F)">
+        <button data-v="screen" class="on">Screen</button><button data-v="16:9">16:9</button><button data-v="9:16">9:16</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="seg" id="quality" title="Recording resolution"><button data-v="hd" class="on">HD</button><button data-v="4k">4K</button></div>
+      <span id="outInfo"></span>
+    </div>
+  </div>
+  <div class="sec"><h4>Video <span class="lbl">· R records</span></h4>
+    <div class="row"><label class="lbl" title="Start recording when something enters the Near–Far range, stop 3 seconds after it leaves"><input id="auto" type="checkbox"> Auto-record when someone is in range</label></div>
+    <div class="help">Record is on the bar. Videos save to Downloads as MP4 at the size above; with Sound on, the audio goes in too.</div>
+  </div>
+  <div class="sec"><h4>3D points <span class="lbl">· .ply for Blender, TouchDesigner, Houdini…</span></h4>
+    <div class="row">
+      <button id="plySnap" title="Save this moment as a 3D point cloud (.ply)">PLY snapshot</button>
+      <button id="plySeq" title="Record a sequence of 3D point clouds (.zip of .ply, about 15 per second)">● PLY seq</button>
+      <span id="plyInfo" class="lbl"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Draw ============ -->
+<div class="panel" id="pDraw">
+  <div class="modHead"><b>Draw</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec"><span class="lbl">Pinch thumb and index finger in front of the Astra to draw in the air; open them to lift the pen. A reader moves over the ink and plays what it meets: higher is higher in pitch. <b>In the scene</b>, the ink hangs in 3D where your hand was: orbit round it. Hand tracking runs on this Mac (MediaPipe).</span>
+    <div class="row">
+      <button id="drawBtn" title="Draw on or off (D)">✎ Draw</button>
+      <div class="seg" id="drawPen" title="What holds the pen"><button data-v="pinch" class="on">Pinch</button><button data-v="mouse">Mouse</button></div>
+      <div class="seg" id="drawSpace" title="In the scene: the ink hangs in 3D where your hand was, and stays put when you orbit. On the screen: a flat layer over the view."><button data-v="scene" class="on">In the scene</button><button data-v="screen">On the screen</button></div>
+      <label class="lbl" title="On the screen: flip left and right, so the drawing moves the way your hand does when you face the screen"><input id="drawMirror" type="checkbox" checked> Mirror</label>
+      <span id="drawInfo" class="lbl"></span>
+    </div>
+  </div>
+  <div class="sec"><h4>Presets <span class="lbl">· | scan · ◔ clock hand · ≡ phasing heads · ∴ swarm</span></h4>
+    <div class="row"><div class="seg" id="drawPreset"></div></div>
+  </div>
+  <div class="sec"><h4>Ink</h4>
+    <div class="row">
+      <button id="drawSeed" title="A drawing to start from">Seed</button>
+      <button id="drawUndo" title="Take back the last stroke">Undo</button>
+      <button id="drawClear" title="Clear the drawing">Clear</button>
+      <span class="lbl">Lasts</span><div class="seg" id="drawInk" title="How long a stroke stays"><button data-v="0" class="on">Always</button><button data-v="30">30 s</button><button data-v="8">8 s</button></div>
+    </div>
+    <div class="row" title="How loud the drawing plays"><span class="lbl">Level</span><input id="drawLevel" type="range" min="0" max="1" step="0.01" value="0.7" style="width:110px"><span class="val" id="drawLevelV"></span></div>
+  </div>
+</div>
+
+<!-- ============ MIDI ============ -->
+<div class="panel" id="pMidi">
+  <div class="modHead"><b>MIDI</b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec">
+    <div class="row" title="Control the page from a MIDI controller (Chrome / Edge)">
+      <button id="midiBtn" title="Connect MIDI controllers">Connect MIDI</button>
+      <button id="learnBtn" title="Learn: click a control, then move a knob or press a key/pad" style="display:none">Learn</button>
+      <button id="clearMidi" title="Forget all MIDI mappings" style="display:none">Clear all</button>
+      <span id="midiInfo" class="lbl" style="min-width:60px"></span>
+    </div>
+    <div class="help">Press Learn, open any section, click a control, then move a knob or hit a pad. Knobs sweep sliders; pads press buttons, toggle boxes and morph to states.</div>
+  </div>
+  <div class="sec"><h4>Mappings</h4><div id="midiList"></div></div>
+</div>
+
+<!-- ============ Version and updates ============ -->
+<div class="panel" id="pAbout">
+  <div class="modHead"><b>Point Player <span id="upVer"></span></b><button class="pClose nomidi" title="Close (Esc)">✕</button></div>
+  <div class="sec">
+    <div id="upMsg"></div>
+    <ul id="upNews"></ul>
+    <div class="row">
+      <button id="upGo" class="nomidi" style="display:none">Update now</button>
+      <button id="upCheck" class="nomidi">Check now</button>
+      <span id="upWhen" class="lbl"></span>
+    </div>
+    <div class="help">The page checks GitHub for a newer version every 15 minutes while it's open. Updating keeps your settings, states, moves and MIDI mappings.</div>
+  </div>
+</div>
+
+<div id="modPop">
+  <div class="modHead"><b id="modTitle">Near</b><button id="modClose" class="nomidi" title="Close">✕</button></div>
+  <div class="seg wrap" id="modWave" style="max-width:300px">
+    <button data-v="off">Off</button>
+    <button data-v="sine">Sine</button>
+    <button data-v="tri">Tri</button>
+    <button data-v="saw">Saw</button>
+    <button data-v="random">Random</button>
+    <button data-v="steps">Steps</button>
+    <button data-v="sound" title="Follow the overall loudness (turn on ♪ Sound)">Sound</button>
+    <button data-v="bass" title="Follow the bass">Bass</button>
+    <button data-v="highs" title="Follow the treble">Highs</button>
+  </div>
+  <div class="grp"><span class="lbl" style="width:52px">Speed</span><input id="modSpeed" type="range" min="0" max="1" step="0.001" value="0.4" style="width:150px"><span class="val" id="modSpeedV"></span></div>
+  <div class="grp"><span class="lbl" style="width:52px">Amount</span><input id="modAmt" type="range" min="0" max="1" step="0.01" value="0.5" style="width:150px"><span class="val" id="modAmtV"></span></div>
+  <div class="lbl">The slider sets the centre; the wave moves around it. All of them: Animate.</div>
+</div>
+
+<script src="airdraw.js?v=20261209234757"></script>
+<script src="demo-figure.js?v=20261209234757"></script>
+<script src="phone-camera.js?v=20261209234757"></script>
+<canvas id="drawLayer" aria-hidden="true"></canvas>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import { createMoves } from "./moves.js";
+import { createStates } from "./states.js";
+import { plySnapshot, plyFromArrays, PlySequence } from "./cloudexport.js";
+import { createAccrue, ACCRUE_PRESETS } from "./accrue.js";
+
+// Astra colour camera field of view (radians); depth is registered to it.
+const HFOV = 1.0226, VFOV = 0.7966;
+const $ = id => document.getElementById(id);
+
+// Crop frames (width / height) and recording sizes (short side; long side capped).
+const FRAMES = { "screen": null, "16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1, "4:5": 4 / 5 };
+const QUALITY = { hd: { short: 1080, long: 1920, bps: 12e6 }, "4k": { short: 2160, long: 3840, bps: 45e6 } };
+let frameKey = "screen", quality = "hd";
+
+// No anti-aliasing: dots stay hard-edged squares (pixel-art look).
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.autoClear = false;            // we fade the old frame ourselves (trails)
+renderer.setClearColor(0x000000, 1);
+renderer.setPixelRatio(1);
+renderer.domElement.id = "view";
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// No scene background: each frame first lays a black veil over the last one.
+// A solid veil clears it; a see-through veil leaves trails.
+const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
+const fadeMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthTest: false, depthWrite: false });
+const fadeQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fadeMat); fadeQuad.position.z = -1; fadeScene.add(fadeQuad);
+function drawWithTrails(r, persist) {
+  fadeMat.opacity = 1 - persist;
+  r.render(fadeScene, fadeCam);
+  r.clearDepth();
+  r.render(scene, camera);
+}
+const camera = new THREE.PerspectiveCamera(60, 1, 0.01, 50);
+camera.position.set(0, 0, 0.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, -1.8);
+controls.enableDamping = true;
+controls.minDistance = 0.05;
+controls.maxDistance = 6;
+controls.update();
+const START_POS = camera.position.clone(), START_TARGET = controls.target.clone();
+
+// Zoom = distance from the virtual camera to the point it orbits around.
+// Small values fly you right into the cloud.
+function setZoom(dist) {
+  dist = Math.min(controls.maxDistance, Math.max(controls.minDistance, dist));
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, dist);
+  controls.update();
+}
+controls.addEventListener("change", () => {
+  const z = document.getElementById("zoom");
+  if (z && document.activeElement !== z) z.value = camera.position.distanceTo(controls.target).toFixed(2);
+});
+
+let geom = null, points = null, W = 0, H = 0, fx = 1, fy = 1;   // fx, fy: the camera's focal lengths
+// Accrue (accrue.js): a second cloud that keeps points instead of redrawing them.
+const accrue = createAccrue(THREE, scene);
+// Each point has its own size (psize, in screen pixels) so motion and sound can
+// grow individual dots. Sizes snap to whole pixels and dots are solid squares:
+// no smoothing, crisp pixel-art edges.
+// Glyphs: a 16×16 grid of characters drawn into a texture. A point with
+// glyph >= 0 is drawn as that character (hard edges, no smoothing), the rest
+// stay solid square dots.
+const atlasCanvas = document.createElement("canvas");
+atlasCanvas.width = atlasCanvas.height = 1024;
+const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+atlasTex.flipY = false; atlasTex.generateMipmaps = false;
+atlasTex.magFilter = atlasTex.minFilter = THREE.NearestFilter;
+const mat = new THREE.ShaderMaterial({
+  uniforms: { uScale: { value: 1 }, uAtlas: { value: atlasTex } },
+  vertexColors: true,
+  vertexShader: `
+    attribute float psize;
+    attribute float glyph;
+    varying vec3 vColor;
+    varying float vGlyph;
+    uniform float uScale;
+    void main() {
+      vColor = color;
+      vGlyph = glyph;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = max(1.0, floor(psize * uScale + 0.5));
+    }`,
+  fragmentShader: `
+    uniform sampler2D uAtlas;
+    varying vec3 vColor;
+    varying float vGlyph;
+    void main() {
+      if (vGlyph >= 0.0) {
+        vec2 cell = vec2(mod(vGlyph, 16.0), floor(vGlyph / 16.0));
+        if (texture2D(uAtlas, (cell + gl_PointCoord) / 16.0).a < 0.5) discard;   // crisp cut-out
+      }
+      gl_FragColor = linearToOutputTexel(vec4(vColor, 1.0));
+    }`,
+});
+
+// Per-pixel memory for motion detection.
+let prevDepth = null, motion = null;
+
+function setup(w, h) {
+  W = w; H = h;
+  fx = (w / 2) / Math.tan(HFOV / 2);
+  fy = (h / 2) / Math.tan(VFOV / 2);
+  if (points) { scene.remove(points); geom.dispose(); }
+  geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(w * h * 3), 3));
+  geom.setAttribute("color", new THREE.BufferAttribute(new Float32Array(w * h * 3), 3));
+  geom.setAttribute("psize", new THREE.BufferAttribute(new Float32Array(w * h).fill(2), 1));
+  geom.setAttribute("glyph", new THREE.BufferAttribute(new Float32Array(w * h).fill(-1), 1));
+  prevDepth = new Uint16Array(w * h);
+  motion = new Float32Array(w * h);
+  points = new THREE.Points(geom, mat);
+  points.frustumCulled = false;
+  scene.add(points);
+}
+
+// --- Layout: fit the chosen frame in the window ----------------------------------
+let viewW = 1, viewH = 1;
+function frameAspect() { return FRAMES[frameKey] ?? innerWidth / innerHeight; }
+function outputSize() {
+  const a = frameAspect(), q = QUALITY[quality];
+  let w, h;
+  if (a >= 1) { h = q.short; w = h * a; if (w > q.long) { w = q.long; h = w / a; } }
+  else { w = q.short; h = w / a; if (h > q.long) { h = q.long; w = h * a; } }
+  return [Math.round(w / 2) * 2, Math.round(h / 2) * 2]; // even sizes for the video encoder
+}
+function layout() {
+  const a = frameAspect();
+  let w = innerWidth, h = innerHeight;
+  if (w / h > a) w = h * a; else h = w / a;
+  viewW = Math.floor(w); viewH = Math.floor(h);
+  // Render at the display's real pixel density so the preview is as crisp as the recording.
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(viewW, viewH);
+  const c = renderer.domElement;
+  c.style.left = Math.floor((innerWidth - viewW) / 2) + "px";
+  c.style.top = Math.floor((innerHeight - viewH) / 2) + "px";
+  camera.aspect = a;
+  camera.updateProjectionMatrix();
+  const [ow, oh] = outputSize();
+  $("outInfo").textContent = `${ow}×${oh}`;
+  placePanels();
+}
+addEventListener("resize", layout);
+
+// --- Animation values (used everywhere, so defined early) ------------------
+const NBANDS = 48;
+const bands = new Float32Array(NBANDS), bandPeak = new Float32Array(NBANDS).fill(0.05);
+let audio = null, soundLevel = 0;
+const MOD_PARAMS = {
+  near: { label: "Near", range: 1500 },   // mm at 100%
+  far:  { label: "Far",  range: 3000 },
+  size: { label: "Dot",  range: 5 },      // pixels
+  zoom: { label: "Zoom", range: 1.2, mult: true },       // log-scale distance factor
+  moveSpeed: { label: "Move speed", range: 1.4, mult: true },
+  speed: { label: "Palette speed", range: 1.4, mult: true },
+  sndAmt: { label: "Sound strength", range: 1 },
+  motAmt: { label: "Motion strength", range: 1 },
+  camMix: { label: "Camera blend", range: 1 },
+  fxAmt: { label: "Speed FX", range: 1 },
+  glyThr: { label: "Glyph threshold", range: 0.5 },
+  glySize: { label: "Glyph size", range: 14 },
+};
+const WAVES = [["off", "Off"], ["sine", "∿ Sine"], ["tri", "⋀ Tri"], ["saw", "⟋ Saw"], ["random", "≈ Random"],
+               ["steps", "⊓ Steps"], ["sound", "♪ Sound"], ["bass", "◉ Bass"], ["highs", "✧ Highs"]];
+const SOUND_WAVES = new Set(["sound", "bass", "highs"]);
+const mods = {};
+for (const p in MOD_PARAMS) mods[p] = { wave: "off", speed: 0.4, amt: 0.5, seed: Math.random() * 1000 };
+try {
+  const saved = JSON.parse(localStorage.getItem("astraMods") || "null");
+  if (saved) for (const p in mods) if (saved[p]) Object.assign(mods[p], saved[p]);
+} catch (e) {}
+function saveMods() { try { localStorage.setItem("astraMods", JSON.stringify(mods)); } catch (e) {} }
+
+// Shared tempo: every wave can run free (each at its own speed, times the
+// master speed) or lock to the tempo, where speeds become bars and beats.
+const SYNC_DIVS = [[64, "16 bars"], [32, "8 bars"], [16, "4 bars"], [8, "2 bars"], [4, "1 bar"], [2, "1/2"], [1, "1/4"], [0.5, "1/8"], [0.25, "1/16"]];
+const tempo = { bpm: 120, sync: false, rate: 0.5, t0: performance.now() };
+try { Object.assign(tempo, JSON.parse(localStorage.getItem("astraTempo") || "{}"), { t0: performance.now() }); } catch (e) {}
+const saveTempo = () => { try { localStorage.setItem("astraTempo", JSON.stringify({ bpm: tempo.bpm, sync: tempo.sync, rate: tempo.rate })); } catch (e) {} };
+const rateMul = () => Math.pow(2, (tempo.rate - 0.5) * 4);          // 0.25× … 4×
+const syncDiv = s => SYNC_DIVS[Math.round(Math.min(1, Math.max(0, s)) * (SYNC_DIVS.length - 1))];
+const speedHz = s => 0.02 * Math.pow(200, s);  // slider 0..1 -> 0.02 .. 4 Hz
+const modHz = m => tempo.sync ? tempo.bpm / 60 / syncDiv(m.speed)[0] : speedHz(m.speed) * rateMul();
+function speedLabel(m) {
+  if (SOUND_WAVES.has(m.wave)) return "music";
+  if (tempo.sync) return syncDiv(m.speed)[1];
+  const hz = modHz(m);
+  return hz >= 1 ? hz.toFixed(1) + " Hz" : (1 / hz).toFixed(1) + " s";
+}
+// Free-running waves keep their own phase, advanced every frame, so changing a
+// speed never makes them jump.
+const modPh = {};
+for (const p in mods) modPh[p] = mods[p].seed;
+let lastModT = performance.now();
+function modTick(now) {
+  const dt = Math.min(0.25, Math.max(0, (now - lastModT) / 1000)); lastModT = now;
+  if (!tempo.sync) for (const p in mods) modPh[p] += dt * modHz(mods[p]);
+}
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function waveValue(p, now) {        // returns -1 .. 1
+  const m = mods[p];
+  const ph = tempo.sync ? (now - tempo.t0) / 1000 * modHz(m) : modPh[p];
+  const f = ph - Math.floor(ph), seed = Math.floor(m.seed);
+  switch (m.wave) {
+    case "sine": return Math.sin(ph * Math.PI * 2);
+    case "tri": return 1 - 4 * Math.abs(f - 0.5);
+    case "saw": return 2 * f - 1;
+    case "steps": return hash(Math.floor(ph) + seed) * 2 - 1;
+    case "random": {           // smooth random: glide between random points
+      const i = Math.floor(ph) + seed, a = hash(i), b = hash(i + 1), s = f * f * (3 - 2 * f);
+      return (a + (b - a) * s) * 2 - 1;
+    }
+    // Sound sources (need ♪ Sound on): 0..1, they only push upwards.
+    case "sound": return Math.min(1, soundLevel * 2.5);
+    case "bass": return Math.min(1, bandAvg(0, 10) * 1.6);
+    case "highs": return Math.min(1, bandAvg(30, NBANDS) * 1.6);
+    default: return 0;
+  }
+}
+const bandAvg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += bands[i]; return s / (b - a); };
+// While a state morphs, numbers glide in between slider steps: ov holds those
+// exact in-between values (the slider shows the nearest step).
+const ov = {};
+// The live value of a parameter right now (slider centre + wave).
+function live(p) {
+  const el = $(p), base = p in ov ? ov[p] : +el.value, m = mods[p];
+  if (!m || m.wave === "off") return base;
+  const w = waveValue(p, performance.now()) * m.amt;
+  if (MOD_PARAMS[p].mult) {
+    const v = base * Math.exp(w * MOD_PARAMS[p].range);
+    return p === "zoom" ? v : Math.min(+el.max * 2, Math.max(+el.min * 0.5, v));
+  }
+  return Math.min(+el.max, Math.max(+el.min, base + w * MOD_PARAMS[p].range));
+}
+function liveNearFar() {
+  const n = live("near"); let f = live("far");
+  if (f < n + 50) f = n + 50;
+  return [n, f];
+}
+
+
+// --- UI ------------------------------------------------------------------
+function segment(id, onPick) {
+  $(id).onclick = e => {
+    const v = e.target.dataset.v;
+    if (!v || e.target.disabled) return;
+    for (const b of $(id).children) b.classList.toggle("on", b === e.target);
+    onPick(v);
+  };
+}
+function segShow(id, v) { for (const b of $(id).children) b.classList.toggle("on", b.dataset.v === v); }
+let colorMode = "depth";
+segment("colorMode", v => { colorMode = v; lutBlend = null; refreshLUT(performance.now() / 1000); savePrefs(); });
+segment("frame", v => { frameKey = v; layout(); });
+segment("quality", v => { quality = v; layout(); });
+function pick(id, v) { [...$(id).children].find(b => b.dataset.v === v)?.click(); }
+
+const fmt = mm => (mm / 1000).toFixed(2) + " m";
+function syncUI() {
+  if (+$("far").value <= +$("near").value) $("far").value = +$("near").value + 50;
+  $("nearV").textContent = fmt(live("near"));
+  $("farV").textContent = fmt(live("far"));
+  $("sizeV").textContent = $("size").value;
+  $("camMixV").textContent = Math.round(+$("camMix").value * 100) + "%";
+  $("sndAmtV").textContent = (+$("sndAmt").value).toFixed(2);
+}
+for (const id of ["near", "far", "size", "camMix", "sndAmt"]) $(id).addEventListener("input", syncUI);
+$("zoom").oninput = () => setZoom(+$("zoom").value);
+function resetView() {
+  moves.stop();
+  camera.position.copy(START_POS); controls.target.copy(START_TARGET); controls.update();
+}
+$("resetView").onclick = resetView;
+
+// --- Section panels ----------------------------------------------------------
+// The bar keeps the essentials; each section opens as its own panel above it.
+let openPanel = null;
+function placePanels() {
+  const b = $("bar").getBoundingClientRect().top;
+  document.querySelectorAll(".panel").forEach(p => {
+    p.style.bottom = (innerHeight - b + 8) + "px";
+    p.style.maxHeight = Math.max(160, b - 84) + "px";   // clear of the duck-rabbit and the namemark at the top
+  });
+}
+function showPanel(id) {
+  if (openPanel) { $(openPanel).classList.remove("open"); document.querySelector(`.tab[data-panel="${openPanel}"]`)?.classList.remove("open"); }
+  openPanel = id && id !== openPanel ? id : null;
+  if (openPanel) {
+    $(openPanel).classList.add("open");
+    document.querySelector(`.tab[data-panel="${openPanel}"]`)?.classList.add("open");
+    placePanels();
+    if (openPanel === "pLook") drawSwatches(true);
+    if (openPanel === "pAnim" || openPanel === "pAudio") syncModUI();
+  }
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showPanel(t.dataset.panel)));
+document.querySelectorAll(".pClose").forEach(b => b.onclick = () => showPanel(null));
+
+// --- Camera moves (see moves.js): recipes, recorded moves, library, sequences --
+const moves = createMoves({
+  THREE, camera, controls, START_POS, START_TARGET, $, toast,
+  speed: () => live("moveSpeed"),
+  onStart: () => { $("spin").checked = false; },
+});
+$("moveSpeed").addEventListener("input", () => { $("moveSpeedV").textContent = (+$("moveSpeed").value).toFixed(2) + "×"; });
+$("moveSpeedV").textContent = (+$("moveSpeed").value).toFixed(2) + "×";
+
+function setBarHidden(hidden) {
+  $("bar").classList.toggle("hidden", hidden);
+  document.body.classList.toggle("barHidden", hidden);
+  $("showBar").style.display = hidden ? "block" : "none";
+}
+$("hide").onclick = () => setBarHidden(true);
+$("showBar").onclick = () => setBarHidden(false);
+
+function toast(msg) {
+  $("toast").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => $("toast").classList.remove("show"), 2800);
+}
+
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.tagName === "INPUT" && e.target.type === "text") return;   // typing words, not shortcuts
+  const k = e.key.toLowerCase();
+  if (e.target.type === "range" && e.key.startsWith("Arrow")) return;
+  const dist = camera.position.distanceTo(controls.target);
+  if (k === "escape") { if (modOpen) closeMod(); else if (learning) setLearning(false); else showPanel(null); }
+  else if (k === "+" || k === "=" || k === "arrowup") { setZoom(dist * 0.9); e.preventDefault(); }
+  else if (k === "-" || k === "_" || k === "arrowdown") { setZoom(dist / 0.9); e.preventDefault(); }
+  else if (k === "0") resetView();
+  else if (k === "s") audio ? stopSound() : startSound();
+  else if (k === "v") $("motBtn").click();
+  else if (k === "x") $("fxBtn").click();
+  else if (k === "a") $("accBtn").click();
+  else if (k === "d") $("drawBtn").click();
+  else if (k === "i") $("phPaint").click();
+  else if (k === "g") $("glyBtn").click();
+  else if (k === "m") moves.toggleRec();
+  else if (k === "l") moves.toggleLoop();
+  else if (k === "o") $("movesBtn").click();
+  else if (k === "r") toggleRecording();
+  else if (k === "h") setBarHidden(!$("bar").classList.contains("hidden"));
+  else if (k === "p") {
+    const opts = [...$("palette").options].map(o => o.value);
+    applyPalette(opts[(opts.indexOf(palette) + 1) % opts.length]);
+  }
+  else if (k === "c") pick("colorMode", { camera: "depth", depth: "mono", mono: "camera" }[colorMode]);
+  else if (k === "f" && !recorder) {
+    const keys = Object.keys(FRAMES);
+    pick("frame", keys[(keys.indexOf(frameKey) + 1) % keys.length]);
+  }
+});
+
+// --- Depth palettes ------------------------------------------------------------
+// Every palette is turned into a 256-colour lookup table (near = 0 … far = 255).
+// Animated palettes rebuild the table each frame using the clock.
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const GRADIENTS = {
+  thermal: ["#ff3000", "#ffc800", "#20d0a0", "#2050ff"],
+  viridis: ["#fde725", "#5ec962", "#21918c", "#3b528b", "#440154"],
+  ocean:   ["#e0fbff", "#30c0e0", "#0060a0", "#001040"],
+  sunset:  ["#ffe08a", "#ff7a45", "#d6246e", "#4a1070"],
+  ice:     ["#ffffff", "#a8d8ff", "#3a6ea8", "#101830"],
+};
+const BANDS = {
+  neon: ["#ff2bd6", "#22e5ff", "#f6ff00"],
+  pop:  ["#ff1f1f", "#1f5bff", "#ffe600"],
+  acid: ["#a6ff00", "#ff00a0", "#00ffd0"],
+};
+const ANIMATED = new Set(["rainbow", "scan", "bandflow", "breathe"]);
+const CUSTOM = new Set(["customGradient", "customBands", "bandflow"]);
+const LUT = new Float32Array(256 * 3);
+const userColors = () => ["c0", "c1", "c2"].map(id => hex($(id).value));
+
+function gradientAt(stops, t, out, i) {
+  t = Math.min(1, Math.max(0, t));
+  const x = t * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(x)), f = x - k;
+  for (let c = 0; c < 3; c++) out[i + c] = stops[k][c] + (stops[k + 1][c] - stops[k][c]) * f;
+}
+function hsl(h, s, l, out, i) {
+  const a = s * Math.min(l, 1 - l);
+  for (let c = 0, n = [0, 8, 4]; c < 3; c++) {
+    const k = (n[c] + h * 12) % 12;
+    out[i + c] = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  }
+}
+const frac = x => x - Math.floor(x);
+
+function buildLUT(name, time, out = LUT) {
+  const sp = live("speed");
+  const thermal = GRADIENTS.thermal.map(hex);
+  const grad = GRADIENTS[name] ? GRADIENTS[name].map(hex) : null;
+  const user = userColors();
+  for (let j = 0; j < 256; j++) {
+    const t = j / 255, i = j * 3;
+    if (grad) gradientAt(grad, t, out, i);
+    else if (name === "customGradient") gradientAt(user, t, out, i);
+    else if (BANDS[name] || name === "customBands") {
+      const cols = BANDS[name] ? BANDS[name].map(hex) : user;
+      const b = cols[Math.min(2, Math.floor(t * 3))];
+      out[i] = b[0]; out[i + 1] = b[1]; out[i + 2] = b[2];
+    } else if (name === "rainbow") {
+      hsl(frac(t * 1.2 - time * sp * 0.25), 1, 0.55, out, i);
+    } else if (name === "scan") {
+      gradientAt(thermal, t, out, i);
+      const line = frac(t * 8 - time * sp) < 0.14;
+      for (let c = 0; c < 3; c++) out[i + c] = line ? Math.min(1, out[i + c] * 0.4 + 0.75) : out[i + c] * 0.18;
+    } else if (name === "bandflow") {
+      const b = user[Math.floor(frac(t * 1.5 - time * sp * 0.3) * 3)];
+      out[i] = b[0]; out[i + 1] = b[1]; out[i + 2] = b[2];
+    } else if (name === "breathe") {
+      const s = Math.sin(time * sp * 2);
+      gradientAt(thermal, t + s * 0.25, out, i);
+      const g = 0.75 + 0.25 * s;
+      for (let c = 0; c < 3; c++) out[i + c] *= g;
+    }
+  }
+}
+// The colour table actually used for drawing. Mono is a grey ramp; Camera
+// mode still has the palette underneath (the camera picture is mixed over it),
+// which lets a state morph fade smoothly between any colour mode and palette.
+const LUT_A = new Float32Array(768), LUT_B = new Float32Array(768), LUT_S = new Float32Array(768);
+let lutBlend = null;   // { mode, pal, k }: fading from that mode/palette into the current one
+function lutFor(mode, pal, time, out) {
+  if (mode === "mono") { for (let j = 0; j < 256; j++) out[j * 3] = out[j * 3 + 1] = out[j * 3 + 2] = 1 - 0.7 * j / 255; }
+  else buildLUT(pal, time, out);
+}
+function refreshLUT(time) {
+  if (lutBlend) {
+    lutFor(lutBlend.mode, lutBlend.pal, time, LUT_A); lutFor(colorMode, palette, time, LUT_B);
+    const k = lutBlend.k;
+    for (let i = 0; i < 768; i++) LUT[i] = LUT_A[i] + (LUT_B[i] - LUT_A[i]) * k;
+  } else lutFor(colorMode, palette, time, LUT);
+}
+const lutMoves = () => (colorMode !== "mono" && ANIMATED.has(palette)) || (lutBlend && ANIMATED.has(lutBlend.pal));
+function camWeight() {
+  const b = colorMode === "camera" ? 1 : 0;
+  if (!lutBlend) return b;
+  return (lutBlend.mode === "camera" ? 1 : 0) * (1 - lutBlend.k) + b * lutBlend.k;
+}
+
+let palette = "thermal";
+function applyPalette(name, { switchToDepth = true } = {}) {
+  palette = name;
+  $("palette").value = name;
+  lutBlend = null;
+  $("speedGrp").style.display = ANIMATED.has(name) ? "flex" : "none";
+  if (switchToDepth && colorMode !== "depth") pick("colorMode", "depth");
+  refreshLUT(performance.now() / 1000);
+  markSwatches();
+  savePrefs();
+}
+$("palette").onchange = () => applyPalette($("palette").value);
+for (const id of ["c0", "c1", "c2", "speed"]) $(id).addEventListener("input", () => { applyPalette(palette, { switchToDepth: false }); drawSwatches(true); });
+
+// Palette swatches: every palette drawn as its own strip of colour, built from
+// the (hidden) palette menu so the P key and MIDI keep using that menu.
+function buildSwatches() {
+  for (const g of $("palette").querySelectorAll("optgroup")) {
+    $(g.dataset.box).innerHTML = [...g.children].map(o =>
+      `<button class="sw" data-v="${o.value}" title="${o.textContent}"><canvas width="128" height="1"></canvas><span>${o.textContent}</span></button>`).join("");
+    $(g.dataset.box).onclick = e => { const b = e.target.closest(".sw"); if (b) applyPalette(b.dataset.v); };
+  }
+}
+function paintStrip(canvas, lut) {
+  const c = canvas.getContext("2d"), w = canvas.width, img = c.createImageData(w, 1);
+  for (let x = 0; x < w; x++) {
+    const j = Math.round(x / (w - 1) * 255) * 3, o = x * 4;
+    img.data[o] = lut[j] * 255; img.data[o + 1] = lut[j + 1] * 255; img.data[o + 2] = lut[j + 2] * 255; img.data[o + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+}
+function drawSwatches(all) {   // all = also the still ones (they only change with My colours)
+  const time = performance.now() / 1000;
+  document.querySelectorAll("#pLook .sw").forEach(b => {
+    if (!all && !ANIMATED.has(b.dataset.v)) return;
+    buildLUT(b.dataset.v, time, LUT_S); paintStrip(b.firstElementChild, LUT_S);
+  });
+  paintStrip($("palNow"), LUT);
+}
+function markSwatches() { document.querySelectorAll("#pLook .sw").forEach(b => b.classList.toggle("on", b.dataset.v === palette && colorMode !== "camera")); }
+buildSwatches();
+$("copyPal").onclick = () => {
+  const toHex = j => "#" + [0, 1, 2].map(c => Math.round(Math.min(1, Math.max(0, LUT[j * 3 + c])) * 255).toString(16).padStart(2, "0")).join("");
+  $("c0").value = toHex(0); $("c1").value = toHex(128); $("c2").value = toHex(255);
+  applyPalette(palette, { switchToDepth: false }); drawSwatches(true);
+  toast("Copied into My colours — pick My gradient, My bands or Band flow to use them");
+};
+
+// Remember palette choices in this browser (optional; works without it).
+function savePrefs() {
+  try {
+    localStorage.setItem("astraPalette", JSON.stringify({
+      palette, c: ["c0", "c1", "c2"].map(id => $(id).value), speed: $("speed").value }));
+  } catch (e) {}
+}
+try {
+  const p = JSON.parse(localStorage.getItem("astraPalette") || "null");
+  if (p) {
+    ["c0", "c1", "c2"].forEach((id, k) => { if (p.c?.[k]) $(id).value = p.c[k]; });
+    if (p.speed) $("speed").value = p.speed;
+    if (p.palette && $("palette").querySelector(`option[value="${p.palette}"]`)) palette = p.palette;
+  }
+} catch (e) {}
+applyPalette(palette, { switchToDepth: false });
+
+// One pixel's colour before motion and sound: the palette (or grey ramp) at
+// depth t, the camera blend or shade, then the camera picture itself in
+// Camera mode. Used for the cloud and for the small preview.
+const P = { camMix: 0, camShade: false, wCam: 0 };
+function baseColor(t, cr, cg, cb, cl, out) {
+  const j = Math.min(255, Math.max(0, (t * 255) | 0)) * 3;
+  let r = LUT[j], g = LUT[j + 1], b = LUT[j + 2];
+  const m = P.camMix;
+  if (m) {
+    if (P.camShade) {   // palette lit by the camera's light and shadow
+      const k = 1 - m + m * Math.min(1.6, 0.1 + cl * 1.8);
+      r *= k; g *= k; b *= k;
+    } else {            // cross-fade towards the camera's picture
+      r += (cr - r) * m; g += (cg - g) * m; b += (cb - b) * m;
+    }
+  }
+  const w = P.wCam;
+  if (w) { r += (cr - r) * w; g += (cg - g) * w; b += (cb - b) * w; }
+  out[0] = r; out[1] = g; out[2] = b;
+}
+
+// --- Recording ------------------------------------------------------------------
+// A second, off-screen renderer draws the same scene at the full output size
+// (e.g. 3840×2160), so recordings are true HD/4K, not an upscaled screen grab.
+let recorder = null, recRenderer = null, chunks = [], recStart = 0, recMime = "", recExt = "webm", recSize = [0, 0];
+function pickFormat(withAudio) {
+  const options = withAudio ? [
+    ["video/mp4;codecs=avc1.640033,mp4a.40.2", "mp4"], ["video/mp4;codecs=avc1.640033,opus", "mp4"],
+    ["video/mp4", "mp4"], ["video/webm;codecs=vp9,opus", "webm"], ["video/webm", "webm"],
+  ] : [
+    ["video/mp4;codecs=avc1.640033", "mp4"], ["video/mp4", "mp4"],
+    ["video/webm;codecs=vp9", "webm"], ["video/webm", "webm"],
+  ];
+  for (const [m, ext] of options) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return [m, ext];
+  return [null, null];
+}
+function lockOutputControls(locked) {
+  for (const id of ["frame", "quality"]) for (const b of $(id).children) b.disabled = locked;
+}
+function startRecording(reason) {
+  if (recorder) return;
+  // With Sound on, the audio input is recorded into the video too.
+  const audioTrack = audio?.stream.getAudioTracks()[0];
+  const [mime, ext] = pickFormat(!!audioTrack);
+  if (!mime) { toast("This browser can't record video. Try Chrome or Safari."); return; }
+  recMime = mime; recExt = ext; chunks = [];
+  recSize = outputSize();
+  recRenderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+  recRenderer.autoClear = false;
+  recRenderer.setPixelRatio(1);
+  recRenderer.setSize(recSize[0], recSize[1], false);
+  recRenderer.domElement.id = "recCanvas";
+  document.body.appendChild(recRenderer.domElement);
+  const stream = recRenderer.domElement.captureStream(30);
+  if (audioTrack) stream.addTrack(audioTrack);
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: QUALITY[quality].bps,
+                                         audioBitsPerSecond: 256_000 });
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = saveRecording;
+  recorder.start(1000);
+  recStart = performance.now();
+  lockOutputControls(true);
+  $("rec").classList.add("on"); $("rec").textContent = "Stop";
+  toast(`${reason || "Recording"} · ${recSize[0]}×${recSize[1]}`);
+}
+function stopRecording() {
+  if (!recorder) return;
+  recorder.stop();
+  recorder = null;
+  lockOutputControls(false);
+  $("rec").classList.remove("on"); $("rec").textContent = "Record";
+  $("recTime").textContent = "";
+}
+function toggleRecording() { recorder ? stopRecording() : startRecording(); }
+$("rec").onclick = toggleRecording;
+
+function saveRecording() {
+  const blob = new Blob(chunks, { type: recMime.split(";")[0] });
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const frameName = frameKey === "screen" ? "screen" : frameKey.replace(":", "x");
+  const name = `astra-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${frameName}-${recSize[0]}x${recSize[1]}.${recExt}`;
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
+  if (recRenderer) { recRenderer.domElement.remove(); recRenderer.dispose(); recRenderer = null; }
+  toast(`Saved ${name} to your Downloads folder`);
+}
+
+// Auto-record: start when something is in range, stop 3 s after it leaves.
+let autoRecording = false, lastPresent = 0;
+function autoRecord(present) {
+  const now = performance.now();
+  if (present) lastPresent = now;
+  if (!$("auto").checked) return;
+  if (present && !recorder) { startRecording("Something entered the range — recording"); autoRecording = true; }
+  else if (!present && recorder && autoRecording && now - lastPresent > 3000) { stopRecording(); autoRecording = false; }
+}
+$("auto").onchange = () => { if (!$("auto").checked && autoRecording) { stopRecording(); autoRecording = false; } };
+
+// --- Modulation: animate sliders with a wave (like Mosh) ----------------------
+// Each parameter has its own wave, speed and amount. The slider is the centre
+// value; the wave swings around it. The ~ pop-up edits one parameter; the
+// Animate panel shows them all, with a shared tempo.
+let modOpen = null;
+function openMod(p, btn) {
+  modOpen = p;
+  const pop = $("modPop");
+  $("modTitle").textContent = "Animate " + MOD_PARAMS[p].label;
+  syncModPop();
+  document.querySelectorAll("button.mod").forEach(b => b.classList.toggle("open", b === btn));
+  pop.style.display = "flex";
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + "px";
+  pop.style.bottom = (innerHeight - r.top + 8) + "px";
+}
+function closeMod() {
+  modOpen = null; $("modPop").style.display = "none";
+  document.querySelectorAll("button.mod").forEach(b => b.classList.remove("open"));
+}
+function syncModPop() {
+  if (!modOpen) return;
+  const m = mods[modOpen];
+  for (const b of $("modWave").children) b.classList.toggle("on", b.dataset.v === m.wave);
+  $("modSpeed").value = m.speed; $("modAmt").value = m.amt;
+  $("modSpeedV").textContent = speedLabel(m);
+  $("modAmtV").textContent = Math.round(m.amt * 100) + "%";
+}
+const WAVE_SYM = { off: "~", sine: "∿", tri: "⋀", saw: "⟋", random: "≈", steps: "⊓", sound: "♪", bass: "◉", highs: "✧" };
+// Every control that shows a ~ setting is redrawn from `mods` here.
+function syncModUI() {
+  document.querySelectorAll("button.mod").forEach(b => {
+    const w = mods[b.dataset.p].wave;
+    b.textContent = WAVE_SYM[w]; b.classList.toggle("on", w !== "off");
+  });
+  syncModPop();
+  for (const p in MOD_PARAMS) {
+    const m = mods[p], on = m.wave !== "off";
+    const w = $("am_wave_" + p); if (!w) continue;
+    if (document.activeElement !== w) w.value = m.wave;
+    if (document.activeElement !== $("am_spd_" + p)) $("am_spd_" + p).value = m.speed;
+    if (document.activeElement !== $("am_amt_" + p)) $("am_amt_" + p).value = m.amt;
+    $("am_spdV_" + p).textContent = speedLabel(m);
+    $("am_amtV_" + p).textContent = Math.round(m.amt * 100) + "%";
+    $("am_name_" + p).classList.toggle("on", on);
+    segShow("au_" + p, SOUND_WAVES.has(m.wave) ? m.wave : m.wave === "off" ? "off" : "");
+    if (document.activeElement !== $("au_amt_" + p)) $("au_amt_" + p).value = m.amt;
+    $("au_amtV_" + p).textContent = Math.round(m.amt * 100) + "%";
+  }
+}
+function setMod(p, field, v) {
+  mods[p][field] = v;
+  syncModUI(); saveMods();
+}
+document.querySelectorAll("button.mod").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  modOpen === b.dataset.p ? closeMod() : openMod(b.dataset.p, b);
+});
+$("modClose").onclick = closeMod;
+$("modWave").onclick = e => {
+  const v = e.target.dataset.v; if (!v || !modOpen) return;
+  setMod(modOpen, "wave", v);
+};
+$("modSpeed").oninput = () => { if (modOpen) setMod(modOpen, "speed", +$("modSpeed").value); };
+$("modAmt").oninput = () => { if (modOpen) setMod(modOpen, "amt", +$("modAmt").value); };
+addEventListener("pointerdown", e => { if (modOpen && !$("modPop").contains(e.target) && !e.target.classList.contains("mod")) closeMod(); });
+
+// Animate panel: one row per animatable setting.
+function buildModPanels() {
+  const waveOpts = WAVES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  let am = `<span class="lbl">Setting</span><span class="lbl">Now</span><span class="lbl">Wave</span><span class="lbl">Speed</span><span class="lbl">Amount</span>`;
+  let au = "";
+  for (const [p, d] of Object.entries(MOD_PARAMS)) {
+    am += `<span class="gName" id="am_name_${p}">${d.label}</span>
+      <span class="bar6" title="Where ${d.label} is right now"><i id="am_lv_${p}"></i></span>
+      <select id="am_wave_${p}" data-name="${d.label} wave">${waveOpts}</select>
+      <span class="cell"><input type="range" id="am_spd_${p}" data-name="${d.label} wave speed" min="0" max="1" step="0.001"><span class="val" id="am_spdV_${p}"></span></span>
+      <span class="cell"><input type="range" id="am_amt_${p}" data-name="${d.label} wave amount" min="0" max="1" step="0.01"><span class="val" id="am_amtV_${p}"></span></span>`;
+    au += `<span class="gName">${d.label}</span>
+      <div class="seg" id="au_${p}" data-name="${d.label} follows"><button data-v="off" title="Doesn't follow the music">—</button><button data-v="sound" title="Follow the overall loudness">Sound</button><button data-v="bass" title="Follow the bass">Bass</button><button data-v="highs" title="Follow the treble">Highs</button></div>
+      <span class="cell"><input type="range" id="au_amt_${p}" data-name="${d.label} amount" min="0" max="1" step="0.01" title="How far the music pushes it"><span class="val" id="au_amtV_${p}"></span></span>`;
+  }
+  $("amGrid").innerHTML = am;
+  $("auGrid").innerHTML = au;
+  const onEdit = e => {
+    const m = e.target.id.match(/^(am|au)_(wave|spd|amt)_(\w+)$/); if (!m) return;
+    const [, , f, p] = m;
+    setMod(p, f === "wave" ? "wave" : f === "spd" ? "speed" : "amt", f === "wave" ? e.target.value : +e.target.value);
+  };
+  $("amGrid").addEventListener("input", onEdit); $("amGrid").addEventListener("change", onEdit);
+  $("auGrid").addEventListener("input", onEdit);
+  $("auGrid").addEventListener("click", e => {
+    const v = e.target.dataset.v, seg = e.target.parentElement; if (!v || !seg?.id?.startsWith("au_")) return;
+    const p = seg.id.slice(3);
+    setMod(p, "wave", v !== "off" && mods[p].wave === v ? "off" : v);
+    if (v !== "off" && !audio) toast("Turn on ♪ Sound so it can follow the music");
+  });
+}
+buildModPanels();
+function syncTempoUI() {
+  $("bpm").value = tempo.bpm; $("bpmV").textContent = Math.round(tempo.bpm);
+  $("modSync").checked = tempo.sync;
+  $("modRate").value = tempo.rate; $("modRateV").textContent = rateMul().toFixed(2) + "×";
+  $("modRate").disabled = tempo.sync;
+}
+$("bpm").oninput = () => { tempo.bpm = +$("bpm").value; syncTempoUI(); syncModUI(); saveTempo(); };
+$("modSync").onchange = () => { tempo.sync = $("modSync").checked; tempo.t0 = performance.now(); syncTempoUI(); syncModUI(); saveTempo(); };
+$("modRate").oninput = () => { tempo.rate = +$("modRate").value; syncTempoUI(); syncModUI(); saveTempo(); };
+$("modAlign").onclick = () => { tempo.t0 = performance.now(); for (const p in modPh) modPh[p] = 0; toast("All waves start together from now"); };
+$("modAllOff").onclick = () => { for (const p in mods) mods[p].wave = "off"; syncModUI(); saveMods(); };
+let taps = [];
+$("tapBtn").onclick = () => {
+  const now = performance.now();
+  if (taps.length && now - taps.at(-1) > 2000) taps = [];
+  taps.push(now); taps = taps.slice(-6);
+  tempo.t0 = now;                       // the beat lands where you tap
+  if (taps.length >= 2) {
+    tempo.bpm = Math.round(Math.min(200, Math.max(40, 60000 * (taps.length - 1) / (now - taps[0]))));
+    syncTempoUI(); syncModUI(); saveTempo();
+  }
+};
+syncTempoUI();
+syncModUI();
+
+// --- MIDI ----------------------------------------------------------------------
+// MIDI Learn: press Learn, click any control, then move a knob/fader or hit a
+// key/pad. Knobs (CC) set sliders across their full range; keys/pads (notes)
+// and buttons-on-controllers press buttons, toggle checkboxes and step menus.
+// Mappings are remembered in this browser. Controls keep the same ids as in
+// the earlier one-bar layout, so old mappings still work.
+let midiAccess = null, learning = false, learnTarget = null;
+let midiMap = {};   // "cc:ch:num" / "note:ch:num" -> target descriptor
+const lastCC = {};  // for CC buttons: act on the rising edge only
+const sameCC = {}; // how many times in a row a CC sent the same value
+try { midiMap = JSON.parse(localStorage.getItem("astraMidi") || "{}"); } catch (e) {}
+// Endless knobs (encoders) send "one step up / one step down" instead of a
+// position. Each CC is checked as it arrives; what's found is remembered per
+// knob and can be changed in the Mappings list. Modes: "sb" signed bit
+// (1 = +1, 65 = -1), "off" offset 64 (65 = +1, 63 = -1), "tc" two's
+// complement (1 = +1, 127 = -1).
+let midiEnc = {};
+try { midiEnc = JSON.parse(localStorage.getItem("astraMidiEnc") || "{}"); } catch (e) {}
+const saveEnc = () => { try { localStorage.setItem("astraMidiEnc", JSON.stringify(midiEnc)); } catch (e) {} };
+const relVal = v => (v >= 1 && v <= 15) || (v >= 57 && v <= 79 && v !== 64) || v >= 113;
+function encStep(key, v) {
+  const e = midiEnc[key];
+  if (e.auto) {   // refine the guess as more values come in
+    const m = v >= 113 ? "tc" : (v >= 57 && v <= 63) ? "off" : null;
+    if (m && e.mode !== m) { e.mode = m; saveEnc(); }
+  }
+  return e.mode === "off" ? v - 64 : e.mode === "tc" ? (v < 64 ? v : v - 128) : (v < 64 ? v : -(v - 64));
+}
+// A controller plugged in by USB and Bluetooth at once (or with a second
+// "private" port) delivers every message several times. Keep one copy.
+const midiSeen = new Map();
+function duplicate(data, src) {
+  if (!src) return false;
+  const k = data.join(","), now = performance.now(), m = midiSeen.get(k);
+  if (m && m.src !== src && now - m.t < 80) return true;
+  midiSeen.set(k, { src, t: now });
+  if (midiSeen.size > 500) midiSeen.clear();
+  return false;
+}
+const saveMidi = () => { try { localStorage.setItem("astraMidi", JSON.stringify(midiMap)); } catch (e) {} };
+
+// What can be learned: sliders, buttons, checkboxes and menus on the bar and in
+// the panels (not the section tabs, close buttons or the MIDI buttons themselves).
+const MIDI_KINDS = "input[type=range], input[type=checkbox], button, select";
+function isMidiable(el) {
+  return !!el && el.matches(MIDI_KINDS) && !!el.closest("#bar, .panel, #modPop")
+    && !el.matches(".tab, .pClose, .nomidi, #midiBtn, #learnBtn, #clearMidi");
+}
+function markMidiables() {
+  document.querySelectorAll(MIDI_KINDS).forEach(el => el.classList.toggle("midiable", learning && isMidiable(el)));
+}
+// A stable way to find a control again.
+function describe(el) {
+  if (el.id === "modSpeed" || el.id === "modAmt") return { kind: "mod", p: modOpen, field: el.id === "modSpeed" ? "speed" : "amt" };
+  if (el.parentElement?.id === "modWave") return { kind: "modWave", p: modOpen, wave: el.dataset.v };
+  if (el.classList.contains("mod")) return { kind: "button", sel: `button.mod[data-p="${el.dataset.p}"]` };
+  const sel = el.id ? "#" + el.id : el.dataset.v && el.parentElement?.id ? `#${el.parentElement.id} [data-v="${el.dataset.v}"]` : null;
+  if (!sel) return null;
+  const kind = el.tagName === "SELECT" ? "select" : el.type === "range" ? "range" : el.type === "checkbox" ? "check" : "button";
+  return { kind, sel };
+}
+function targetName(t) {
+  if (t.kind === "mod") return `${MOD_PARAMS[t.p]?.label} ${t.field === "speed" ? "speed" : "amount"}`;
+  if (t.kind === "modWave") return `${MOD_PARAMS[t.p]?.label} wave ${t.wave}`;
+  const el = document.querySelector(t.sel);
+  if (!el) return t.sel;
+  if (el.dataset.name) return el.dataset.name;
+  if (el.parentElement?.dataset.name) return el.parentElement.dataset.name + " " + el.textContent.trim();
+  if (el.id === "palette") return "Palette";
+  if (el.classList.contains("sw")) return "Palette " + el.title;
+  if (el.classList.contains("stGo")) return "State " + (el.closest(".stRow")?.querySelector(".stName")?.textContent || "");
+  if (el.classList.contains("mod")) return "~ " + MOD_PARAMS[el.dataset.p].label;
+  if (el.type === "range" || el.type === "checkbox" || el.tagName === "SELECT") {
+    const lbl = el.closest("label")?.textContent || el.previousElementSibling?.textContent || el.closest(".grp, .row")?.querySelector(".lbl")?.textContent;
+    if (lbl?.trim()) return lbl.trim().slice(0, 30);
+  }
+  return (el.title || el.textContent || t.sel).split("(")[0].trim().slice(0, 30);
+}
+function markMapped() {
+  document.querySelectorAll(".midiMapped").forEach(e => e.classList.remove("midiMapped"));
+  for (const t of Object.values(midiMap)) if (t.sel) document.querySelector(t.sel)?.classList.add("midiMapped");
+  renderMidiList();
+}
+function renderMidiList() {
+  const rows = Object.entries(midiMap).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+  $("midiList").innerHTML = rows.length ? rows.map(([k, t]) => {
+    return `<div class="mRow"><span class="lbl">${midiLabel(k)}</span><b>${targetName(t).replace(/</g, "")}</b>${k.startsWith("cc") ?
+      `<select class="nomidi" data-enc="${k}" title="Normal knobs and faders send a position. Endless knobs (that turn forever) send steps up and down.">
+        <option value="abs"${midiEnc[k] ? "" : " selected"}>Knob / fader</option><option value="rel"${midiEnc[k] ? " selected" : ""}>Endless knob</option></select>` : ""}<button class="nomidi" data-k="${k}" title="Forget this mapping">✕</button></div>`;
+  }).join("") : `<span class="lbl">No mappings yet.</span>`;
+}
+function midiLabel(k) {
+  const [type, ch, num] = k.split(":");
+  return type === "pb" ? `Slider (bend) · ch ${ch}` : `${type === "cc" ? (midiEnc[k] ? "Endless CC" : "Knob CC") : "Key/pad"} ${num} · ch ${ch}`;
+}
+$("midiList").onclick = e => { const k = e.target.dataset.k; if (!k) return; delete midiMap[k]; saveMidi(); markMapped(); };
+$("midiList").onchange = e => {
+  const k = e.target.dataset.enc; if (!k) return;
+  if (e.target.value === "rel") midiEnc[k] = { mode: "sb", auto: true }; else delete midiEnc[k];
+  saveEnc(); renderMidiList();
+};
+
+async function connectMidi() {
+  if (!navigator.requestMIDIAccess) { toast("This browser has no MIDI support — use Chrome or Edge."); return; }
+  try {
+    midiAccess = await navigator.requestMIDIAccess();
+  } catch (e) { toast("MIDI access was blocked: " + (e.message || e.name)); return; }
+  const hook = () => {
+    let n = 0;
+    midiAccess.inputs.forEach(inp => { inp.onmidimessage = e => handleMidi(e.data, inp.id); n++; });
+    $("midiInfo").textContent = n ? `${n} device${n > 1 ? "s" : ""}` : "no devices";
+  };
+  midiAccess.onstatechange = hook;
+  hook();
+  $("midiBtn").classList.add("on"); $("midiBtn").textContent = "MIDI on";
+  $("learnBtn").style.display = "inline-block";
+  $("clearMidi").style.display = "inline-block";
+  markMapped();
+}
+$("midiBtn").onclick = () => { if (!midiAccess) connectMidi(); };
+
+function setLearning(on) {
+  learning = on;
+  document.body.classList.toggle("learning", on);
+  $("learnBtn").classList.toggle("on", on);
+  markMidiables();
+  if (learnTarget) learnTarget.classList.remove("midiTarget");
+  learnTarget = null;
+}
+$("learnBtn").onclick = () => setLearning(!learning);
+$("learnDone").onclick = () => setLearning(false);
+$("clearMidi").onclick = () => { if (!confirm("Forget every MIDI mapping?")) return; midiMap = {}; saveMidi(); markMapped(); toast("All MIDI mappings cleared"); };
+
+// While learning, clicks pick a control instead of using it.
+addEventListener("pointerdown", e => {
+  if (!learning) return;
+  const el = e.target.closest(MIDI_KINDS);
+  if (!isMidiable(el)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (learnTarget) learnTarget.classList.remove("midiTarget");
+  learnTarget = el; el.classList.add("midiTarget");
+  $("midiInfo").textContent = "move a knob…";
+}, true);
+addEventListener("click", e => { if (learning && isMidiable(e.target.closest(MIDI_KINDS))) { e.preventDefault(); e.stopPropagation(); } }, true);
+addEventListener("contextmenu", e => {
+  if (!learning) return;
+  const el = e.target.closest(MIDI_KINDS); if (!isMidiable(el)) return;
+  e.preventDefault();
+  const d = describe(el); if (!d) return;
+  for (const [k, t] of Object.entries(midiMap)) if (JSON.stringify(t) === JSON.stringify(d)) delete midiMap[k];
+  saveMidi(); markMapped(); toast("Unmapped " + targetName(d));
+}, true);
+
+function handleMidi(data, src) {
+  if (duplicate(data, src)) return;
+  const [st, d1, d2 = 0] = data, type = st & 0xf0, ch = (st & 0x0f) + 1;
+  let key, val, press = false, step = 0;
+  if (type === 0xb0) {
+    key = `cc:${ch}:${d1}`;
+    const prev = lastCC[key]; lastCC[key] = d2;
+    // A normal knob only sends when its position changes. The same step value
+    // three times in a row means an endless knob.
+    sameCC[key] = prev === d2 && relVal(d2) ? (sameCC[key] || 1) + 1 : 1;
+    if (!midiEnc[key] && sameCC[key] >= 3) {
+      midiEnc[key] = { mode: "sb", auto: true }; encStep(key, d2); saveEnc();
+      if (midiMap[key]) renderMidiList();
+    }
+    if (midiEnc[key]) step = encStep(key, d2);
+    else if ((prev === undefined || sameCC[key] > 1) && !learning) return;   // first message, or a repeat: maybe an endless knob, wait and see
+    else { val = d2 / 127; press = d2 >= 64 && !(prev >= 64); }
+  }
+  else if (type === 0xe0) {   // pitch bend: some controllers' sliders, 14-bit
+    key = `pb:${ch}`; val = Math.min(1, (d2 + d1 / 128) / 127);
+    press = val >= 0.5 && !(lastCC[key] >= 0.5); lastCC[key] = val;
+  }
+  else if (type === 0x90 && d2 > 0) { key = `note:${ch}:${d1}`; val = d2 / 127; press = true; }
+  else return; // note-off, clock, etc.
+  $("midiInfo").textContent = type === 0xe0 ? `Slider ch ${ch} · ${Math.round(val * 127)}` :
+    `${key.startsWith("cc") ? "CC" : "Note"} ${d1} · ${step ? (step > 0 ? "+" : "") + step : d2}`;
+
+  if (learning && learnTarget) {
+    const d = describe(learnTarget);
+    if (d) {
+      midiMap[key] = d; saveMidi(); markMapped();
+      toast(`${midiLabel(key)} → ${targetName(d)}`);
+    }
+    learnTarget.classList.remove("midiTarget"); learnTarget = null;
+    return;
+  }
+  const t = midiMap[key]; if (!t) return;
+  if (step) applyStep(t, key, step);
+  else applyMidi(t, val, press, key.startsWith("note"));
+}
+// Endless knob: nudge the control from where it is now. 1/128 of the range
+// per click, so a little over one full turn sweeps the whole range.
+const encAcc = {};
+function applyStep(t, key, step) {
+  const d = step / 128;
+  if (t.kind === "mod") { if (mods[t.p]) setMod(t.p, t.field, Math.min(1, Math.max(0, mods[t.p][t.field] + d))); return; }
+  if (t.kind === "modWave") return;
+  const el = document.querySelector(t.sel); if (!el) return;
+  if (t.kind === "range") {
+    // Keep what's left after the slider rounds to its step, so slow turns
+    // on coarse sliders still add up.
+    const lo = +el.min, hi = +el.max, old = +el.value;
+    const want = Math.min(hi, Math.max(lo, old + (encAcc[key] || 0) + d * (hi - lo)));
+    el.value = want;
+    encAcc[key] = +el.value === lo || +el.value === hi ? 0 : want - +el.value;
+    if (+el.value !== old) el.dispatchEvent(new Event("input", { bubbles: true }));
+  } else if (t.kind === "check") {
+    if (el.checked !== step > 0) { el.checked = step > 0; el.dispatchEvent(new Event("change", { bubbles: true })); }
+  } else if (t.kind === "select") {   // 8 clicks per menu entry
+    encAcc[key] = (encAcc[key] || 0) + step;
+    const n = Math.trunc(encAcc[key] / 8); if (!n) return;
+    encAcc[key] -= n * 8;
+    el.selectedIndex = Math.min(el.options.length - 1, Math.max(0, el.selectedIndex + n));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  } else {                            // a button: one press per 8 clicks
+    encAcc[key] = (encAcc[key] || 0) + Math.abs(step);
+    if (encAcc[key] >= 8) { encAcc[key] = 0; el.click(); }
+  }
+}
+function applyMidi(t, val, press, isNote) {
+  if (t.kind === "mod") {
+    if (mods[t.p]) setMod(t.p, t.field, val);
+    return;
+  }
+  if (t.kind === "modWave") {
+    if (!press || !mods[t.p]) return;
+    setMod(t.p, "wave", mods[t.p].wave === t.wave ? "off" : t.wave);
+    return;
+  }
+  const el = document.querySelector(t.sel); if (!el) return;
+  if (t.kind === "range") {
+    const v = +el.min + val * (+el.max - +el.min);
+    el.value = v; el.dispatchEvent(new Event("input", { bubbles: true }));
+  } else if (t.kind === "check") {
+    if (isNote) { if (press) el.checked = !el.checked; } else el.checked = val >= 0.5;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  } else if (t.kind === "select") {
+    const n = el.options.length;
+    el.selectedIndex = isNote ? (el.selectedIndex + 1) % n : Math.round(val * (n - 1));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  } else if (press) {
+    el.click();
+  }
+}
+window.astraMidiTest = handleMidi; // lets you test mappings from the browser console
+renderMidiList();
+
+// --- Accrue: keep the points (see accrue.js) -------------------------------------
+const ACC_KEYS = ["mode", "every", "density", "memory", "fade", "thresh", "hideLive"];
+const accFmt = { thresh: v => (+v).toFixed(2), every: v => v == 1 ? "every frame" : `1 in ${v}`, density: v => v == 1 ? "all" : `1 in ${v}×${v}`,
+                 memory: v => `${(v / 1000).toFixed(1)} M`, fade: v => +v ? `${v} s` : "never" };
+const accSlider = { thresh: "accThresh", every: "accEvery", density: "accDensity", memory: "accMemory", fade: "accFade" };
+function saveAccrue() { try { localStorage.setItem("astraAccrue", JSON.stringify(Object.fromEntries(ACC_KEYS.concat("preset").map(k => [k, accrue.S[k]])))); } catch (e) {} }
+function syncAccrueUI() {
+  const S = accrue.S;
+  $("accBtn").classList.toggle("on", S.on);
+  segShow("accMode", S.mode); segShow("accPreset", S.preset || "");
+  $("accHide").checked = !!S.hideLive;
+  $("accThresh").closest(".row").style.opacity = S.mode === "moving" ? 1 : 0.4;   // greyed, not hidden: the panel keeps its height
+  for (const [k, id] of Object.entries(accSlider)) { $(id).value = S[k]; $(id + "V").textContent = accFmt[k](S[k]); }
+}
+function accrueInfo() {
+  const n = accrue.count(), cap = accrue.capacity();
+  $("accFill").style.width = Math.round(n / cap * 100) + "%";
+  $("accInfo").textContent = n ? `${(n / 1000).toFixed(0)}k points kept` : (accrue.S.on ? "waiting for something to move…" : "");
+}
+function setAccrue(patch, fromPreset) {
+  accrue.set(fromPreset ? patch : { ...patch, preset: null });
+  syncAccrueUI(); saveAccrue();
+}
+for (const name of Object.keys(ACCRUE_PRESETS)) {
+  const b = document.createElement("button"); b.dataset.v = name; b.textContent = name; b.title = `Accrue preset: ${name}`;
+  b.onclick = () => setAccrue({ ...ACCRUE_PRESETS[name], preset: name }, true);
+  $("accPreset").append(b);
+}
+$("accBtn").onclick = () => { setAccrue({ on: !accrue.S.on }, true); toast(accrue.S.on ? "Accrue on: keep the camera still and move" : "Accrue off: the kept points stay until you Clear"); };
+$("accClear").onclick = () => { accrue.clear(); accrueInfo(); };
+$("accPly").onclick = () => {
+  const { pos, col, n } = accrue.snapshot();
+  if (!n) { toast("Nothing kept yet"); return; }
+  const r = plyFromArrays(pos, col, n, "Point Player accrued cloud", "accrue");
+  toast(`Saved ${r.name} · ${(r.points / 1000).toFixed(0)}k points`);
+};
+$("accHide").onchange = e => setAccrue({ hideLive: e.target.checked });
+segment("accMode", v => setAccrue({ mode: v }));
+for (const [k, id] of Object.entries(accSlider)) $(id).addEventListener("input", e => setAccrue({ [k]: +e.target.value }));
+try { const a = JSON.parse(localStorage.getItem("astraAccrue") || "null"); if (a) accrue.set(Object.fromEntries(Object.entries(a).filter(([k]) => ACC_KEYS.includes(k) || k === "preset"))); } catch (e) {}
+syncAccrueUI();
+
+// --- iPhone: Record3D's LiDAR through tools/phone_bridge.py --------------------
+// The bridge sends each iPhone frame as coloured points in the phone's own world
+// (ARKit). Both clouds below keep those points as they came and are drawn through
+// one matrix: alignment (phone world → Astra space, from the bridge's ICP) with the
+// hand nudges on top. So a better alignment moves everything already painted too.
+const PHONE_PRESETS = {
+  "Brush": { live: true,  paint: true,  every: 2, density: 2, memory: 1500 },
+  "Torch": { live: true,  paint: false, every: 2, density: 2, memory: 1500 },
+  "Fill":  { live: false, paint: true,  every: 1, density: 1, memory: 3000 },
+};
+const phone = (() => {
+  const live = createAccrue(THREE, scene), keep = createAccrue(THREE, scene);
+  live.set({ on: true, mode: "all", every: 1, density: 1, memory: 100, fade: 0 });
+  keep.set({ on: false, mode: "all", fade: 0 });
+  const S = { live: true, paint: false, every: 2, density: 2, memory: 1500, preset: "Brush",
+              align: null, nudge: { yaw: 0, x: 0, y: 0, z: 0 } };
+  let ws = null, st = {}, lastPose = null, lastPts = null;
+  const A = new THREE.Matrix4(), N = new THREE.Matrix4(), M = new THREE.Matrix4(), tmp = new THREE.Matrix4();
+  const marker = new THREE.AxesHelper(0.12); marker.matrixAutoUpdate = false; marker.visible = false; scene.add(marker);
+  function rowMajor(a) { const m = new THREE.Matrix4(); m.set(...a); return m; }   // the bridge sends rows
+  function apply() {
+    if (S.align) A.copy(rowMajor(S.align)); else A.identity();
+    const n = S.nudge;
+    N.makeRotationY(n.yaw * Math.PI / 180).setPosition(n.x / 100, n.y / 100, n.z / 100);
+    M.multiplyMatrices(N, A);
+    live.setMatrix(M.elements); keep.setMatrix(M.elements);
+    if (lastPose) { marker.matrix.multiplyMatrices(M, lastPose); marker.matrixWorldNeedsUpdate = true; }
+  }
+  function save() { try { localStorage.setItem("astraPhone", JSON.stringify(S)); } catch (e) {} }
+  function load() { try { Object.assign(S, JSON.parse(localStorage.getItem("astraPhone") || "{}")); } catch (e) {} }
+  function settings() { keep.set({ on: S.paint, every: S.every, density: S.density, memory: S.memory }); live.set({ on: S.live }); if (!S.live) live.clear(); }
+  function frame(buf) {
+    const dv = new DataView(buf), n = dv.getUint32(4, true);
+    const c2w = new Float32Array(buf, 8, 16), pos = new Float32Array(buf, 72, n * 3), cb = new Uint8Array(buf, 72 + n * 12, n * 3);
+    const col = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) col[i] = cb[i] / 255;
+    lastPose = rowMajor(Array.from(c2w)); lastPts = { pos, n };
+    marker.visible = true; apply();
+    if (S.live) { live.clear(); live.push(pos, col, n); }
+    if (S.paint) keep.push(pos, col, n);
+  }
+  function connect() {
+    try { ws = new WebSocket(`ws://${location.hostname || "localhost"}:8767`); } catch (e) { setTimeout(connect, 3000); return; }
+    ws.binaryType = "arraybuffer";
+    ws.onmessage = e => {
+      if (typeof e.data !== "string") return frame(e.data);
+      const m = JSON.parse(e.data);
+      if (m.type === "status") { st = m; ui.status(); }
+      else if (m.type === "align") ui.aligned(m);
+    };
+    ws.onclose = () => { ws = null; st = {}; ui.status(); setTimeout(connect, 3000); };
+  }
+  const ui = {
+    status() {
+      const t = !ws ? "Waiting for the iPhone bridge (Astra iPhone.command)…"
+              : !st.phone ? "Bridge running · plug the iPhone in and press Record3D's red button"
+              : `iPhone streaming${st.live ? "" : " (paused)"} · ${st.frames} frames · Astra ${st.astra ? "seen" : "not seen: start Astra Web Bridge"}`;
+      $("phStatus").textContent = t;
+      $("phFill").style.width = Math.round(keep.count() / keep.capacity() * 100) + "%";
+    },
+    aligned(m) {
+      $("phAlign").disabled = $("phRefine").disabled = false;
+      if (!m.ok) { $("phFit").textContent = ""; toast(m.why || "Couldn't align"); return; }
+      S.align = m.matrix; S.nudge = { yaw: 0, x: 0, y: 0, z: 0 }; apply(); save(); sync();
+      $("phFit").textContent = `${Math.round(m.fitness * 100)}% overlap · ${m.rmse} mm`;
+      toast(`Lined up: ${Math.round(m.fitness * 100)}% of the iPhone's points meet the Astra's, ${m.rmse} mm apart on average`);
+    },
+  };
+  function requestAlign(fromCurrent) {
+    if (!ws || ws.readyState !== 1) { toast("Start Astra iPhone.command first"); return; }
+    $("phAlign").disabled = $("phRefine").disabled = true; $("phFit").textContent = "aligning…";
+    // Refine starts from what is on screen now, nudges included
+    const guess = fromCurrent ? (() => { const e = M.elements; return [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14], e[3], e[7], e[11], e[15]]; })() : null;
+    ws.send(JSON.stringify({ cmd: "align", guess }));
+  }
+  load(); settings(); apply(); connect();
+  return {
+    S, live, keep, apply, save, settings, requestAlign, ui,
+    tick(scale, size) { live.tick(scale, size); keep.tick(scale, size); },
+    connected: () => !!(ws && st.phone),
+    snapshotAstraSpace() {   // painted points moved into the Astra's space, for .ply
+      const { pos, col, n } = keep.snapshot(), e = M.elements, out = new Float32Array(n * 3);
+      for (let k = 0; k < n * 3; k += 3) { const x = pos[k], y = pos[k + 1], z = pos[k + 2];
+        out[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; out[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; out[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+      return { pos: out, col, n };
+    },
+  };
+})();
+const phFmt = { every: v => v == 1 ? "every frame" : `1 in ${v}`, density: v => v == 1 ? "all" : `1 in ${v}`, memory: v => `${(v / 1000).toFixed(1)} M` };
+const phNudge = { yaw: ["phYaw", v => `${(+v).toFixed(1)}°`], x: ["phX", v => `${(+v).toFixed(1)} cm`], y: ["phY", v => `${(+v).toFixed(1)} cm`], z: ["phZ", v => `${(+v).toFixed(1)} cm`] };
+function sync() {
+  const S = phone.S;
+  $("phLive").classList.toggle("on", S.live); $("phPaint").classList.toggle("on", S.paint);
+  segShow("phPreset", S.preset || "");
+  for (const k of ["every", "density", "memory"]) { const id = "ph" + k[0].toUpperCase() + k.slice(1); $(id).value = S[k]; $(id + "V").textContent = phFmt[k](S[k]); }
+  for (const [k, [id, f]] of Object.entries(phNudge)) { $(id).value = S.nudge[k]; $(id + "V").textContent = f(S.nudge[k]); }
+}
+function setPhone(patch, keepPreset) { Object.assign(phone.S, patch); if (!keepPreset) phone.S.preset = null; phone.settings(); phone.save(); sync(); }
+for (const name of Object.keys(PHONE_PRESETS)) {
+  const b = document.createElement("button"); b.dataset.v = name; b.textContent = name; b.title = `iPhone preset: ${name}`;
+  b.onclick = () => setPhone({ ...PHONE_PRESETS[name], preset: name }, true); $("phPreset").append(b);
+}
+$("phLive").onclick = () => setPhone({ live: !phone.S.live });
+$("phPaint").onclick = () => { setPhone({ paint: !phone.S.paint }); toast(phone.S.paint ? "Painting: walk the iPhone around to add to the scene" : "Paint off: the painted points stay until you Clear"); };
+$("phClear").onclick = () => { phone.keep.clear(); phone.ui.status(); };
+$("phPly").onclick = () => {
+  const { pos, col, n } = phone.snapshotAstraSpace();
+  if (!n) { toast("Nothing painted yet"); return; }
+  const r = plyFromArrays(pos, col, n, "Point Player iPhone paint, in the Astra's space", "iphone");
+  toast(`Saved ${r.name} · ${(r.points / 1000).toFixed(0)}k points`);
+};
+$("phAlign").onclick = () => phone.requestAlign(false);
+$("phRefine").onclick = () => phone.requestAlign(true);
+$("phReset").onclick = () => { phone.S.align = null; phone.S.nudge = { yaw: 0, x: 0, y: 0, z: 0 }; phone.apply(); phone.save(); sync(); $("phFit").textContent = ""; };
+for (const k of ["every", "density", "memory"]) { const id = "ph" + k[0].toUpperCase() + k.slice(1); $(id).addEventListener("input", e => setPhone({ [k]: +e.target.value })); }
+for (const [k, [id]] of Object.entries(phNudge)) $(id).addEventListener("input", e => { phone.S.nudge[k] = +e.target.value; phone.apply(); phone.save(); sync(); });
+sync();
+
+// --- Point-cloud export (see cloudexport.js) -----------------------------------
+const plySeq = new PlySequence({ every: 2, maxFrames: 900 });   // ~15 per second, up to ~1 minute
+$("plySnap").onclick = () => {
+  const r = plySnapshot(geom);
+  toast(r ? `Saved ${r.name} (${r.points.toLocaleString()} points) to Downloads` : "No camera frames yet");
+};
+function finishPlySeq() {
+  const r = plySeq.stop();
+  $("plySeq").classList.remove("on"); $("plySeq").textContent = "● PLY seq"; $("plyInfo").textContent = "";
+  if (r) toast(`Saved ${r.name}: ${r.frames} frames, ${r.mb.toFixed(0)} MB`);
+}
+$("plySeq").onclick = () => {
+  if (plySeq.on) { finishPlySeq(); return; }
+  plySeq.start();
+  $("plySeq").classList.add("on"); $("plySeq").textContent = "■ Stop PLY";
+  toast("Capturing 3D frames — press Stop PLY to save the .zip (about 1 minute max)");
+};
+
+// --- Sound -------------------------------------------------------------------
+// Listens to a microphone or any audio input (pick a loopback device such as
+// BlackHole to react to music playing on the Mac). The spectrum is split into
+// 48 log-spaced bands from 40 Hz to 10 kHz; near points follow the bass, far
+// points follow the treble.
+async function startSound(deviceId) {
+  stopSound();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      deviceId: deviceId ? { exact: deviceId } : undefined,
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ctx = new AudioContext();
+    if (ctx.state !== "running") await ctx.resume().catch(() => {});
+    const an = ctx.createAnalyser();
+    an.fftSize = 4096; an.smoothingTimeConstant = 0.55;
+    ctx.createMediaStreamSource(stream).connect(an);
+    audio = { ctx, an, stream, data: new Float32Array(an.frequencyBinCount) };
+    $("sndBtn").classList.add("on");
+    $("sndMeter").style.display = "inline-block";
+    await listInputs(stream.getAudioTracks()[0]?.getSettings().deviceId);
+  } catch (e) {
+    toast("Couldn't use the microphone: " + (e.message || e.name) + ". Allow microphone access for this page.");
+  }
+}
+function stopSound() {
+  if (!audio) return;
+  audio.stream.getTracks().forEach(t => t.stop());
+  audio.ctx.close();
+  audio = null; soundLevel = 0; bands.fill(0);
+  $("sndBtn").classList.remove("on");
+  $("sndMeter").style.display = "none";
+}
+async function listInputs(current) {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  const sel = $("sndDev");
+  sel.innerHTML = devs.map(d => `<option value="${d.deviceId}">${(d.label || "Audio input").replace(/</g, "")}</option>`).join("");
+  if (current) sel.value = current;
+  sel.style.display = devs.length > 1 ? "inline-block" : "none";
+}
+$("sndBtn").onclick = () => (audio ? stopSound() : startSound());
+$("sndDev").onchange = () => startSound($("sndDev").value);
+
+function readSound() {
+  if (!audio) return;
+  const { an, data, ctx } = audio;
+  an.getFloatFrequencyData(data); // dB
+  const hzPerBin = ctx.sampleRate / an.fftSize;
+  let sum = 0;
+  for (let b = 0; b < NBANDS; b++) {
+    const lo = 40 * Math.pow(250, b / NBANDS), hi = 40 * Math.pow(250, (b + 1) / NBANDS);
+    let m = 0, n = 0;
+    for (let k = Math.max(1, Math.floor(lo / hzPerBin)); k <= Math.ceil(hi / hzPerBin) && k < data.length; k++) {
+      m += Math.pow(10, data[k] / 20); n++;
+    }
+    m = n ? m / n : 0;
+    // Each band adapts to its own loudness, so quiet treble still moves.
+    bandPeak[b] = Math.max(bandPeak[b] * 0.995, m, 1e-4);
+    const v = Math.min(1, m / bandPeak[b]);
+    bands[b] = Math.max(bands[b] * 0.6, v * v);  // fast attack, quick release
+    sum += bands[b];
+  }
+  soundLevel = sum / NBANDS;
+  $("sndFill").style.width = Math.round(soundLevel * 100) + "%";
+}
+// The spectrum in the Audio panel: bass (purple) on the left, highs (blue) on the right.
+function drawSpectrum() {
+  const c = $("spec"), g = c.getContext("2d"), w = c.width, h = c.height, bw = w / NBANDS;
+  g.clearRect(0, 0, w, h);
+  for (let b = 0; b < NBANDS; b++) {
+    g.fillStyle = b < 10 ? "#b06cff" : b >= 30 ? "#4dd2ff" : "#6d6d85";
+    const v = bands[b] * (h - 2);
+    g.fillRect(Math.floor(b * bw) + 1, h - v, Math.max(1, Math.floor(bw) - 1), v);
+  }
+  if (!audio) { g.fillStyle = "#6d6d85"; g.font = "11px -apple-system, sans-serif"; g.fillText("Turn on ♪ Sound to see the music", 8, h / 2 + 4); }
+}
+
+// --- Motion -------------------------------------------------------------------
+let motionOn = false, motionLevel = 0;
+function setMotion(on) { motionOn = on; $("motBtn").classList.toggle("on", on); }
+$("motBtn").onclick = () => setMotion(!motionOn);
+
+// --- Camera preview (Look panel): the camera picture and the result, flat ----
+const PV_W = 160, PV_H = 120;
+const pvCam = $("pvCam").getContext("2d"), pvMix = $("pvMix").getContext("2d");
+const pvCamImg = pvCam.createImageData(PV_W, PV_H), pvMixImg = pvMix.createImageData(PV_W, PV_H);
+const pvOut = [0, 0, 0];
+function drawPreview(depth, rgb, w, h, near, far, camBW) {
+  const sx = w / PV_W, sy = h / PV_H, span = far - near, A = pvCamImg.data, B = pvMixImg.data;
+  for (let y = 0; y < PV_H; y++) for (let x = 0; x < PV_W; x++) {
+    const k = ((y * sy) | 0) * w + ((x * sx) | 0), i = k * 3, o = (y * PV_W + x) * 4;
+    let cr = rgb[i] / 255, cg = rgb[i + 1] / 255, cb = rgb[i + 2] / 255;
+    const cl = 0.3 * cr + 0.59 * cg + 0.11 * cb;
+    if (camBW) cr = cg = cb = Math.min(1, cl * 1.15);
+    A[o] = cr * 255; A[o + 1] = cg * 255; A[o + 2] = cb * 255; A[o + 3] = 255;
+    const z = depth[k];
+    if (!z || z < near || z > far) { B[o] = B[o + 1] = B[o + 2] = 0; }
+    else { baseColor((z - near) / span, cr, cg, cb, cl, pvOut); B[o] = pvOut[0] * 255; B[o + 1] = pvOut[1] * 255; B[o + 2] = pvOut[2] * 255; }
+    B[o + 3] = 255;
+  }
+  pvCam.putImageData(pvCamImg, 0, 0); pvMix.putImageData(pvMixImg, 0, 0);
+}
+
+// --- Frames ------------------------------------------------------------------
+let frames = 0, frameNo = 0, lastFpsT = performance.now();
+const colOut = [0, 0, 0];
+function onFrame(buf) {
+  const dv = new DataView(buf);
+  if (dv.getUint32(0) !== 0x41535431) return; // "AST1"
+  const w = dv.getUint16(4, true), h = dv.getUint16(6, true);
+  if (w !== W || h !== H) setup(w, h);
+  const depth = new Uint16Array(buf, 8, w * h);
+  const rgb = new Uint8Array(buf, 8 + w * h * 2, w * h * 3);
+  const pos = geom.attributes.position.array, col = geom.attributes.color.array;
+  const [near, far] = liveNearFar(), span = far - near;
+  const cx = w / 2, cy = h / 2;
+  if (lutMoves()) refreshLUT(performance.now() / 1000);
+  readSound();
+  const ps = geom.attributes.psize.array;
+  const dot = live("size");
+  const sAmt = audio ? live("sndAmt") : 0;
+  const mAmt = motionOn ? live("motAmt") : 0;
+  const mono = motionOn && $("stillMono").checked;
+  // Lots of motion overall makes every dot a bit bigger.
+  const globalGrow = 1 + motionLevel * mAmt * 3 + soundLevel * sAmt * 0.6;
+  // Camera picture blend
+  const camBW = $("camBW").checked;
+  P.camMix = live("camMix"); P.camShade = $("camShade").checked; P.wCam = camWeight();
+  // Speed FX: fxK is 0 when the virtual camera is still, up to ~2 when it races.
+  const fxK = fxOn ? camFx * live("fxAmt") : 0;   // (fx/fy are the camera's focal lengths)
+  const stride = fxK > 0.02 && $("fxCoarse").checked ? 1 + Math.round(Math.min(2, fxK) * 3) : 1;
+  const expand = fxK > 0.02 && $("fxExpand").checked ? 1 + fxK * 0.7 : 1;
+  const twistK = fxK > 0.02 && $("fxTwist").checked ? fxK * 2.2 : 0;
+  const tx = controls.target.x, ty = controls.target.y, tz = controls.target.z;
+  const fxGrow = stride * (1 + fxK * 0.4);
+  // Glyphs: on a grid roughly one glyph wide, so letters sit side by side and
+  // text reads left to right, row by row, across the active points.
+  const gly = geom.attributes.glyph.array;
+  const gThr = live("glyThr"), gSize = live("glySize");
+  const gStep = Math.max(1, Math.round(gSize / Math.max(0.5, viewW / w) * 0.85));
+  const gText = glyphOn && glyphText ? glyphText : "", gN = glyphChars.length;
+  // With nothing driving activity (Motion and Sound both off) every point in range is a glyph;
+  // otherwise When sets how active a point must be. (Before this, glyphs never showed with both off.)
+  const gAll = !motionOn && !audio;
+  let gPos = 0;
+  let valid = 0, inRange = 0, mSum = 0;
+  for (let v = 0, k = 0; v < h; v++) {
+    for (let u = 0; u < w; u++, k++) {
+      const z = depth[k], i = k * 3, pz = prevDepth[k];
+      prevDepth[k] = z;
+      // Motion: how far this pixel's depth jumped since the last frame. Bigger,
+      // faster changes score higher; it fades out over a few frames.
+      let mv = motion[k] * 0.82;
+      if ((mAmt || accrue.needsMotion()) && z && pz) {
+        const d = Math.abs(z - pz);
+        if (d > 30) mv = Math.max(mv, Math.min(1, (d - 30) / 180));
+      }
+      motion[k] = mv;
+      if (z) valid++;
+      if (z < near || z > far) { pos[i] = 0; pos[i + 1] = 0; pos[i + 2] = 1e6; continue; } // hidden
+      inRange++;
+      mSum += mv;
+      if (stride > 1 && (u % stride || v % stride)) { pos[i] = 0; pos[i + 1] = 0; pos[i + 2] = 1e6; continue; }
+      const t = (z - near) / span;
+      // Sound: this point's frequency band depends on its depth (near = bass).
+      const a = sAmt ? bands[Math.min(NBANDS - 1, (t * NBANDS) | 0)] * sAmt : 0;
+      const zm = z / 1000 - a * 0.15;   // pulse towards the camera
+      pos[i] = (u - cx) * zm / fx;
+      pos[i + 1] = -(v - cy) * zm / fy;
+      pos[i + 2] = -zm;
+      if (expand !== 1 || twistK) {
+        let x = pos[i], y = pos[i + 1], zz = pos[i + 2];
+        if (expand !== 1) { x = tx + (x - tx) * expand; y = ty + (y - ty) * expand; zz = tz + (zz - tz) * expand; }
+        if (twistK) {   // turn each height slice by a different amount around the centre
+          const ang = twistK * (y - ty), c = Math.cos(ang), sn = Math.sin(ang), dx = x - tx, dz = zz - tz;
+          x = tx + dx * c - dz * sn; zz = tz + dx * sn + dz * c;
+        }
+        pos[i] = x; pos[i + 1] = y; pos[i + 2] = zz;
+      }
+      // The camera's own picture (optionally black and white)
+      let cr = rgb[i] / 255, cg = rgb[i + 1] / 255, cb = rgb[i + 2] / 255;
+      const cl = 0.3 * cr + 0.59 * cg + 0.11 * cb;
+      if (camBW) cr = cg = cb = Math.min(1, cl * 1.15);
+      baseColor(t, cr, cg, cb, cl, colOut);
+      let r = colOut[0], g = colOut[1], b = colOut[2];
+      if (mAmt) {
+        // Still things go grey (if "Still = mono"), moving things get extra colourful.
+        const l = 0.3 * r + 0.59 * g + 0.11 * b;
+        const sat = (mono ? Math.min(1, mv * 2.5) : 1) * (1 + mv * mAmt);
+        r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat;
+      }
+      if (a) { const f = a * 0.6; r += (1 - r) * f; g += (1 - g) * f; b += (1 - b) * f; }
+      col[i] = Math.min(1, Math.max(0, r)); col[i + 1] = Math.min(1, Math.max(0, g)); col[i + 2] = Math.min(1, Math.max(0, b));
+      let gi = -1;
+      if (glyphOn && gN && (gAll || Math.max(mv, a) >= gThr)) {
+        if (u % gStep || v % gStep) { pos[i] = 0; pos[i + 1] = 0; pos[i + 2] = 1e6; gly[k] = -1; continue; }
+        if (gText) {
+          const ch = gText[gPos++ % gText.length];
+          if (ch === " ") { pos[i] = 0; pos[i + 1] = 0; pos[i + 2] = 1e6; gly[k] = -1; continue; }  // gaps between words
+          gi = glyphIndex.get(ch) ?? -1;
+        } else gi = ((k * 2654435761) >>> 0) % gN;   // each point keeps its own symbol
+      }
+      gly[k] = gi;
+      ps[k] = gi >= 0 ? gSize * fxGrow * (1 + a) : dot * globalGrow * fxGrow * (1 + mv * mAmt * 3 + a * 2);
+    }
+  }
+  motionLevel = motionLevel * 0.7 + (inRange ? Math.min(1, mSum / inRange * 4) : 0) * 0.3;
+  geom.attributes.position.needsUpdate = true;
+  geom.attributes.color.needsUpdate = true;
+  geom.attributes.psize.needsUpdate = true;
+  geom.attributes.glyph.needsUpdate = true;
+  accrue.capture(pos, col, motion, w, h);
+  if (plySeq.on) {
+    plySeq.capture(geom, camera, controls.target);
+    $("plyInfo").textContent = `${plySeq.frames.length} frames · ${(plySeq.bytes / 1e6).toFixed(0)} MB`;
+    if (!plySeq.on) finishPlySeq();   // reached the length limit
+  }
+  frameNo++;
+  drawFeed(rgb, w, h, depth);
+  if (openPanel === "pLook" && frameNo % 3 === 0) drawPreview(depth, rgb, w, h, near, far, camBW);
+
+  const share = valid ? inRange / valid : 0;
+  $("meterFill").style.width = Math.round(share * 100) + "%";
+  const here = share > 0.08;
+  $("presence").textContent = here ? "In range" : "Empty";
+  $("presence").classList.toggle("here", here);
+  autoRecord(here);
+  moves.presence(here);
+  states.presence(here);
+
+  frames++;
+  const now = performance.now();
+  if (now - lastFpsT > 1000) {
+    $("fps").textContent = `${Math.round(frames * 1000 / (now - lastFpsT))} fps`;
+    frames = 0; lastFpsT = now;
+  }
+}
+
+// --- Draw: air drawing as a score (shared module surface/v1/airdraw.js, copied beside this page) -----------------
+// A pinch in front of the Astra draws; a reader (scan, clock hand, phasing heads, swarm) plays the ink.
+// IN THE SCENE (Dimitry, 9 Dec 2026, "2"): each stroke point takes the Astra's depth at the fingertips, so the ink hangs
+// in 3D where the hand was and stays put when the view orbits; the readers' heads are slices through the depth range,
+// hits spark at their 3D place, and swarm particles crawl over whatever the camera sees. ON THE SCREEN: the flat layer.
+const AD = window.SurfaceAirdraw ? SurfaceAirdraw.create({ preset: "Reel" }) : null;
+const drawPrefs = (() => { try { return JSON.parse(localStorage.getItem("pp-draw") || "{}"); } catch (e) { return {}; } })();
+let drawOn = false, drawLoop = null, drawTracker = null, drawPen = drawPrefs.pen || "pinch", drawSpace = drawPrefs.space || "scene";
+const drawCam = document.createElement("canvas"), drawCtx = drawCam.getContext("2d", { willReadFrequently: true });
+let drawImg = null, drawDepth = null, drawLastT = 0, drawHandZ = 0;
+function saveDraw() {
+  if (!AD) return;
+  try { localStorage.setItem("pp-draw", JSON.stringify({ on: drawOn, pen: drawPen, space: drawSpace, mirror: $("drawMirror").checked, preset: AD.preset(),
+    level: AD.get().level, ink: AD.get().ink, score: AD.save() })); } catch (e) {}
+}
+function drawFeed(rgb, w, h, depth) {
+  drawDepth = depth;
+  if (!drawOn || drawPen !== "pinch" || !drawTracker || !drawTracker.ok || frameNo % 2) return;
+  if (drawCam.width !== w || drawCam.height !== h) { drawCam.width = w; drawCam.height = h; drawImg = drawCtx.createImageData(w, h); }
+  const d = drawImg.data;
+  for (let i = 0, j = 0, n = w * h; i < n; i++, j += 3) { const o = i * 4; d[o] = rgb[j]; d[o + 1] = rgb[j + 1]; d[o + 2] = rgb[j + 2]; d[o + 3] = 255; }
+  drawCtx.putImageData(drawImg, 0, 0);
+  drawTracker.frame();
+}
+// depth in metres at a point of the camera picture (0..1): the nearest reading in a 7x7 patch, 0 when there is none
+function depthAtN(xn, yn) {
+  if (!drawDepth || !W) return 0;
+  const u0 = Math.round(xn * (W - 1)), v0 = Math.round(yn * (H - 1)); let best = 0;
+  for (let dv = -3; dv <= 3; dv++) for (let du = -3; du <= 3; du++) {
+    const u = u0 + du, v = v0 + dv; if (u < 0 || v < 0 || u >= W || v >= H) continue;
+    const z = drawDepth[v * W + u]; if (z && (!best || z < best)) best = z;
+  }
+  if (best) drawHandZ = best / 1000;
+  return best / 1000;
+}
+const drawDefaultZ = () => { const [n, f] = liveNearFar(); return drawHandZ || Math.min(3, Math.max(0.6, (n + f) / 2000)); };
+function unproj(xn, yn, zm, out) {
+  const w = W || 640, h = H || 480, ffx = fx > 1 ? fx : (w / 2) / Math.tan(HFOV / 2), ffy = fy > 1 ? fy : (h / 2) / Math.tan(VFOV / 2);
+  const u = xn * w, v = yn * h; out.set((u - w / 2) * zm / ffx, -(v - h / 2) * zm / ffy, -zm); return out;
+}
+
+/* the 3D score: ink as thick lines (world units, so recordings at 4K match the screen), heads as slices, sparks */
+const ink3 = new THREE.Group(); ink3.visible = false; scene.add(ink3);
+const ink3Lines = new Map();
+const dotTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.85)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
+function sparkLayer(max, size) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+  const m = new THREE.PointsMaterial({ size, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.userData.max = max; ink3.add(pts); return pts;
+}
+const sparks = sparkLayer(512, 0.06), motes = sparkLayer(600, 0.022);
+const headMat = new THREE.MeshBasicMaterial({ color: 0xff3fd0, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+const headEdge = new THREE.LineBasicMaterial({ color: 0xff3fd0, transparent: true, opacity: 0.8 });
+const heads3 = [];
+function headSlot(i) {
+  if (heads3[i]) return heads3[i];
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  const e = new THREE.BufferGeometry(); e.setAttribute("position", new THREE.BufferAttribute(new Float32Array(15), 3));
+  const m = new THREE.Mesh(g, headMat), l = new THREE.Line(e, headEdge); m.frustumCulled = l.frustumCulled = false;
+  ink3.add(m); ink3.add(l); return (heads3[i] = { m, l });
+}
+const _v = new THREE.Vector3(), _c = new THREE.Color();
+function ink3Update() {
+  const S = AD.scene(), [nearMM, farMM] = liveNearFar(), zN = nearMM / 1000, zF = Math.min(farMM / 1000, 6), zD = drawDefaultZ();
+  const seen = new Set();
+  // strokes
+  for (const st of S.strokes) {
+    if (st.pts.length < 2) continue; seen.add(st.id);
+    let L = ink3Lines.get(st.id);
+    if (!L) {
+      const geo = new LineGeometry(), col = new THREE.Color(S.ink[st.c]);
+      const core = new Line2(geo, new LineMaterial({ color: col, linewidth: 0.011, worldUnits: true, transparent: true }));
+      const glow = new Line2(geo, new LineMaterial({ color: col, linewidth: 0.035, worldUnits: true, transparent: true, opacity: 0.22, depthWrite: false }));
+      core.frustumCulled = glow.frustumCulled = false; ink3.add(glow); ink3.add(core);
+      L = { core, glow, geo, n: 0 }; ink3Lines.set(st.id, L);
+    }
+    if (L.n !== st.pts.length) {
+      const arr = [];
+      for (const p of st.pts) { unproj(p[0], p[1], p[2] || zD, _v); arr.push(_v.x, _v.y, _v.z); }
+      L.geo.setPositions(arr); L.n = st.pts.length;
+    }
+    const a = AD.get().ink ? Math.max(0, 1 - (AD.debug().clock - st.born) / AD.get().ink) : 1;
+    L.core.material.opacity = Math.max(a, 0.05); L.glow.material.opacity = 0.22 * a;
+  }
+  for (const [id, L] of ink3Lines) if (!seen.has(id)) { ink3.remove(L.core); ink3.remove(L.glow); L.geo.dispose(); L.core.material.dispose(); L.glow.material.dispose(); ink3Lines.delete(id); }
+  // heads: slices of the camera's view from Near to Far
+  const asp = AD.aspect();
+  S.heads.forEach((hd, i) => {
+    const H3 = headSlot(i); let ax, ay, bx, by;
+    if (hd.theta !== undefined) { const R = Math.hypot(0.5 * asp, 0.5); ax = 0.5; ay = 0.5; bx = (0.5 * asp + Math.cos(hd.theta) * R) / asp; by = 0.5 + Math.sin(hd.theta) * R; }
+    else if (hd.axis === "x") { ax = bx = hd.u; ay = 0; by = 1; } else { ay = by = hd.u; ax = 0; bx = 1; }
+    const q = H3.m.geometry.attributes.position.array, e = H3.l.geometry.attributes.position.array;
+    [[ax, ay, zN], [bx, by, zN], [bx, by, zF], [ax, ay, zF], [ax, ay, zN]].forEach((c, k) => {
+      unproj(c[0], c[1], c[2], _v); if (k < 4) { q[k * 3] = _v.x; q[k * 3 + 1] = _v.y; q[k * 3 + 2] = _v.z; } e[k * 3] = _v.x; e[k * 3 + 1] = _v.y; e[k * 3 + 2] = _v.z;
+    });
+    H3.m.geometry.attributes.position.needsUpdate = true; H3.l.geometry.attributes.position.needsUpdate = true;
+    H3.m.visible = H3.l.visible = true;
+  });
+  for (let i = S.heads.length; i < heads3.length; i++) heads3[i].m.visible = heads3[i].l.visible = false;
+  // sparks: touches (bright), plucks fading, the pen
+  const sp = sparks.geometry.attributes.position.array, sc = sparks.geometry.attributes.color.array; let n = 0;
+  const put = (x, y, z, hex, k) => { if (n >= sparks.userData.max) return; unproj(x, y, z || zD, _v); _c.set(hex).multiplyScalar(k);
+    sp[n * 3] = _v.x; sp[n * 3 + 1] = _v.y; sp[n * 3 + 2] = _v.z; sc[n * 3] = _c.r; sc[n * 3 + 1] = _c.g; sc[n * 3 + 2] = _c.b; n++; };
+  for (const t of S.touches) put(t.x, t.y, t.z, "#ff3fd0", 1.4);
+  for (const f of S.fx) put(f.x, f.y, f.z, S.ink[f.c], 1.6 * f.life);
+  for (const k in S.cursors) { const c = S.cursors[k]; put(c.x, c.y, c.z, "#ffffff", c.down ? 1.2 : 0.5); }
+  sparks.geometry.setDrawRange(0, n); sparks.geometry.attributes.position.needsUpdate = sparks.geometry.attributes.color.needsUpdate = true;
+  // swarm motes ride on whatever the camera sees (its depth), or on the ink's plane where it sees nothing
+  const mp = motes.geometry.attributes.position.array, mc = motes.geometry.attributes.color.array; let m = 0;
+  for (const p of S.parts) {
+    if (m >= motes.userData.max) break;
+    let z = 0; if (drawDepth && W) { const u = Math.min(W - 1, Math.max(0, Math.round(p.x * (W - 1)))), v = Math.min(H - 1, Math.max(0, Math.round(p.y * (H - 1)))); z = drawDepth[v * W + u] / 1000; }
+    if (!z || z < zN || z > zF) z = zD;
+    unproj(p.x, p.y, z, _v); mp[m * 3] = _v.x; mp[m * 3 + 1] = _v.y; mp[m * 3 + 2] = _v.z; mc[m * 3] = mc[m * 3 + 1] = mc[m * 3 + 2] = 0.8; m++;
+  }
+  motes.geometry.setDrawRange(0, m); motes.geometry.attributes.position.needsUpdate = motes.geometry.attributes.color.needsUpdate = true;
+}
+function draw3dTick(now) {
+  const on = !!(AD && drawOn && drawSpace === "scene");
+  ink3.visible = on; if (!on) { drawLastT = now; return; }
+  AD.aspect((W || 640) / (H || 480));
+  AD.tick(Math.min(0.1, (now - (drawLastT || now)) / 1000)); drawLastT = now;
+  ink3Update();
+}
+
+function startTracker() {
+  if (drawTracker || drawPen !== "pinch") return;
+  $("drawInfo").textContent = "loading the hand tracker…";
+  const inScene = drawSpace === "scene";
+  drawTracker = AD.input.hands({ source: drawCam, mirror: inScene ? false : $("drawMirror").checked, depthAt: inScene ? depthAtN : null });
+  drawTracker.ready.then(() => { $("drawInfo").textContent = "pinch to draw"; })
+    .catch(e => { drawTracker = null; $("drawInfo").textContent = "hand tracker did not load: use Mouse, on the screen"; console.warn(e); });
+}
+function restartTracker() { if (drawTracker) { drawTracker.stop(); drawTracker = null; } if (drawOn) startTracker(); }
+function screenLoop(on) {
+  if (on && !drawLoop) drawLoop = AD.run($("drawLayer"));
+  if (!on && drawLoop) { drawLoop.stop(); drawLoop = null; const c = $("drawLayer"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+}
+function setDraw(on) {
+  if (!AD) { toast("Draw needs airdraw.js beside this page"); return; }
+  drawOn = on; $("drawBtn").classList.toggle("on", on);
+  $("drawLayer").classList.toggle("on", on && drawSpace === "screen");
+  if (on) {
+    AD.start();
+    screenLoop(drawSpace === "screen");
+    if (!AD.strokes().length) setTimeout(() => AD.seed("Scribble"), 60);   // after a frame, so it knows the shape
+    startTracker();
+  } else {
+    screenLoop(false);
+    const c = AD.audio(); if (c && c.state === "running") c.suspend();
+  }
+  saveDraw();
+}
+function setDrawSpace(v) {
+  if (v === "scene" && drawPen === "mouse") { toast("The mouse draws on the screen; pinch draws in the scene"); v = "screen"; }
+  drawSpace = v;
+  [...$("drawSpace").children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("drawLayer").classList.toggle("on", drawOn && v === "screen");
+  $("drawMirror").disabled = v === "scene";
+  if (drawOn) { screenLoop(v === "screen"); if (v === "scene") AD.start(); }
+  restartTracker(); saveDraw();
+}
+function setDrawPen(v) {
+  drawPen = v; $("drawLayer").classList.toggle("mouse", v === "mouse");
+  [...$("drawPen").children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "mouse" && drawSpace === "scene") setDrawSpace("screen");
+  if (v === "pinch" && drawOn) startTracker();
+  saveDraw();
+}
+if (AD) {
+  AD.input.pointer($("drawLayer"));
+  const MARKS = { scan: "|", radial: "◔", heads: "≡", swarm: "∴" };
+  $("drawPreset").innerHTML = AD.presets().map(n => `<button data-v="${n}">${MARKS[SurfaceAirdraw.PRESETS[n].reader]} ${n}</button>`).join("");
+  const pickPreset = n => { AD.preset(n); AD.set({ level: +$("drawLevel").value, ink: +([...$("drawInk").children].find(b => b.classList.contains("on")) || { dataset: { v: 0 } }).dataset.v });
+    [...$("drawPreset").children].forEach(b => b.classList.toggle("on", b.dataset.v === n)); saveDraw(); };
+  $("drawPreset").onclick = e => { const b = e.target.closest("button"); if (b) pickPreset(b.dataset.v); };
+  $("drawPen").onclick = e => { const b = e.target.closest("button"); if (b) setDrawPen(b.dataset.v); };
+  $("drawSpace").onclick = e => { const b = e.target.closest("button"); if (b) setDrawSpace(b.dataset.v); };
+  $("drawInk").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    [...$("drawInk").children].forEach(x => x.classList.toggle("on", x === b)); AD.set({ ink: +b.dataset.v }); saveDraw(); };
+  $("drawLevel").oninput = () => { AD.set({ level: +$("drawLevel").value }); $("drawLevelV").textContent = Math.round($("drawLevel").value * 100); saveDraw(); };
+  $("drawMirror").onchange = () => { restartTracker(); saveDraw(); };
+  $("drawBtn").onclick = () => setDraw(!drawOn);
+  $("drawSeed").onclick = () => { const s = ["Scribble", "Waves", "Spiral"]; AD._s = s[(s.indexOf(AD._s) + 1) % 3]; AD.seed(AD._s); saveDraw(); };
+  $("drawUndo").onclick = () => { AD.undo(); saveDraw(); };
+  $("drawClear").onclick = () => { AD.clear(); saveDraw(); };
+  $("drawLayer").addEventListener("pointerup", saveDraw);
+  setInterval(() => { if (drawOn && drawPen === "pinch") saveDraw(); }, 5000);   // pinched ink is kept too
+  // what was here last time comes back
+  if (drawPrefs.score) try { AD.load(drawPrefs.score); } catch (e) {}
+  $("drawMirror").checked = drawPrefs.mirror !== false;
+  if (drawPrefs.level !== undefined) $("drawLevel").value = drawPrefs.level;
+  if (drawPrefs.ink) [...$("drawInk").children].forEach(b => b.classList.toggle("on", +b.dataset.v === drawPrefs.ink));
+  pickPreset(drawPrefs.preset && SurfaceAirdraw.PRESETS[drawPrefs.preset] ? drawPrefs.preset : "Reel");
+  $("drawLevelV").textContent = Math.round($("drawLevel").value * 100);
+  setDrawPen(drawPen); setDrawSpace(drawPen === "mouse" ? "screen" : drawSpace);
+  if (drawPrefs.on) addEventListener("pointerdown", () => { if (!drawOn) setDraw(true); }, { once: true });   // sound needs a first touch
+}
+
+// --- Connection (keeps retrying) ---------------------------------------------
+// --- Sources: the Astra, a phone or laptop camera, or the demo figure ---------------------------------------------
+// Demo figure (Dimitry, 9 Dec 2026: away from the Astra until 15 Dec, "Built-in demo figure"): with no Astra, a dancing
+// body plays the same frames. Camera ("Phone cam"): MediaPipe pose + mask on the device build the depth (phone-camera.js).
+// "astra" means: the Astra when it speaks, the demo while it doesn't. Real Astra frames always win in that mode.
+const onWeb = location.protocol === "file:" || !/^(localhost|127\.0\.0\.1|\[::1\]|[\d.]+)$/.test(location.hostname);
+let srcMode = (() => { try { return localStorage.getItem("pp-source") || (onWeb ? "demo" : "astra"); } catch (e) { return onWeb ? "demo" : "astra"; } })();
+if (srcMode === "camera") srcMode = onWeb ? "demo" : "astra";   // the camera needs a tap (and permission) each visit
+let demo = null, realAt = 0, cam = null;
+function startDemo() {
+  if (demo || !window.PPDemo || srcMode === "camera") return;
+  demo = PPDemo.start(buf => { if (srcMode === "astra" && Date.now() - realAt < 2000) return; onFrame(buf); demoHand(); }, { hfov: HFOV, vfov: VFOV });
+  $("status").textContent = ""; document.documentElement.dataset.demo = "1";
+  if (srcMode === "astra") toast("No Astra connected: a demo figure dances in its place");
+}
+function stopDemo() { if (demo) { demo.stop(); demo = null; delete document.documentElement.dataset.demo; } }
+function demoHand() {   // the figure's right hand draws a loop now and then: Draw takes it as a pinch
+  if (!demo || !AD || !drawOn || drawPen !== "pinch") return;
+  const h = demo.hand(); if (!h) return;
+  const inScene = drawSpace === "scene";
+  AD.input.feed([{ id: "demo", x: inScene || !$("drawMirror").checked ? h.x : 1 - h.x, y: h.y, z: inScene ? h.z : null, down: h.down }], "demo");
+}
+function stopCam() { if (cam) { cam.stop(); cam = null; } }
+function setSource(v) {
+  if (v === "astra" && onWeb) { toast("The Astra plays on the Mac it is plugged into"); v = "demo"; }
+  srcMode = v;
+  try { localStorage.setItem("pp-source", v); } catch (e) {}
+  [...$("srcSeg").children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("srcFlip").disabled = v !== "camera";
+  if (v === "camera") {
+    stopDemo();
+    if (!cam && window.PPCamera) {
+      $("srcInfo").textContent = "Opening the camera…";
+      cam = PPCamera.start(buf => { if (srcMode === "camera") onFrame(buf); },
+        { facing: localStorage.getItem("pp-facing") || "user", backdrop: $("srcBackdrop").checked, hfov: HFOV, vfov: VFOV,
+          status: t => { if (t) $("srcInfo").textContent = t; } });
+      cam.ready.then(() => { $("srcInfo").textContent = "Camera: step back until your whole body is in the picture. Flip turns to the back camera."; })
+        .catch(e => { $("srcInfo").textContent = (e && e.name === "NotAllowedError") ? "The camera was not allowed." : "The camera did not open here: " + ((e && e.message) || e); stopCam(); setSource(onWeb ? "demo" : "astra"); });
+    }
+  } else {
+    stopCam();
+    if (v === "demo") startDemo();
+    else if (!realAt || Date.now() - realAt > 2000) startDemo();
+  }
+}
+setTimeout(() => { if (!realAt && srcMode !== "camera") startDemo(); }, 2500);
+
+function connect() {
+  if (onWeb) { startDemo(); return; }   // opened as a file, or as a page on the web: no Astra can reach it
+  const ws = new WebSocket(`ws://${location.hostname || "localhost"}:${(+location.port || 8765) + 1}`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => { $("status").textContent = ""; };
+  ws.onmessage = e => { if (srcMode !== "astra") return; realAt = Date.now(); stopDemo(); onFrame(e.data); };
+  ws.onclose = () => {
+    if (!demo && srcMode === "astra") $("status").textContent = "Waiting for the Astra… (is 'Astra Web Demo' running?)";
+    if (srcMode === "astra") startDemo();
+    setTimeout(connect, 1500);
+  };
+}
+$("srcSeg").onclick = e => { const b = e.target.closest("button"); if (b) setSource(b.dataset.v); };
+$("srcFlip").onclick = () => { if (cam) cam.flip().then(() => { try { localStorage.setItem("pp-facing", cam.facing()); } catch (e) {} }); };
+$("srcBackdrop").onchange = () => { if (cam) cam.setBackdrop($("srcBackdrop").checked); };
+[...$("srcSeg").children].forEach(b => b.classList.toggle("on", b.dataset.v === srcMode));
+$("srcFlip").disabled = srcMode !== "camera";
+
+// --- Glyphs: letters, symbols, your text, spoken words -------------------------
+const GLYPH_SETS = {
+  letters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  digits: "0123456789",
+  symbols: "★●▲■◆♥♪✦✚✖☀☾✿∞※@#&%$?!+=<>*",
+  blocks: "░▒▓█▀▄▌▐■□▪▫▲▼◀▶",
+};
+let glyphOn = false, glyphChars = [], glyphIndex = new Map(), glyphText = "", recog = null, heard = "";
+function buildAtlas(chars) {
+  const c = atlasCanvas.getContext("2d");
+  c.clearRect(0, 0, 1024, 1024);
+  c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "800 54px ui-monospace, Menlo, monospace";
+  glyphChars = [...new Set(chars)].filter(ch => ch.trim()).slice(0, 256);
+  glyphIndex = new Map();
+  glyphChars.forEach((ch, i) => { glyphIndex.set(ch, i); c.fillText(ch, (i % 16) * 64 + 32, Math.floor(i / 16) * 64 + 35); });
+  atlasTex.needsUpdate = true;
+}
+function glyphSource() {
+  const src = $("glySrc").value;
+  $("glyText").style.display = src === "text" ? "inline-block" : "none";
+  if (src === "text") glyphText = ($("glyText").value || "TYPE SOMETHING").toUpperCase();
+  else if (src === "speech") glyphText = (heard || "SAY SOMETHING").toUpperCase();
+  else glyphText = "";
+  buildAtlas(glyphText || GLYPH_SETS[src]);
+  if (src === "speech" && glyphOn) startSpeech(); else stopSpeech();
+  saveGlyphPrefs();
+}
+// Speech: Chrome/Edge's built-in recogniser. It may send the audio to the
+// browser maker's speech service; nothing is stored by this page.
+function startSpeech() {
+  if (recog) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("Speech recognition needs Chrome or Edge"); return; }
+  recog = new SR();
+  recog.continuous = true; recog.interimResults = true; recog.lang = navigator.language || "en-US";
+  recog.onresult = e => {
+    let t = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+    t = t.trim(); if (!t) return;
+    heard = t.slice(-120);
+    $("glyHeard").textContent = "“" + heard + "”";
+    if ($("glySrc").value === "speech") { glyphText = heard.toUpperCase(); buildAtlas(glyphText); }
+  };
+  recog.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { toast("Allow the microphone for speech"); stopSpeech(); } };
+  recog.onend = () => { if (recog && glyphOn && $("glySrc").value === "speech") { try { recog.start(); } catch (e) {} } };
+  try { recog.start(); $("glyHeard").textContent = "listening…"; } catch (e) {}
+}
+function stopSpeech() {
+  if (!recog) return;
+  const r = recog; recog = null; try { r.stop(); } catch (e) {}
+  if ($("glyHeard").textContent === "listening…") $("glyHeard").textContent = "";
+}
+function setGlyphs(on, quiet) {
+  glyphOn = on; $("glyBtn").classList.toggle("on", on);
+  glyphSource();
+  if (!quiet && on) toast(!motionOn && !audio ? "Glyphs on every point. Turn on Motion or Sound to show them only where things move"
+                                              : "Glyphs on active points (When sets how active)");
+}
+$("glyBtn").onclick = () => setGlyphs(!glyphOn);
+$("glySrc").onchange = glyphSource;
+$("glyText").oninput = glyphSource;
+function saveGlyphPrefs() { try { localStorage.setItem("astraGlyphs", JSON.stringify({ src: $("glySrc").value, text: $("glyText").value })); } catch (e) {} }
+try { const g = JSON.parse(localStorage.getItem("astraGlyphs") || "null"); if (g) { $("glySrc").value = g.src || "letters"; $("glyText").value = g.text || ""; } } catch (e) {}
+glyphSource();
+
+// --- Speed FX: how fast the virtual camera is moving -------------------------
+let fxOn = false, camFx = 0, lastCamT = performance.now();
+const lastCamPos = camera.position.clone(), lastTgt = controls.target.clone();
+function setFx(on) { fxOn = on; $("fxBtn").classList.toggle("on", on); }
+$("fxBtn").onclick = () => setFx(!fxOn);
+function measureCameraSpeed() {
+  const now = performance.now(), dt = Math.max(1e-3, (now - lastCamT) / 1000); lastCamT = now;
+  // metres per second of the camera plus what it looks at (orbiting moves both)
+  const v = (camera.position.distanceTo(lastCamPos) + 0.5 * controls.target.distanceTo(lastTgt)) / dt;
+  lastCamPos.copy(camera.position); lastTgt.copy(controls.target);
+  const raw = Math.min(1, v / 1.6);
+  camFx += (raw - camFx) * (raw > camFx ? 0.25 : 0.035);   // reacts fast, settles slowly back to sharp
+  if (openPanel === "pMotion") $("fxFill").style.width = Math.round(camFx * 100) + "%";
+}
+
+// --- States: the whole look, saved and morphed (see states.js) ------------------
+const STATE_NUM = ["near", "far", "size", "speed", "camMix", "sndAmt", "motAmt", "fxAmt", "glyThr", "glySize", "moveSpeed"];
+const STATE_COL = ["c0", "c1", "c2"];
+const STATE_CHECK = ["camBW", "camShade", "stillMono", "fxTrails", "fxCoarse", "fxExpand", "fxTwist"];
+function readState() {
+  const num = {}, col = {}, disc = {}, m = {};
+  for (const p of STATE_NUM) num[p] = p in ov ? ov[p] : +$(p).value;
+  for (const id of STATE_COL) col[id] = $(id).value;
+  for (const id of STATE_CHECK) disc[id] = $(id).checked;
+  Object.assign(disc, { colorMode, palette, motionOn, fxOn, glyphOn, glySrc: $("glySrc").value, glyText: $("glyText").value });
+  for (const p in mods) m[p] = { wave: mods[p].wave, speed: mods[p].speed, amt: mods[p].amt };
+  return { num, col, disc, mods: m };
+}
+// Settings the user grabs during a morph are theirs: the morph lets go of them.
+const released = new Set();
+document.addEventListener("input", e => { const id = e.target.id; if (id in ov) { delete ov[id]; released.add(id); } }, true);
+function writeState(f) {
+  const done = f.k >= 1, to = f.to.disc, from = f.from.disc;
+  if (f.start) released.clear();
+  for (const p in f.num) {
+    if (released.has(p) || !$(p)) continue;
+    if (done) delete ov[p]; else ov[p] = f.num[p];
+    $(p).value = f.num[p];
+  }
+  for (const id in f.col) $(id).value = f.col[id];
+  for (const id of STATE_CHECK) if (id in f.disc) $(id).checked = f.disc[id];
+  // Colour mode and palette cross-fade the whole way through.
+  colorMode = to.colorMode || colorMode; palette = to.palette || palette;
+  const same = from.colorMode === colorMode && from.palette === palette;
+  lutBlend = done || same ? null : { mode: from.colorMode, pal: from.palette, k: f.k };
+  segShow("colorMode", colorMode); $("palette").value = palette;
+  $("speedGrp").style.display = ANIMATED.has(palette) ? "flex" : "none";
+  refreshLUT(performance.now() / 1000); markSwatches();
+  if ("motionOn" in f.disc && f.disc.motionOn !== motionOn) setMotion(f.disc.motionOn);
+  if ("fxOn" in f.disc && f.disc.fxOn !== fxOn) setFx(f.disc.fxOn);
+  if (("glySrc" in f.disc && f.disc.glySrc !== $("glySrc").value) || ("glyText" in f.disc && f.disc.glyText !== $("glyText").value)) {
+    $("glySrc").value = f.disc.glySrc ?? $("glySrc").value; $("glyText").value = f.disc.glyText ?? $("glyText").value; glyphSource();
+  }
+  if ("glyphOn" in f.disc && f.disc.glyphOn !== glyphOn) setGlyphs(f.disc.glyphOn, true);
+  for (const p in f.mods) if (mods[p]) Object.assign(mods[p], f.mods[p]);
+  syncUI(); $("moveSpeedV").textContent = (+$("moveSpeed").value).toFixed(2) + "×";
+  modUIDirty = true;
+  if (done) { savePrefs(); saveMods(); syncModUI(); drawSwatches(true); }
+}
+function thumb() {
+  const c = document.createElement("canvas"), src = renderer.domElement;
+  c.width = 144; c.height = Math.round(144 * src.height / src.width);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+let modUIDirty = false;
+const states = createStates({ $, toast, read: readState, write: writeState, thumb, onRender: () => { markMapped(); markMidiables(); } });
+
+// Everything else is remembered too: the whole look is saved every few
+// seconds and comes back when the page opens.
+let lastSettings = "";
+try {
+  const s = JSON.parse(localStorage.getItem("astraSettings") || "null");
+  if (s && s.num) { states.apply(s); lastSettings = JSON.stringify(readState()); }
+} catch (e) {}
+setInterval(() => {
+  if (states.busy()) return;
+  const s = JSON.stringify(readState());
+  if (s !== lastSettings) { lastSettings = s; try { localStorage.setItem("astraSettings", s); } catch (e) {} }
+}, 2000);
+
+// --- Version and updates (the bridge runs git for us; see web_bridge.py) ------
+async function checkUpdates(now) {
+  let v;
+  try { v = await (await fetch("version.json" + (now ? "?now" : ""), { cache: "no-store" })).json(); }
+  catch (e) { v = null; }
+  const btn = $("tabAbout"), msg = $("upMsg"), news = $("upNews");
+  news.innerHTML = ""; $("upGo").style.display = "none"; $("upCheck").style.display = "";
+  if (!v || !v.git) {   // an older launcher, or a copy that isn't from GitHub
+    btn.textContent = "Version"; btn.classList.remove("new");
+    msg.textContent = v ? "This copy wasn't downloaded with git, so it can't check for updates." :
+      "Can't check for updates. Close the Terminal window and double-click Astra Web Demo again.";
+    $("upCheck").style.display = v ? "none" : "";
+    return;
+  }
+  $("upVer").textContent = "· version " + v.version;
+  $("upWhen").textContent = v.checking ? "Checking…" : v.checked ? "Checked " + new Date(v.checked * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  if (v.behind > 0) {
+    btn.textContent = "Update"; btn.classList.add("new");
+    btn.title = `Version ${v.latest} is available (you have ${v.version})`;
+    msg.textContent = `Version ${v.latest} is available. You have version ${v.version} (${v.date}). What's new:`;
+    for (const line of v.news || []) { const li = document.createElement("li"); li.textContent = line; news.append(li); }
+    $("upGo").style.display = "";
+  } else {
+    btn.textContent = "v" + v.version; btn.classList.remove("new");
+    btn.title = `Point Player version ${v.version} (${v.date})`;
+    msg.textContent = v.error ? `You have version ${v.version}. ${v.error}.`
+      : v.checked ? `You have the latest version (${v.version}, ${v.date}).` : `You have version ${v.version} (${v.date}). Checking for updates…`;
+  }
+  if (v.checking || !v.checked) setTimeout(() => checkUpdates(), 4000);
+}
+$("upCheck").onclick = () => { $("upWhen").textContent = "Checking…"; checkUpdates(true); };
+$("upGo").onclick = async () => {
+  if (recorder) { toast("Stop recording first."); return; }
+  $("upGo").disabled = true; $("upMsg").textContent = "Updating…";
+  let r;
+  try { r = await (await fetch("update", { method: "POST", headers: { "X-Point-Player": "1" } })).json(); }
+  catch (e) { r = { ok: false, message: "The update didn't run. Is the Terminal window still open?" }; }
+  $("upGo").disabled = false;
+  if (!r.ok) { $("upMsg").textContent = r.message; return; }
+  try { localStorage.setItem("astraSettings", JSON.stringify(readState())); } catch (e) {}
+  if (r.restart) {
+    $("upMsg").textContent = "Updated. One more step: close the Terminal window, then double-click Astra Web Demo again.";
+    $("upNews").innerHTML = ""; $("upGo").style.display = "none";
+    $("tabAbout").textContent = "Restart";
+  } else {
+    $("upMsg").textContent = "Updated. Reloading…";
+    setTimeout(() => location.reload(), 800);
+  }
+};
+checkUpdates();
+setInterval(() => checkUpdates(), 15 * 60 * 1000);
+
+// Small dots on the section tabs show what's active.
+setInterval(() => {
+  const anyMod = Object.values(mods).some(m => m.wave !== "off");
+  $("tabAnim").classList.toggle("live", anyMod);
+  $("tabAudio").classList.toggle("live", !!audio);
+  $("tabMotion").classList.toggle("live", motionOn || fxOn);
+  $("tabLook").classList.toggle("live", glyphOn);
+  $("movesBtn").classList.toggle("live", moves.playing());
+  $("tabStates").classList.toggle("live", states.busy());
+  $("tabAccrue").classList.toggle("live", accrue.S.on);
+  $("tabDraw").classList.toggle("live", drawOn);
+  $("tabPhone").classList.toggle("live", phone.connected());
+  $("tabExport").classList.toggle("live", !!recorder || plySeq.on || $("auto").checked);
+  $("tabMidi").classList.toggle("live", !!midiAccess);
+}, 250);
+
+// --- Render loop ---------------------------------------------------------------
+syncUI();
+layout();
+connect();
+let loopNo = 0;
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  modTick(now);
+  states.tick(now);
+  if (!moves.tick()) {
+    controls.autoRotate = $("spin").checked;
+    controls.autoRotateSpeed = 0.6 * live("moveSpeed");
+    controls.update();
+    moves.sample();
+  }
+  measureCameraSpeed();
+
+  // Zoom modulation: move the camera along its line of sight just for drawing,
+  // then put it back so orbiting, loops and the zoom slider keep working.
+  let savedPos = null;
+  if (mods.zoom.wave !== "off") {
+    const f = live("zoom") / Math.max(1e-4, +$("zoom").value);
+    savedPos = camera.position.clone();
+    const dir = camera.position.clone().sub(controls.target);
+    camera.position.copy(controls.target).addScaledVector(dir, f);
+  }
+  // Show the moving values next to animated sliders.
+  if (mods.near.wave !== "off" || mods.far.wave !== "off" || "near" in ov || "far" in ov) {
+    const [n, f] = liveNearFar();
+    $("nearV").textContent = fmt(n); $("farV").textContent = fmt(f);
+  }
+  if (mods.size.wave !== "off") $("sizeV").textContent = live("size").toFixed(1);
+
+  // Dot sizes are in screen pixels; the shader snaps them to whole pixels.
+  mat.uniforms.uScale.value = renderer.getPixelRatio();
+  if (points) points.visible = !accrue.hideLive();
+  accrue.tick(renderer.getPixelRatio(), live("size"));
+  phone.tick(renderer.getPixelRatio(), live("size"));
+  if (openPanel === "pAccrue" && loopNo % 6 === 0) accrueInfo();
+  const persist = fxOn && $("fxTrails").checked ? Math.min(0.94, camFx * live("fxAmt") * 0.9) : 0;
+  draw3dTick(now);
+  drawWithTrails(renderer, persist);
+
+  if (recorder && recRenderer) {
+    // Same look at the bigger size: scale dots by output height / on-screen height.
+    mat.uniforms.uScale.value = recSize[1] / viewH;
+    accrue.tick(recSize[1] / viewH, live("size")); phone.tick(recSize[1] / viewH, live("size"));
+    drawWithTrails(recRenderer, persist);
+    accrue.tick(renderer.getPixelRatio(), live("size")); phone.tick(renderer.getPixelRatio(), live("size"));
+    const s = Math.floor((now - recStart) / 1000);
+    $("recTime").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  if (savedPos) camera.position.copy(savedPos);
+
+  // Live readouts in whichever panel is open (cheap, and only that one).
+  loopNo++;
+  if (modUIDirty && loopNo % 6 === 0) { modUIDirty = false; syncModUI(); }
+  if (openPanel === "pAnim" && loopNo % 2 === 0) {
+    for (const p in MOD_PARAMS) {
+      const el = $(p), v = live(p), lo = +el.min, hi = +el.max;
+      $("am_lv_" + p).style.width = Math.round(Math.min(1, Math.max(0, (v - lo) / (hi - lo))) * 100) + "%";
+    }
+  } else if (openPanel === "pAudio" && loopNo % 2 === 0) drawSpectrum();
+  else if (openPanel === "pMotion" && loopNo % 3 === 0) $("motFill").style.width = Math.round(motionLevel * 100) + "%";
+  else if (openPanel === "pLook" && loopNo % 4 === 0) drawSwatches(false);
+});
+</script>
+
+<div id="ppGuide" hidden>
+  <section class="cx-grp" id="g-play"><button class="cx-grpbtn" aria-expanded="true">How to play</button><div>
+    <p class="cx-p">The Astra sees depth: every pixel knows how far away it is, so the room becomes a cloud of points you can fly round. Drag to orbit, scroll or pinch to zoom. <b>Range</b> sets the slice of the room that is kept (Near to Far).</p>
+    <p class="cx-p">The bar's buttons open one panel at a time: <b>Look</b> for colour and dots, <b>Animate</b> for everything that moves by itself, <b>Audio</b> and <b>Motion</b> for what the music and your body drive, <b>Moves</b> for camera moves, <b>States</b> to keep and morph looks, <b>Accrue</b> to leave trails in 3D, <b>Draw</b> to draw in the air with a pinch, <b>Export</b> and <b>Record</b> to take it away.</p>
+  </div></section>
+  <section class="cx-grp" id="g-demo"><button class="cx-grpbtn" aria-expanded="true">No camera? The demo figure</button><div>
+    <p class="cx-p">With no Astra connected (or in a preview), a figure dances in a small room in its place, and every few seconds its right hand draws a loop in the air. Everything works on it: looks, sound, motion, accrue, draw and recording. The moment the Astra sends a picture, the figure leaves.</p>
+  </div></section>
+  <section class="cx-grp" id="g-keys"><button class="cx-grpbtn" aria-expanded="true">Keys</button><div>
+    <p class="cx-p"><b>C</b> colour mode · <b>P</b> palette · <b>A</b> accrue · <b>D</b> draw · <b>O</b> moves · <b>I</b> iPhone · <b>M</b> motion · <b>R</b> record · <b>H</b> hide the controls · <b>+ −</b> zoom · <b>0</b> reset the view · <b>Esc</b> closes a panel.</p>
+  </div></section>
+  <section class="cx-grp" id="g-ver"><button class="cx-grpbtn" aria-expanded="true">Version and updates</button><div>
+    <p class="cx-p">Point Player checks for a newer version while it is open. The pill at the end of the bar says which version you have, and turns green when there is a new one.</p>
+    <p class="cx-p"><button type="button" id="ixUpdates" class="nomidi">Open version and updates</button></p>
+  </div></section>
+</div>
+<script src="surface/sections.js?v=20261209234757"></script>
+<script src="surface/marks.js?v=20261209234757"></script>
+<script src="surface/chrome.js?v=20261209234757"></script>
+<script>
+/* The studio chrome: cover, duck-rabbit index, namemark, colophon (Dimitry, 9 Dec 2026: "full CHAMY·XYZ chrome").
+   noKey: P and I already belong to the palette and the iPhone panel here. */
+(function () {
+  if (!window.SurfaceChrome) return;
+  var g = document.getElementById("ppGuide"); g.hidden = false;
+  // One page, two names (Dimitry, 9 Dec 2026, "Figurepoint"): on the Mac beside the Astra it is Point Player; on the
+  // web, played with a phone's camera, it is Figurepoint: a figure, not a room.
+  var web = location.protocol === "file:" || !/^(localhost|127\.0\.0\.1|\[::1\]|[\d.]+)$/.test(location.hostname);
+  var NAME = web ? "Figurepoint" : "Point Player";
+  if (web) document.title = NAME;
+  SurfaceChrome.mount({
+    name: NAME, sub: web ? "Body camera instrument" : "Depth camera instrument", version: (document.querySelector('meta[name="pp-version"]') || {}).content || "",
+    key: "point-player", noKey: true,
+    intro: web ? "<p>Your phone's camera finds a body and turns it into a cloud of points you can fly round: colour by distance, trails that stay, sound that moves it, and ink drawn in the air that hangs in the scene and plays back as music. Open <b>Range</b> and choose <b>Camera</b>; step back until your whole body is in the picture.</p>" : "<p>A depth camera turns the room into a cloud of points: a body, a wall, a hand in the air. I play it like an instrument: colour by distance, trails that stay, sound that moves it, and ink drawn in the air that hangs in the scene and plays back as music.</p>",
+    sections: [{ id: "pp-guide", title: "Guide", el: g, open: true }],
+    start: { folded: true, focus: true },
+    colophon: {
+      openSource: "Point Player stands on open hardware hacking, open standards and open-source software. Each is credited here, the foundations first.",
+      foundations: [
+        { group: "Ideas", name: "Structured-light depth sensing", by: "PrimeSense (2005-2013)", label: "method", for: "the Astra's chip, a cousin of the first Kinect's: a dot pattern read as distance" },
+        { group: "Ideas", name: "The Kinect hacking scene", by: "OpenKinect, OpenNI and artists since 2010", label: "inspiration", for: "depth cameras as instruments, point clouds as material" },
+        { group: "Ideas", name: "UPIC", by: "Iannis Xenakis, CEMAMu (1977)", label: "idea", for: "Draw: a drawing read as sound" },
+        { group: "Sister tools", name: "Current", by: "CHAMY·XYZ", label: "sister tool", url: "https://works.chamy.xyz/current/", for: "the bar, the panels and the swarm reader in Draw" },
+        { group: "Standards", name: "Web Audio API", by: "W3C", label: "standard", url: "https://www.w3.org/TR/webaudio/", for: "sound in and out" },
+        { group: "Standards", name: "WebGL", by: "Khronos Group", label: "standard", for: "the points, drawn on the graphics card" },
+        { group: "Standards", name: "Web MIDI", by: "W3C", label: "standard", for: "controllers" }
+      ],
+      credits: [
+        { name: "OpenNI2", licence: "Apache-2.0", copyright: "PrimeSense, Occipital (structureio)", url: "https://github.com/structureio/OpenNI2", for: "the driver, rebuilt for Apple Silicon", kind: "library" },
+        { name: "libusb", version: "1.0.30", licence: "LGPL-2.1", url: "https://libusb.info", for: "talking to the camera over USB", kind: "library" },
+        { name: "three.js", version: "0.160.0", licence: "MIT", copyright: "three.js authors", url: "https://threejs.org", for: "the 3D scene", kind: "library" },
+        { name: "MediaPipe Hand Landmarker", version: "0.10.21", licence: "Apache-2.0", copyright: "Google LLC", url: "https://github.com/google-ai-edge/mediapipe", for: "Draw: hands, on this device", kind: "library" },
+        { name: "MediaPipe Pose Landmarker (lite)", version: "0.10.21", licence: "Apache-2.0", copyright: "Google LLC", url: "https://github.com/google-ai-edge/mediapipe", for: "Camera: the body and its outline, on this device", kind: "library" }
+      ],
+      privacy: "<p>Everything stays on this device: the camera picture, the sound and the body and hand tracking never leave it. Settings are kept in this browser.</p>",
+      contact: { lead: "For questions, performances, workshops or collaborations, I’d love to hear from you.", email: "hi@chamy.xyz", links: [{ label: "Instagram @2urn_", url: "https://www.instagram.com/2urn_" }] },
+      license: "<p>" + NAME + " is © Dimitry Saïd Chamy / CHAMY·XYZ. The Astra driver work is Apache-2.0 (see the repository).</p>",
+      ai: { human: null, note: "Built in conversation with Claude (Anthropic) from the artist's direction. Not scored yet." }
+    }
+  });
+  var u = document.getElementById("ixUpdates");
+  if (u) u.onclick = function () { var t = document.getElementById("tabAbout"); if (t) t.click(); };
+})();
+</script>
+<script>(function(){var B=window.__BUILD__,T0=Date.now(),busy=false,shown=false;if(!B)return;
+var KI={"new":"<span class=\"sf-kind\" data-kind=\"new\" aria-hidden=\"true\" style=\"display:inline-flex;flex:none;width:16px;height:16px;align-items:center;justify-content:center;vertical-align:-3px;color:var(--acc,var(--accent,#55b8c9))\"><span style=\"display:block;width:12px;height:12px\"><svg viewBox=\"-.6 -.6 13.2 13.2\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;width:100%;height:100%;margin:0;fill:currentColor;stroke:none\"><path d=\"M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z\" style=\"fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round\"/></svg></span></span><span class=\"sf-kindw\" style=\"flex:none;align-self:baseline;font:600 9px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--acc,var(--accent,#55b8c9))\">New<span style=\"position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)\">:</span></span>","fix":"<span class=\"sf-kind\" data-kind=\"fix\" aria-hidden=\"true\" style=\"display:inline-flex;flex:none;width:16px;height:16px;align-items:center;justify-content:center;vertical-align:-3px;color:#e8b04a\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round\"><ellipse cx=\"8\" cy=\"11.4\" rx=\"4.3\" ry=\"2.1\"/><path d=\"M6.5 9.4a1.6 1.1 0 0 1 3 0M3.9 10.6 1.5 9.8M3.9 12.2 1.4 13M12.1 10.6l2.4-.8M12.1 12.2l2.5.8M8 2v2.4M4.6 3.3l1.2 1.7M11.4 3.3l-1.2 1.7\"/></svg></span><span class=\"sf-kindw\" style=\"flex:none;align-self:baseline;font:600 9px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:#e8b04a\">Fix<span style=\"position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)\">:</span></span>","change":"<span class=\"sf-kind\" data-kind=\"change\" aria-hidden=\"true\" style=\"display:inline-flex;flex:none;width:16px;height:16px;align-items:center;justify-content:center;vertical-align:-3px;color:#9aa5a8\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M12.8 6.4A5 5 0 0 0 3.5 5.2M3.2 9.6a5 5 0 0 0 9.3 1.2M3.3 2.6v2.8h2.8M12.7 13.4v-2.8H9.9\"/></svg></span><span class=\"sf-kindw\" style=\"flex:none;align-self:baseline;font:600 9px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:#9aa5a8\">Change<span style=\"position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)\">:</span></span>","lead":"<span class=\"sf-kind\" data-kind=\"new\" aria-hidden=\"true\" style=\"display:inline-flex;flex:none;width:16px;height:16px;align-items:center;justify-content:center;vertical-align:-3px;color:var(--acc,var(--accent,#55b8c9))\"><span style=\"display:block;width:12px;height:12px\"><svg viewBox=\"-.6 -.6 13.2 13.2\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;width:100%;height:100%;margin:0;fill:currentColor;stroke:none\"><path d=\"M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z\" style=\"fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round\"/></svg></span></span>","none":"<span style=\"display:inline-block;flex:none;width:16px;height:16px\"></span><span></span>"},WN=function(n){return n?"min(372px,calc(100vw - 24px))":""};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+/* a studio notice (surface/v1/notice.js) never shares a visit with an update: the pill marks itself and the visit, and says so */
+function upd(d,k,v){d.dataset.upd=k;try{sessionStorage.setItem("upd:shown","1")}catch(e){}try{document.dispatchEvent(new CustomEvent("surface:update",{detail:{kind:k,version:v&&v.version||""}}))}catch(e){}}
+function pro(it){var P=window.SurfacePro;if(!it.pro||!P||!P.BODY)return"";var st=P.state?P.state(it.pro):"locked";if(st==="key")st="beta";
+ return' <svg viewBox="0 0 24 24" aria-label="'+(st==="beta"?"Pro, open in the beta":"Pro")+'" role="img" style="display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-left:3px;fill:none;stroke:var(--acc,#55b8c9);stroke-width:2;stroke-linecap:round;stroke-linejoin:round">'+(st==="beta"?P.OPEN:P.SHUT)+P.BODY.replace('class="bolt"','class="bolt" style="fill:var(--acc,#55b8c9);stroke:none"')+'</svg>'}
+function item(it){var li=document.createElement("li");li.style.cssText="display:grid;grid-template-columns:16px 50px 1fr;gap:8px;align-items:start;position:relative";li.innerHTML=(KI[it.kind]||KI.none)+"<span style=\"align-self:baseline\">"+esc(it.text)+pro(it)+"</span>";return li}
+function lead(row){if(!KI)return;var s=document.createElement("span");s.innerHTML=KI.lead;s.style.cssText="display:inline-flex;flex:none;margin-right:6px";row.appendChild(s)}
+/* UPDATE NEVER WAITS (Dimitry, 26 Oct 23:57, iPad: "when I hit the update button, nothing happens ... I have to mash it"):
+   it used to wait for the service worker's update(), which in WebKit can last as long as the new worker's install (every
+   offline file, more each release), so the reload came late or never. Now it reloads after at most 900 ms whatever is
+   still pending (the pages come from the network first, so the reload is the new version), says "Updating…" at once,
+   and a second tap goes straight to the reload */
+/* UPDATING SHOWS IT IS WORKING (Dimitry, 27 Oct 00:27: "if you don't know if the button has responded at all, then you just
+   think it's broken. If you know that it's working, there's a progress bar or pulsing or anything, then you'll wait"):
+   the tapped button says Updating…, pulses, and a bar fills along it (and along the top of the notice) until the new
+   version opens. The bar eases toward the end and never claims to be done; reduced motion keeps the bar, drops the pulse */
+function upBusy(b){if(!b||b.getAttribute("aria-busy")==="true")return;if(!document.getElementById("upd-css")){var st=document.createElement("style");st.id="upd-css";
+ st.textContent="@keyframes updPulse{50%{opacity:.62}}@keyframes updBar{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}"+
+ ".upd-busy{position:relative;overflow:hidden;animation:updPulse 1s ease-in-out infinite}"+
+ ".upd-bar{content:'';position:absolute;left:0;bottom:0;width:100%;height:3px;background:currentColor;opacity:.85;transform-origin:left;animation:updBar 6s cubic-bezier(.1,.75,.2,1) forwards;pointer-events:none}"+
+ ".upd-bar{top:0;bottom:auto;height:2px;background:var(--accent,#55b8c9)}"+
+ "@media (prefers-reduced-motion:reduce){.upd-busy{animation:none}}";document.head.appendChild(st)}
+ b.textContent="Updating";b.setAttribute("aria-busy","true");b.classList.add("upd-busy");
+ var pill=document.querySelector("[data-upd=ready]");if(pill&&!pill.querySelector(".upd-bar")){var bar=document.createElement("i");bar.className="upd-bar";bar.setAttribute("aria-hidden","true");pill.appendChild(bar)}}
+var going=false;window.updateNow=function(ev){fresh(ev)};   /* the same Update, for a tool's own button (Current's Version section, 27 Oct) */
+function fresh(ev){var b=ev&&ev.currentTarget;if(b&&b.textContent)upBusy(b);
+ try{sessionStorage.setItem("upd:from",B)}catch(e){}var left=false,go=function(){if(left)return;left=true;try{dispatchEvent(new CustomEvent("surface:update-leaving"));window.SurfaceSelfTest&&SurfaceSelfTest.leaving&&SurfaceSelfTest.leaving()}catch(e){}location.reload()};
+ if(going){go();return}going=true;setTimeout(go,900);var ps=[];
+ if("caches"in window)ps.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf("figurepoint-")===0}).map(function(x){return caches.delete(x)}))}));
+ if(navigator.serviceWorker)ps.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.update().catch(function(){})}))}));
+ Promise.all(ps).then(go,go)}
+function newer(v){var n=(v&&v.notes)||[],mine=window.__VERSION__,out=[];for(var i=0;i<n.length;i++){if(mine&&n[i].v===mine)break;out.push(n[i])}
+ return mine&&out.length===n.length?out.slice(0,3):out}
+function pill(v){if(shown)return;if(held()){pend=v;waiting(v);return}waiting(null);shown=true;var notes=newer(v),d=document.createElement("div"),acc="var(--accent,#55b8c9)";d.setAttribute("role","status");upd(d,"ready",v);
+ d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden";d.style.width=WN(notes.length);
+ var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
+ var t=document.createElement("span");t.style.cssText="overflow:hidden;text-overflow:ellipsis;min-width:0";t.textContent=v&&v.version?"Version "+v.version+" is ready":"A newer version is ready";row.appendChild(t);
+ var mk=function(txt,css,lab){var b=document.createElement("button");b.type="button";b.textContent=txt;b.style.cssText="min-height:32px;border:0;cursor:pointer;font:600 12px/1 system-ui,sans-serif;"+css;if(lab)b.setAttribute("aria-label",lab);return b};
+ var list=null,more=null;
+ if(notes.length){more=mk("What’s new ▾","padding:0 8px;background:none;color:#b9c2c5;font-weight:500");more.setAttribute("aria-expanded","false");row.appendChild(more);
+  list=document.createElement("div");list.id="upd-notes";more.setAttribute("aria-controls","upd-notes");list.hidden=true;
+  list.style.cssText="box-sizing:border-box;padding:4px 10px 14px 16px;max-height:min(50vh,360px);overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;white-space:normal;width:100%;border-top:1px solid rgba(255,255,255,.1)";
+  var K={"new":["New",acc],"fix":["Fixed","#e8b04a"],"change":["Changed","#9aa5a8"]};
+  notes.forEach(function(n){var h=document.createElement("div");h.style.cssText="margin:12px 0 6px;font:500 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8a9396";h.textContent=n.v+(n.date?" · "+n.date:"");list.appendChild(h);
+   var ul=document.createElement("ul");ul.style.cssText="margin:0;padding:0;list-style:none;display:grid;gap:6px";
+   n.items.forEach(function(it){if(KI){ul.appendChild(item(it));return}var li=document.createElement("li");li.style.cssText="display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:baseline";var k=K[it.kind],tag=document.createElement("span");
+    tag.style.cssText="font:600 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:"+(k?k[1]:"#8a9396");tag.textContent=k?k[0]:"";var tx=document.createElement("span");tx.textContent=it.text;li.appendChild(tag);li.appendChild(tx);ul.appendChild(li)});
+   list.appendChild(ul)});
+  more.onclick=function(){var open=list.hidden;list.hidden=!open;more.setAttribute("aria-expanded",String(open));more.textContent=open?"What’s new ▴":"What’s new ▾"}}
+ var up=mk("Update","padding:0 14px;border-radius:999px;background:"+acc+";color:#04181c");up.onclick=fresh;row.appendChild(up);try{var mc=document.createElement("canvas").getContext("2d");mc.font="600 12px system-ui,sans-serif";up.style.minWidth=Math.ceil(mc.measureText("Updating").width+30)+"px"}catch(e){}   /* as wide as Updating from the start: the pill never changes size (Dimitry, 27 Oct 08:14) */
+ var x=mk("×","margin-left:auto;flex:none;width:32px;padding:0;background:none;color:#8a9396;font:16px/1 system-ui","Later");x.onclick=function(){d.remove();pd=null;shown=false};row.appendChild(x);
+ d.appendChild(row);if(list)d.appendChild(list);document.body.appendChild(d);pd=d;pdv=v}
+/* PERFORMING (surface/v1/perform.js, 22 Oct): while a show is on, a newer version never reloads the page and its pill
+   stays hidden; it waits, and the pill comes back when Performing ends */
+var held=function(){try{return!!(window.SurfacePerform&&SurfacePerform.on())}catch(e){return false}},pend=null,pd=null;
+/* A QUIET MARK WHILE IT WAITS (Dimitry, 31 Oct 11:57: in an app left Performing he never saw the update): the root carries
+   data-upd-waiting="<version>" and the event "surface:update-waiting" fires, so a tool can show a small dot (no pill, no
+   reload); it clears when the pill shows */
+var waiting=function(v){var H=document.documentElement;try{if(v){H.setAttribute("data-upd-waiting",(v&&v.version)||"new")}else H.removeAttribute("data-upd-waiting")}catch(e){}try{document.dispatchEvent(new CustomEvent("surface:update-waiting",{detail:{version:v&&v.version||null}}))}catch(e){}};
+var pdv=null;document.addEventListener("surfaceperform",function(e){var on=e.detail&&e.detail.on;if(on&&pd){pd.remove();pd=null;shown=false;pend=pdv;waiting(pdv)}   /* a pill put away by a show comes back after it, and marks itself meanwhile */else if(!on&&pend){var v=pend;pend=null;pill(v)}});
+var last=0;window.checkForUpdate=function(auto){if(busy)return Promise.resolve("busy");busy=true;last=Date.now();
+ return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){busy=false;
+  if(!v||!v.build)return"offline";if(v.build===B)return"current";
+  if(held()){pend=v;return"held"}
+  var early=auto&&Date.now()-T0<15000,k="upd:"+v.build;
+  if(early){try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");fresh();return"new"}}catch(e){}}
+  pill(v);return"new"},function(){busy=false;return"offline"})};
+addEventListener("load",function(){setTimeout(function(){window.checkForUpdate(true)},1200);setTimeout(done,600)});
+/* an app window on a computer is rarely hidden, so it also checks when it gets focus, when it comes back from sleep or
+   offline, and every five minutes; never more than once a minute (Dimitry, 19 Oct: on his Mac the notice never came) */
+var soon=function(){if(!document.hidden&&Date.now()-last>60000)window.checkForUpdate(false)};
+document.addEventListener("visibilitychange",soon);addEventListener("focus",soon);addEventListener("pageshow",soon);addEventListener("online",soon);
+setInterval(soon,300000);
+/* after an update the page says so once: "Updated to 0.17.4", with this version's notes one tap away */
+function done(){var f=null;try{f=sessionStorage.getItem("upd:from");sessionStorage.removeItem("upd:from")}catch(e){}if(!f||f===B)return;
+ var n=(window.__NOTES__||[])[0],d=document.createElement("div");d.setAttribute("role","status");upd(d,"done");
+ d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;transition:opacity .5s;box-sizing:border-box";var hasN=!!(n&&n.items&&n.items.length);d.style.width=WN(hasN);
+ var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
+ var t=document.createElement("span");t.textContent="Updated"+(window.__VERSION__?" to "+window.__VERSION__:"");row.appendChild(t);
+ var list=null,keep=false;
+ if(n&&n.items&&n.items.length){var m=document.createElement("button");m.type="button";m.textContent="What’s new ▾";m.style.cssText="min-height:32px;padding:0 8px;border:0;background:none;color:#b9c2c5;font:500 12px system-ui,sans-serif;cursor:pointer";row.appendChild(m);
+  list=document.createElement("ul");list.hidden=true;list.style.cssText="box-sizing:border-box;margin:0;padding:8px 10px 14px "+(KI?"16px":"30px")+";width:100%;max-height:min(50vh,360px);overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;white-space:normal;border-top:1px solid rgba(255,255,255,.1);display:none;gap:6px;align-content:start"+(KI?";list-style:none":"");
+  n.items.forEach(function(it){if(KI){list.appendChild(item(it));return}var li=document.createElement("li");li.textContent=it.text;list.appendChild(li)});
+  m.onclick=function(){keep=true;list.hidden=!list.hidden;list.style.display=list.hidden?"none":"grid";m.textContent=list.hidden?"What’s new ▾":"What’s new ▴"}}
+ var x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Close");x.style.cssText="margin-left:auto;flex:none;width:32px;height:32px;border:0;background:none;color:#8a9396;font:16px/1 system-ui;cursor:pointer";x.onclick=function(){d.remove()};row.appendChild(x);
+ d.appendChild(row);if(list)d.appendChild(list);document.body.appendChild(d);
+ setTimeout(function(){if(!keep&&d.isConnected){d.style.opacity="0";setTimeout(function(){d.remove()},600)}},7000)}
+})();</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* a new version's worker took over a page that loaded the old one's files: reload once, so page and scripts match; only
+   in the first seconds of a visit and never while performing (22 Oct: it could reload mid-show); later, the pill offers it */
+const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||performance.now()>15000)return;try{if(window.SurfacePerform&&SurfacePerform.on())return}catch(_){}try{if(sessionStorage.getItem("sw-reloaded"))return;sessionStorage.setItem("sw-reloaded","1")}catch(_){}try{dispatchEvent(new CustomEvent("surface:update-leaving"));window.SurfaceSelfTest&&SurfaceSelfTest.leaving&&SurfaceSelfTest.leaving()}catch(_){}location.reload()})}</script>
+</body>
+</html>
