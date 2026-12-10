@@ -2,228 +2,346 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Exchange Tally">
 <meta name="theme-color" content="#0d0d0c">
 <title>Exchange Tally</title>
-<meta name="claude:search" content="A phone shopping calculator that reads a price in Dominican pesos with the camera and shows the US dollar amount. Tap plus to add items to a running tally with a total in both currencies; swipe or double-tap to remove. Dark, high-contrast layout with a yellow scan frame, like a currency converter and shopping list in one.">
+<meta name="claude:search" content="A phone shopping calculator that reads a price in Dominican pesos with the camera, shows the US dollar amount in very large type and can read it aloud. Each item is added to a running tally with a small picture, in any of several languages. Dark, high-contrast, icon-driven layout with a yellow scan frame, like a currency converter and shopping list in one.">
+<meta name="description" content="Point your phone at a price in pesos, see and hear it in dollars, and keep a running tally.">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Exchange%20Tally%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0c%22%2C%22theme_color%22%3A%22%230d0d0c%22%7D">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* VOICE: a shopping companion for anyone, in any language: icons first, numbers huge.
+     COLOUR: black ground, off-white type, one yellow accent (the price you care about); square corners (studio).
+     TYPE: IBM Plex Mono for every number, Archivo for the few words; sizes scale with the aA control. */
   @font-face{font-family:"Minnerva Title";src:url(fonts/FFont-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-  :root{--sc-acc:#ffd54a;--sc-fg:#f3f1ea;
-    --bg:#0d0d0c; --panel:#171715; --line:#2a2a27; --ink:#f3f1ea; --dim:#8d8a80;
-    --accent:#ffd54a; --red:#ff5a4e; --green:#6fe39a;
-    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-    --sans: "Archivo", system-ui, sans-serif;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
-  body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  :root{--sc-acc:#ffd54a;--sc-fg:#f6f4ee;
+    --bg:#0b0b0a; --panel:#161614; --line:#34342f; --ink:#f6f4ee; --dim:#c2bfb5;
+    --accent:#ffd54a; --red:#ff5a4e;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:"Archivo",system-ui,sans-serif;
+    --z:1}
+  html[data-size="2"]{--z:1.2} html[data-size="3"]{--z:1.42}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 0}
   header{height:80px;flex:none}
-  .rate{font-family:var(--mono);font-size:11px;color:var(--dim);background:none;border:0;padding:6px 0;text-align:left;cursor:pointer}
-  .rate b{color:var(--ink);font-weight:600}
-
-  /* scanner */
-  .scan{position:relative;margin:0 10px;border-radius:0;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:42dvh}
-  .scan,.readout,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-  video{width:100%;height:100%;object-fit:cover;display:block}
-  .frame{position:absolute;left:12%;right:12%;top:36%;height:28%;border:2px solid var(--accent);border-radius:0;box-shadow:0 0 0 2000px rgba(0,0,0,.45);pointer-events:none}
-  .frame::after{content:"aim at a price";position:absolute;top:-22px;left:0;font-size:11px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
-  .start{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--dim);font-size:13px}
-  .btn{font:inherit;font-weight:700;border:0;border-radius:0;padding:12px 18px;background:var(--accent);color:#111;font-size:15px}
-  .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-  .status{position:absolute;bottom:8px;left:10px;font-size:11px;font-family:var(--mono);color:var(--dim);background:rgba(0,0,0,.55);padding:3px 7px}
-
-  /* readout */
-  .readout{margin:10px;padding:14px;border-radius:0;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:12px;user-select:none}
-  .readout .nums{flex:1;min-width:0}
-  .dop{font-family:var(--mono);font-size:15px;color:var(--dim)}
-  .usd{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1.1}
-  .readout.live .usd{color:var(--accent)}
-  .add{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:34px;font-weight:700;flex:none}
-  .add:disabled{opacity:.25}
-  .manual{display:flex;gap:8px;margin:0 10px}
-  .manual input{flex:1;min-width:0;font:600 17px var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:12px}
-
-  /* list */
-  .list{flex:1;margin:12px 10px 0;overflow:auto}
-  .item{position:relative;overflow:hidden;border-radius:0;margin-bottom:6px}
-  .item.swiping{background:var(--red)}
-  .item .del{display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase}
-  .item.swiping .del{display:block}
-  .row{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:0;touch-action:pan-y;transition:transform .2s}
-  .row{padding:8px 14px 8px 8px}
-  .row .th{flex:none;width:72px;height:72px;background:#000 center/cover no-repeat;border:1px solid var(--line);position:relative}
-  .row .th span{position:absolute;left:4px;top:3px;font:500 10px/1 var(--mono);color:#fff;text-shadow:0 1px 3px #000}
-  .row .pr{flex:1;text-align:right;min-width:0}
-  .row .d{display:block;font-family:var(--mono);font-size:13px;color:var(--dim)}
-  .row .u{display:block;font-family:var(--mono);font-size:22px;font-weight:600}
-  .empty{color:var(--dim);font-size:13px;text-align:center;padding:24px 10px;line-height:1.5}
-
-  footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-  .total small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .total .tu{font-family:var(--mono);font-size:28px;font-weight:700}
-  .total .td{font-family:var(--mono);font-size:13px;color:var(--dim)}
-  .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#111;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;display:none;gap:12px;align-items:center;z-index:9}
-  .toast button{font:inherit;font-weight:800;background:none;border:0;color:#111;text-decoration:underline}
-  dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(92vw,360px)}
-  dialog::backdrop{background:rgba(0,0,0,.6)}
-  dialog input{width:100%;font:600 20px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
-  dialog p{font-size:12px;color:var(--dim);line-height:1.5;margin:6px 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .ib{width:56px;height:56px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:0;padding:0;flex:none}
+  .ib[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .scan,.readout,.row,footer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
 
 <header aria-hidden="true"></header>
-<h1 class="sc-sr">Exchange Tally</h1>
+<h1 class="sr">Exchange Tally</h1>
 
+<style>
+  .scan{position:relative;margin:0 10px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:34dvh;border:1px solid var(--line)}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .frame{position:absolute;left:10%;right:10%;top:33%;height:34%;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.5)}
+  .frame i{position:absolute;width:26px;height:26px;border:4px solid var(--accent)}
+  .frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+  .frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+  .start{position:absolute;inset:0;display:flex;gap:18px;align-items:center;justify-content:center}
+  .big{width:96px;height:96px;display:grid;place-items:center;border:0;border-radius:0;background:var(--accent);color:#111}
+  .big svg.i{width:48px;height:48px;stroke-width:2}
+  .big.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
+  .flag{position:absolute;right:8px;bottom:8px;width:40px;height:40px;display:grid;place-items:center;background:rgba(0,0,0,.6);color:var(--ink)}
+  .flag svg.i{width:24px;height:24px}
+  .flag.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .flag.bad{color:var(--red)}
+</style>
 <div class="scan" id="scan">
-  <video id="video" playsinline muted></video>
-  <div class="frame" id="frame" hidden></div>
+  <video id="video" playsinline muted aria-hidden="true"></video>
+  <div class="frame" id="frame" hidden><i></i><i></i><i></i><i></i></div>
   <div class="start" id="start">
-    <div>Point the camera at a price tag in pesos.</div>
-    <button class="btn" id="camBtn">Start camera</button>
-    <label class="btn ghost">Snap a photo instead
+    <button class="big" id="camBtn" type="button" aria-label="Start camera" title="Start camera">
+      <svg class="i" viewBox="0 0 24 24"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>
+    </button>
+    <label class="big ghost" aria-label="Take a photo" title="Take a photo" role="button" tabindex="0">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>
       <input type="file" accept="image/*" capture="environment" id="photo" hidden>
     </label>
   </div>
-  <div class="status" id="status" hidden>loading reader…</div>
+  <div class="flag" id="flag" hidden aria-hidden="true"></div>
+  <div class="sr" id="live" aria-live="polite"></div>
 </div>
 
+<style>
+  .readout{margin:10px;padding:12px 12px 12px 16px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .readout .nums{flex:1}
+  .dop{font:600 calc(22px*var(--z))/1.15 var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .usd{font:700 calc(clamp(40px,13vw,60px)*var(--z))/1.05 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  .readout.live .usd{color:var(--accent)}
+  .acts{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .add{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#111;display:grid;place-items:center}
+  .add svg.i{width:40px;height:40px;stroke-width:2.6}
+  .add:disabled,.ib:disabled{opacity:.25}
+  .manual{display:flex;gap:8px;margin:0 10px;align-items:stretch}
+  .manual label{display:grid;place-items:center;width:56px;border:1px solid var(--line);color:var(--dim)}
+  .manual input{flex:1;font:600 calc(22px*var(--z)) var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:12px}
+  .manual input::placeholder{color:#77746b}
+</style>
 <div class="readout" id="readout">
-  <div class="nums">
+  <div class="nums" aria-live="polite">
     <div class="dop" id="dopTxt">RD$ —</div>
     <div class="usd" id="usdTxt">US$ —</div>
   </div>
-  <button class="add" id="addBtn" disabled aria-label="Add to tally">+</button>
+  <div class="acts">
+    <button class="add" id="addBtn" type="button" disabled aria-label="Add to the tally" title="Add to the tally">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+    </button>
+  </div>
+  <button class="ib" id="sayBtn" type="button" disabled aria-label="Read the price aloud" title="Read the price aloud">
+    <svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  </button>
 </div>
 
 <div class="manual">
-  <input id="manual" inputmode="decimal" placeholder="or type pesos, e.g. 1250" autocomplete="off">
+  <label for="manual" aria-label="Type a price in pesos" title="Type a price in pesos">
+    <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+  </label>
+  <input id="manual" inputmode="decimal" placeholder="RD$ 0" autocomplete="off" aria-label="Type a price in pesos">
 </div>
 
-<div class="list" id="list"></div>
+<style>
+  .list{flex:1;margin:12px 10px 0;padding-bottom:12px}
+  .item{position:relative;overflow:hidden;margin-bottom:6px}
+  .item.swiping{background:var(--red)}
+  .item .del{display:none;position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#fff}
+  .item.swiping .del{display:block}
+  .row{position:relative;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:var(--panel);border:1px solid var(--line);touch-action:pan-y;transition:transform .2s}
+  .th{flex:none;width:calc(76px*var(--z));height:calc(76px*var(--z));background:#000 center/cover no-repeat;border:1px solid var(--line);position:relative}
+  .th span{position:absolute;left:4px;top:3px;font:600 12px/1 var(--mono);color:#fff;text-shadow:0 1px 3px #000}
+  .pr{flex:1;text-align:right}
+  .pr .d{display:block;font:600 calc(17px*var(--z))/1.2 var(--mono);color:var(--dim)}
+  .pr .u{display:block;font:700 calc(30px*var(--z))/1.1 var(--mono)}
+  .empty{display:flex;justify-content:center;align-items:center;gap:14px;padding:28px 10px;color:var(--dim)}
+  .empty .grp{display:flex;align-items:center;gap:6px}
+  .empty svg.i{width:30px;height:30px}
+  .empty .sep{width:1px;height:34px;background:var(--line)}
+</style>
+<div class="list" id="list" aria-label="Your tally"></div>
 
+<style>
+  footer{position:sticky;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  .tot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .tot .sum{display:flex;align-items:center;gap:10px}
+  .sig{font:600 calc(30px*var(--z))/1 var(--sans);color:var(--dim)}
+  .tu{font:700 calc(clamp(34px,10vw,46px)*var(--z))/1 var(--mono);white-space:nowrap}
+  .td{font:600 calc(17px*var(--z))/1.2 var(--mono);color:var(--dim);white-space:nowrap}
+  .rate{font:500 calc(13px*var(--z))/1.2 var(--mono);color:var(--dim);background:none;border:0;padding:6px 0;text-align:right;white-space:nowrap}
+  .rate b{color:var(--ink);font-weight:600}
+  .tools{display:flex;gap:8px;margin-top:10px}
+  .tools .sp{flex:1}
+  .lang{position:relative}
+  .lang select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+  .lang b{position:absolute;right:3px;bottom:2px;font:600 10px/1 var(--mono);text-transform:uppercase}
+  #clearBtn.arm{background:var(--red);border-color:var(--red);color:#fff}
+  .aa{font:700 15px/1 var(--sans)}.aa span{font-size:22px}
+</style>
 <footer>
-  <div class="total">
-    <small>Total</small>
-    <div class="tu" id="totUsd">US$0.00</div>
-    <div class="td" id="totDop">RD$0</div>
-    <button class="rate" id="rateBtn" aria-label="Exchange rate. Tap to check or change it">1 USD = <b id="rateTxt">…</b> DOP</button>
+  <div class="tot">
+    <div>
+      <div class="sum"><span class="sig" aria-hidden="true">Σ</span><span class="sr">Total</span><span class="tu" id="totUsd">US$0.00</span></div>
+      <div class="td" id="totDop">RD$0</div>
+    </div>
+    <button class="rate" id="rateBtn" type="button" aria-label="Exchange rate" title="Exchange rate"><span translate="no">US$1 = RD$<b id="rateTxt">…</b></span></button>
   </div>
-  <button class="btn ghost" id="clearBtn">Clear</button>
+  <div class="tools">
+    <button class="ib" id="autoBtn" type="button" aria-pressed="false" aria-label="Read every price aloud" title="Read every price aloud">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 4.5v4M17.5 6.5h4"/></svg>
+    </button>
+    <button class="ib aa" id="sizeBtn" type="button" aria-label="Text size" title="Text size"><span aria-hidden="true">a<span>A</span></span></button>
+    <div class="ib lang" title="Language">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"/></svg>
+      <b id="langCode" translate="no">EN</b>
+      <select id="langSel" aria-label="Language" translate="no"></select>
+    </div>
+    <span class="sp"></span>
+    <button class="ib" id="clearBtn" type="button" aria-label="Clear the tally" title="Clear the tally">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+    </button>
+  </div>
 </footer>
 
-<div class="toast" id="toast"><span id="toastTxt"></span><button id="undoBtn">Undo</button></div>
+<style>
+  .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:8px 8px 8px 16px;font:700 20px var(--mono);display:none;gap:12px;align-items:center;z-index:9}
+  .toast button{width:48px;height:48px;display:grid;place-items:center;background:#111;color:var(--ink);border:0}
+  dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(92vw,380px)}
+  dialog::backdrop{background:rgba(0,0,0,.7)}
+  dialog .hd{display:flex;justify-content:space-between;align-items:center;font:600 18px var(--sans)}
+  dialog .x{font:28px/1 var(--sans);background:none;border:0;color:var(--dim);width:48px;height:48px;margin:-10px -12px -10px 0}
+  dialog .eq{display:flex;align-items:center;gap:8px;font:700 22px var(--mono);margin:12px 0}
+  dialog input{flex:1;font:700 28px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:10px}
+  dialog p{font-size:15px;color:var(--dim);line-height:1.5;margin:6px 0}
+  dialog .row2{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  dialog .ok{background:var(--accent);color:#111;border-color:var(--accent)}
+</style>
+<div class="toast" id="toast" role="status"><span id="toastTxt" translate="no"></span>
+  <button id="undoBtn" type="button" aria-label="Undo" title="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+</div>
 
 <dialog id="rateDlg" aria-label="Exchange rate">
-  <div style="display:flex;justify-content:space-between;align-items:center"><strong>Exchange rate</strong><button type="button" id="rateX" aria-label="Close" style="font:22px/1 var(--sans);background:none;border:0;color:var(--dim);width:44px;height:44px;margin:-10px -10px -10px 0">×</button></div>
+  <div class="hd"><span>Exchange rate</span><button type="button" class="x" id="rateX" aria-label="Close">×</button></div>
   <p id="rateSrc"></p>
-  <input id="rateIn" inputmode="decimal">
-  <p>Pesos per US dollar. Change it to match what your card or the casa de cambio actually gives you.</p>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-    <button class="btn ghost" id="rateLive">Use live rate</button>
-    <button class="btn" id="rateSave">Save</button>
+  <div class="eq" translate="no"><span>US$1 = RD$</span><input id="rateIn" inputmode="decimal" aria-label="Pesos per US dollar"></div>
+  <p>Change it to match what your card or the exchange office really gives you.</p>
+  <div class="row2">
+    <button class="ib" id="rateLive" type="button" aria-label="Use the live rate" title="Use the live rate"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <button class="ib ok" id="rateSave" type="button" aria-label="Save" title="Save"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
 </dialog>
 
+<script src="surface/lang.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-(() => {
+{
   const $ = id => document.getElementById(id);
+  const L = window.SurfaceLang;
+  const T = (s, v) => L ? L.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m);
   const store = {
     get(k, d){ try { const v = localStorage.getItem('xt.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
     set(k, v){ try { localStorage.setItem('xt.'+k, JSON.stringify(v)); } catch(e){ if (k === 'items') { const it = v.find(x => x.img); if (it) { it.img = null; this.set(k, v); } } } }
   };
-  const FALLBACK_RATE = 58.5; // approx. mid-market, Dec 2026 — replaced by live rate when online
+  const FALLBACK_RATE = 58.5;   // rough mid-market, Dec 2026; replaced by the live rate when online
 
-  let rate = store.get('rate', null);          // {value, source, at}
-  let items = store.get('items', []);          // [{dop, at}]
-  let current = null;                          // detected DOP amount
-  let removed = null;
+  let rate = store.get('rate', null);
+  let items = store.get('items', []);
+  let current = null, removed = null;
+  let auto = store.get('auto', false), size = store.get('size', 1);
 
   const fmtUsd = n => 'US$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const fmtDop = n => 'RD$' + n.toLocaleString('en-US',{minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits:2});
   const toUsd = dop => dop / rate.value;
 
+  const ICON = {
+    spin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+    bad: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>',
+    ok: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>',
+    cam: '<svg class="i" viewBox="0 0 24 24"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+    plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
+    swipe: '<svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M10 7l-5 5 5 5"/></svg>',
+    trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    arrow: '<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M5 12h14M14 7l5 5-5 5"/></svg>'
+  };
+  function flag(kind, msg){
+    const f = $('flag');
+    if (!kind) { f.hidden = true; return; }
+    f.hidden = false; f.className = 'flag ' + kind; f.innerHTML = ICON[kind] || '';
+    if (msg) $('live').textContent = T(msg);
+  }
+
+  /* ---------- speech: the price read aloud, in the chosen language ---------- */
+  const VOICE = { en: 'en-US', es: 'es-DO', fr: 'fr-FR', ht: 'ht-HT', pt: 'pt-BR' };
+  function spoken(dop){
+    const u = toUsd(dop), d = Math.floor(u + 1e-9), c = Math.round((u - d) * 100);
+    const pesos = T('{p} pesos', { p: String(Math.round(dop * 100) / 100) });
+    const usd = c ? T('{d} dollars and {c} cents', { d: String(d), c: String(c) }) : T('{d} dollars', { d: String(d) });
+    return pesos + '. ' + usd + '.';
+  }
+  function say(text){
+    if (!('speechSynthesis' in window) || !text) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text), lang = (L && L.lang) || 'en';
+      u.lang = VOICE[lang] || lang; u.rate = .92;
+      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  $('sayBtn').onclick = () => { if (current != null) say(spoken(current)); };
+  function setAuto(v){ auto = v; store.set('auto', v); $('autoBtn').setAttribute('aria-pressed', String(v)); }
+  $('autoBtn').onclick = () => { setAuto(!auto); if (auto) say(T('Reading prices aloud')); };
+  setAuto(auto);
+
+  /* ---------- text size ---------- */
+  function setSize(n){ size = n; store.set('size', n); document.documentElement.dataset.size = String(n); }
+  $('sizeBtn').onclick = () => setSize(size % 3 + 1);
+  setSize(size);
+
+  /* ---------- language ---------- */
+  function fillLangs(){
+    const sel = $('langSel'); if (!L) { $('langCode').textContent = 'EN'; return; }
+    sel.innerHTML = '';
+    L.langs.forEach(code => { const o = document.createElement('option'); o.value = code; o.textContent = L.sets[code].name || code; if (code === L.lang) o.selected = true; sel.appendChild(o); });
+    $('langCode').textContent = L.lang.toUpperCase();
+  }
+  $('langSel').onchange = e => { if (L) L.use(e.target.value); };
+  document.addEventListener('surface:lang', () => { fillLangs(); showRate(); render(); });
+
   /* ---------- rate ---------- */
   async function loadRate(force){
-    const fresh = rate && Date.now() - rate.at < 6*3600e3 && rate.source !== 'manual';
+    const fresh = rate && Date.now() - rate.at < 6*3600e3 && rate.source !== 'fallback';
     if (fresh && !force) return showRate();
+    if (rate && rate.source === 'manual' && !force) return showRate();
     try {
       const r = await fetch('https://open.er-api.com/v6/latest/USD');
       const j = await r.json();
-      if (j.rates && j.rates.DOP) {
-        rate = {value: j.rates.DOP, source: 'live', at: Date.now()};
-        store.set('rate', rate);
-      }
+      if (j.rates && j.rates.DOP) { rate = {value: j.rates.DOP, source: 'live', at: Date.now()}; store.set('rate', rate); }
     } catch(e){}
     if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: Date.now()};
     showRate(); render(); showCurrent();
   }
   function showRate(){
     $('rateTxt').textContent = rate.value.toFixed(2);
-    const when = new Date(rate.at).toLocaleString();
-    $('rateSrc').textContent = rate.source === 'live' ? `Live mid-market rate (open.er-api.com), fetched ${when}.`
-      : rate.source === 'manual' ? `Your own rate, set ${when}.`
-      : `Offline estimate. Connect to the internet for a live rate, or set your own.`;
+    const when = new Date(rate.at).toLocaleString((L && L.lang) || 'en');
+    $('rateSrc').textContent = rate.source === 'live' ? T('Live mid-market rate, {when}.', {when})
+      : rate.source === 'manual' ? T('Your own rate, {when}.', {when})
+      : T('Offline estimate. Go online for the live rate, or set your own.');
   }
   $('rateBtn').onclick = () => { $('rateIn').value = rate.value.toFixed(2); $('rateDlg').showModal(); };
+  $('rateX').onclick = () => $('rateDlg').close();
   $('rateSave').onclick = () => {
     const v = parseFloat($('rateIn').value.replace(',', '.'));
     if (v > 1) { rate = {value: v, source: 'manual', at: Date.now()}; store.set('rate', rate); }
     $('rateDlg').close(); showRate(); render(); showCurrent();
   };
-  $('rateX').onclick = () => $('rateDlg').close();
   $('rateLive').onclick = async () => { $('rateDlg').close(); await loadRate(true); };
 
-  /* ---------- parsing ---------- */
-  // Accepts "RD$1,250.00", "1.250,00", "1250", "$ 85.50"
+  /* ---------- parsing: "RD$1,250.00", "1.250,00", "1250", "$ 85.50" ---------- */
   function parsePrice(text){
-    const tokens = (text.replace(/[Oo]/g,'0').match(/\d[\d.,\s]*\d|\d/g) || [])
-      .map(t => t.replace(/\s/g,''));
+    const tokens = (text.replace(/[Oo]/g,'0').match(/\d[\d.,\s]*\d|\d/g) || []).map(t => t.replace(/\s/g,''));
     let best = null;
-    for (let t of tokens) {
-      let n;
-      const lastSep = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
-      if (lastSep > -1 && t.length - lastSep - 1 === 2) {           // decimals
-        n = parseFloat(t.slice(0,lastSep).replace(/[.,]/g,'') + '.' + t.slice(lastSep+1));
-      } else {
-        n = parseFloat(t.replace(/[.,]/g,''));                      // thousands separators
-      }
+    for (const t of tokens) {
+      let n; const lastSep = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
+      if (lastSep > -1 && t.length - lastSep - 1 === 2) n = parseFloat(t.slice(0,lastSep).replace(/[.,]/g,'') + '.' + t.slice(lastSep+1));
+      else n = parseFloat(t.replace(/[.,]/g,''));
       if (!isFinite(n) || n <= 0 || n > 10_000_000) continue;
       if (!best || t.length > best.len) best = {n, len: t.length};
     }
     return best ? best.n : null;
   }
-
   function showCurrent(){
     const ok = current != null && rate;
     $('dopTxt').textContent = ok ? fmtDop(current) : 'RD$ —';
     $('usdTxt').textContent = ok ? fmtUsd(toUsd(current)) : 'US$ —';
-    $('addBtn').disabled = !ok;
+    $('addBtn').disabled = $('sayBtn').disabled = !ok;
   }
 
-  /* ---------- OCR ---------- */
+  /* ---------- reading the price (Tesseract, on the device) ---------- */
   let worker = null;
   async function getWorker(){
     if (worker) return worker;
-    $('status').hidden = false; $('status').textContent = 'loading reader…';
+    flag('spin', 'Getting the reader ready');
     worker = await Tesseract.createWorker('eng');
     await worker.setParameters({ tessedit_char_whitelist: '0123456789.,$RD ', tessedit_pageseg_mode: '7' });
-    $('status').textContent = 'scanning';
+    flag('ok', 'Scanning');
     return worker;
   }
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
-
   function prep(src, sw, sh, crop){
-    // crop to the guide box, grayscale + contrast stretch, upscale for OCR
-    const [x,y,w,h] = crop ? [sw*.12, sh*.36, sw*.76, sh*.28] : [0,0,sw,sh];
+    const [x,y,w,h] = crop ? [sw*.10, sh*.33, sw*.80, sh*.34] : [0,0,sw,sh];
     const scale = Math.min(2, 1200 / w);
     canvas.width = w*scale; canvas.height = h*scale;
     ctx.drawImage(src, x,y,w,h, 0,0,canvas.width,canvas.height);
@@ -235,17 +353,20 @@
     ctx.putImageData(img,0,0);
     return canvas;
   }
-
-  let busy = false, scanning = false, lastHits = [], lastPhoto = null;
-  /* the item's picture: the camera frame at the moment + is tapped (or the snapped photo), a small square JPEG kept with the list */
+  let busy = false, scanning = false, lastHits = [], lastPhoto = null, lastSaid = null;
+  /* the item's picture: the camera frame when + is tapped (or the snapped photo), a small square JPEG kept with the list */
   function thumb(){
     const v = $('video'); let src = null, w = 0, h = 0;
     if (scanning && v.videoWidth) { src = v; w = v.videoWidth; h = v.videoHeight; }
     else if (lastPhoto) { src = lastPhoto; w = lastPhoto.naturalWidth; h = lastPhoto.naturalHeight; }
     if (!src) return null;
-    const c = document.createElement('canvas'), S = 144, m = Math.min(w, h); c.width = c.height = S;
+    const c = document.createElement('canvas'), S = 160, m = Math.min(w, h); c.width = c.height = S;
     c.getContext('2d').drawImage(src, (w-m)/2, (h-m)/2, m, m, 0, 0, S, S);
     try { return c.toDataURL('image/jpeg', 0.6); } catch(e){ return null; }
+  }
+  function found(n){
+    current = n; showCurrent(); $('readout').classList.add('live');
+    if (auto && n !== lastSaid) { lastSaid = n; say(spoken(n)); }
   }
   async function tick(){
     if (!scanning) return;
@@ -256,62 +377,52 @@
         const w = await getWorker();
         const { data } = await w.recognize(prep(v, v.videoWidth, v.videoHeight, true));
         const n = parsePrice(data.text);
-        // require the same reading twice in a row to stop flicker
         lastHits.push(n); if (lastHits.length > 2) lastHits.shift();
-        if (n != null && lastHits.every(x => x === n)) {
-          current = n; showCurrent(); $('readout').classList.add('live');
-        }
-      } catch(e){ $('status').textContent = 'reader error'; }
+        if (n != null && lastHits.every(x => x === n)) found(n);   // the same reading twice in a row, so it doesn't flicker
+      } catch(e){ flag('bad', 'The reader stopped. Type the price instead.'); }
       busy = false;
     }
     setTimeout(tick, 350);
   }
-
   $('camBtn').onclick = async () => {
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width:{ideal:1280}, height:{ideal:960} }, audio:false });
       const v = $('video'); v.srcObject = s; await v.play();
       $('start').hidden = true; $('frame').hidden = false;
       scanning = true; tick();
-    } catch(e){
-      $('start').firstElementChild.textContent = 'Camera unavailable here. Use “Snap a photo” or type the price.';
-    }
+    } catch(e){ $('camBtn').disabled = true; $('camBtn').style.opacity = .25; flag('bad', 'No camera here. Take a photo or type the price.'); }
   };
-
+  document.querySelector('label.big').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('photo').click(); } };
   $('photo').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); lastPhoto = img;
-    $('status').hidden = false;
     const w = await getWorker();
     await w.setParameters({ tessedit_pageseg_mode: '11' });
     const { data } = await w.recognize(prep(img, img.naturalWidth, img.naturalHeight, false));
     await w.setParameters({ tessedit_pageseg_mode: '7' });
     const n = parsePrice(data.text);
-    $('status').textContent = n == null ? 'no price found — try closer' : 'read from photo';
-    if (n != null) { current = n; showCurrent(); }
+    if (n == null) flag('bad', 'No price found. Try closer.'); else { flag('ok', 'Price found'); found(n); }
     e.target.value = '';
   };
-
   $('manual').oninput = e => { current = parsePrice(e.target.value); showCurrent(); };
   $('manual').onkeydown = e => { if (e.key === 'Enter') add(); };
 
-  /* ---------- tally ---------- */
+  /* ---------- the tally ---------- */
   function add(){
     if (current == null) return;
     items.push({dop: current, at: Date.now(), img: thumb()}); lastPhoto = null;
     store.set('items', items); render();
     if (navigator.vibrate) navigator.vibrate(15);
+    if (auto) say(T('Added. Total {t}.', { t: spoken(items.reduce((s,it) => s + it.dop, 0)) }));
     $('manual').value = ''; $('readout').classList.remove('live');
-    current = null; lastHits = []; showCurrent();
-    $('list').scrollTop = $('list').scrollHeight;
+    current = null; lastHits = []; lastSaid = null; showCurrent();
   }
   $('addBtn').onclick = add;
   $('readout').ondblclick = add;
-
   function remove(i){
     removed = {item: items[i], i};
     items.splice(i,1); store.set('items', items); render();
-    toast(`Removed ${fmtDop(removed.item.dop)}`);
+    toast('− ' + fmtDop(removed.item.dop));
   }
   $('undoBtn').onclick = () => {
     if (!removed) return;
@@ -319,39 +430,43 @@
     store.set('items', items); render(); $('toast').style.display = 'none';
   };
   let tt;
-  function toast(msg){
-    $('toastTxt').textContent = msg; $('toast').style.display = 'flex';
-    clearTimeout(tt); tt = setTimeout(() => $('toast').style.display = 'none', 4000);
-  }
+  function toast(msg){ $('toastTxt').textContent = msg; $('toast').style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => $('toast').style.display = 'none', 5000); }
+  /* clear: tap once to arm (the bin turns red), tap again within 3 s to clear; no words needed */
+  let armT;
   $('clearBtn').onclick = () => {
+    const b = $('clearBtn');
     if (!items.length) return;
-    if (confirm('Clear the whole tally?')) { items = []; store.set('items', items); render(); }
+    if (!b.classList.contains('arm')) { b.classList.add('arm'); b.setAttribute('aria-label', T('Tap again to clear the tally')); clearTimeout(armT);
+      armT = setTimeout(() => { b.classList.remove('arm'); b.setAttribute('aria-label', T('Clear the tally')); }, 3000); return; }
+    b.classList.remove('arm'); b.setAttribute('aria-label', T('Clear the tally'));
+    items = []; store.set('items', items); render();
   };
 
   function render(){
-    const L = $('list'); L.innerHTML = '';
+    const Lst = $('list'); Lst.innerHTML = '';
     if (!items.length) {
-      L.innerHTML = '<div class="empty">Scan or type a price, then tap <b>+</b>.<br>Swipe an item left or double-tap it to remove.</div>';
+      Lst.innerHTML = `<div class="empty" role="img" aria-label="${T('Scan a price, then tap plus. Swipe an item left to remove it.')}">
+        <span class="grp">${ICON.cam}${ICON.arrow}${ICON.plus}</span><span class="sep"></span><span class="grp">${ICON.swipe}${ICON.trash}</span></div>`;
     }
     items.forEach((it, i) => {
       const wrap = document.createElement('div'); wrap.className = 'item';
-      wrap.innerHTML = `<div class="del">Remove</div>
-        <div class="row"><span class="th" role="img" aria-label="Item ${i+1}"><span>${i+1}</span></span><span class="pr"><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></span></div>`;
-      if (it.img && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.img)) wrap.querySelector('.th').style.backgroundImage = `url(${it.img})`;
+      wrap.innerHTML = `<div class="del" aria-hidden="true">${ICON.trash}</div>
+        <div class="row" translate="no"><span class="th"><span>${i+1}</span></span><span class="pr"><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></span></div>`;
+      const th = wrap.querySelector('.th');
+      th.setAttribute('role', 'img'); th.setAttribute('aria-label', T('Item {n}', { n: i + 1 }));
+      if (it.img && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.img)) th.style.backgroundImage = `url(${it.img})`;
       const row = wrap.querySelector('.row');
       let x0 = null, dx = 0, lastTap = 0;
       row.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; row.style.transition = 'none'; wrap.classList.add('swiping'); }, {passive:true});
-      row.addEventListener('touchmove', e => { if (x0==null) return; dx = Math.min(0, e.touches[0].clientX - x0); row.style.transform = `translateX(${dx}px)`; }, {passive:true});
+      row.addEventListener('touchmove', e => { if (x0 == null) return; dx = Math.min(0, e.touches[0].clientX - x0); row.style.transform = `translateX(${dx}px)`; }, {passive:true});
       row.addEventListener('touchend', () => {
         row.style.transition = '';
         if (dx < -90) { row.style.transform = 'translateX(-110%)'; setTimeout(() => remove(i), 180); }
         else { row.style.transform = ''; setTimeout(() => wrap.classList.remove('swiping'), 200); }
         x0 = null;
       });
-      row.addEventListener('click', () => {           // double-tap (works on iOS, which lacks reliable dblclick)
-        const now = Date.now(); if (now - lastTap < 350) remove(i); lastTap = now;
-      });
-      L.appendChild(wrap);
+      row.addEventListener('click', () => { const now = Date.now(); if (now - lastTap < 350) remove(i); lastTap = now; });
+      Lst.appendChild(wrap);
     });
     const tot = items.reduce((s,it) => s + it.dop, 0);
     $('totDop').textContent = fmtDop(tot);
@@ -360,57 +475,63 @@
 
   if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: 0};
   showRate(); render(); loadRate(false);
-})();
+  fillLangs(); if (L) L.start({ tables: ['lang/languages.csv', 'surface/lang/chrome.csv', 'lang/tool.csv'] });
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+  else { $('sayBtn').hidden = true; $('autoBtn').hidden = true; }
+}
 </script>
 <script src="surface/sections.js"></script>
 <script src="surface/marks.js"></script>
 <script src="surface/chrome.js"></script>
 <script>
 /* The studio chrome (Surface v1 chrome.js, bundled from 2urn/sys): cover, duck-rabbit index, namemark, colophon. */
-(function () {
-  if (!window.SurfaceChrome) return;
-  var dlg = function () { var b = document.getElementById("rateBtn"); if (b) b.click(); };
-  var chrome = SurfaceChrome.mount({
-    name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.3.0", key: "exchange-tally",
-    intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p>" +
-           "<p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
-    start: { folded: true, focus: true },
-    sections: [
-      { id: "et-guide", title: "Guide", rows: [
-        { title: "Scan a price", html: "<p>Tap <b>Start camera</b> and hold the price inside the yellow box. Big printed numbers read best. Check the peso amount above the dollars before you add it.</p>" },
-        { title: "Add to the tally", html: "<p>Tap the round <b>+</b>, or double-tap the readout. The camera keeps a small picture of the item with its price, so you can tell what is what.</p>" },
-        { title: "Remove an item", html: "<p>Swipe it left, or double-tap it. <b>Undo</b> brings it back for a few seconds.</p>" },
-        { title: "No camera?", html: "<p>Use <b>Snap a photo</b>, or type the peso amount in the box under the readout.</p>" },
-        { title: "The total", html: "<p>The foot of the screen keeps the total in dollars and pesos. <b>Clear</b> starts a new basket.</p>" }
-      ]},
-      { id: "et-rate", title: "Exchange rate", html: "<p class=\"cx-p\">The live rate is the mid-market rate. Card networks, shops and exchange offices usually give a little less. If you know your real rate, set it yourself.</p><p class=\"cx-p\"><button type=\"button\" id=\"ixRate\" class=\"btn ghost\">Check or change the rate</button></p>" },
-      { id: "et-install", title: "Keep it on your phone", html: "<p class=\"cx-p\">On iPhone, in Safari: tap Share, then <b>Add to Home Screen</b>. On Android, in Chrome: the menu, then <b>Add to Home screen</b>. It then opens like an app.</p>" }
-    ],
-    colophon: {
-      openSource: "Exchange Tally stands on open-source text recognition, an open exchange-rate feed and web standards. Each is credited here, the foundations first.",
-      foundations: [
-        { group: "Ideas", name: "Optical character recognition", by: "a long line of work, from Tesseract at HP (1985–1994) to Google (2006–)", label: "method", for: "reading the price from the camera" },
-        { group: "Ideas", name: "The shopping tally", by: "the paper list and the pocket calculator", label: "inspiration", for: "a running total you can strike items from" },
-        { group: "Standards", name: "Media Capture and Streams (getUserMedia)", by: "W3C", label: "standard", url: "https://www.w3.org/TR/mediacapture-streams/", for: "the live camera" },
-        { group: "Standards", name: "ISO 4217", by: "ISO", label: "standard", for: "DOP and USD, the currency codes" }
+{
+  if (window.SurfaceChrome) {
+    const chrome = SurfaceChrome.mount({
+      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.0", key: "exchange-tally",
+      intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
+      start: { folded: true, focus: true },
+      sections: [
+        { id: "et-guide", title: "Guide", rows: [
+          { title: "Scan a price", html: "<p>Tap the camera and hold the price inside the yellow corners. Big printed numbers read best. Check the peso amount above the dollars before you add it.</p>" },
+          { title: "Take a photo", html: "<p>No live camera? Tap the picture button and photograph the price.</p>" },
+          { title: "Type a price", html: "<p>Type the peso amount in the box under the price.</p>" },
+          { title: "Add to the tally", html: "<p>Tap the round plus. The camera keeps a small picture of the item with its price.</p>" },
+          { title: "Remove an item", html: "<p>Swipe it left, or double-tap it. The arrow brings it back for a few seconds.</p>" },
+          { title: "Hear the price", html: "<p>The speaker reads the price aloud. The speaker with a plus reads every new price, and the total after each item.</p>" },
+          { title: "Bigger numbers", html: "<p>The aA button makes all the numbers bigger, in three steps.</p>" },
+          { title: "Language", html: "<p>The globe changes the language of the words and of the voice.</p>" },
+          { title: "Start over", html: "<p>Tap the bin, then tap it again while it is red.</p>" }
+        ]},
+        { id: "et-rate", title: "Exchange rate", html: "<p class=\"cx-p\">The live rate is the mid-market rate. Card networks, shops and exchange offices usually give a little less. If you know your real rate, tap the rate under the total and set it yourself.</p>" },
+        { id: "et-install", title: "Keep it on your phone", html: "<p class=\"cx-p\">On iPhone, in Safari: Share, then Add to Home Screen. On Android, in Chrome: the menu, then Add to Home screen. It then opens like an app.</p>" }
       ],
-      credits: [
-        { name: "Tesseract.js", version: "5", licence: "Apache-2.0", copyright: "Jerome Wu and contributors", url: "https://github.com/naptha/tesseract.js", for: "text recognition, on this device", kind: "library" },
-        { name: "Tesseract OCR", licence: "Apache-2.0", copyright: "Hewlett-Packard, Google and contributors", url: "https://github.com/tesseract-ocr/tesseract", for: "the engine inside Tesseract.js", kind: "library" },
-        { name: "ExchangeRate-API open endpoint", licence: "free with attribution", url: "https://www.exchangerate-api.com", for: "the live USD to DOP rate", kind: "data" },
-        { name: "Archivo", licence: "OFL-1.1", copyright: "Omnibus-Type", url: "https://fonts.google.com/specimen/Archivo", for: "the interface", kind: "type" },
-        { name: "IBM Plex Mono", licence: "OFL-1.1", copyright: "IBM Corp.", url: "https://github.com/IBM/plex", for: "the numbers", kind: "type" }
-      ],
-      privacy: "<p>Everything stays on this device: the camera picture is read here and never sent anywhere. Only the exchange rate is fetched. Your list and rate are kept in this browser.</p>",
-      contact: { lead: "Questions or ideas, I’d love to hear from you.", email: "hi@chamy.xyz", links: [{ label: "Instagram @2urn_", url: "https://www.instagram.com/2urn_" }] },
-      license: "<p>Exchange Tally is © Dimitry Saïd Chamy / CHAMY·XYZ, MIT License.</p>",
-      ai: { human: null, note: "Built in conversation with Claude (Anthropic) from the artist's direction." }
-    }
-  });
-  document.addEventListener("click", function (e) {
-    if (e.target && e.target.id === "ixRate") { chrome.close(); setTimeout(dlg, 350); }
-  });
-})();
+      colophon: {
+        openSource: "Exchange Tally stands on open-source text recognition, an open exchange-rate feed and web standards. Each is credited here, the foundations first.",
+        foundations: [
+          { group: "Ideas", name: "Optical character recognition", by: "Tesseract at HP (1985–1994), then Google (2006–)", label: "method", for: "reading the price from the camera" },
+          { group: "Ideas", name: "The shopping tally", by: "the paper list and the pocket calculator", label: "inspiration", for: "a running total you can strike items from" },
+          { group: "Ideas", name: "Icons before words", by: "Otto Neurath's Isotype (1925–) and public signage", label: "idea", for: "an interface anyone can read, in any language" },
+          { group: "Standards", name: "Media Capture and Streams", by: "W3C", label: "standard", url: "https://www.w3.org/TR/mediacapture-streams/", for: "the live camera" },
+          { group: "Standards", name: "Web Speech API", by: "W3C Community Group", label: "standard", url: "https://webaudio.github.io/web-speech-api/", for: "reading prices aloud, with the phone's own voices" },
+          { group: "Standards", name: "ISO 4217", by: "ISO", label: "standard", for: "DOP and USD, the currency codes" },
+          { group: "Sister tools", name: "Surface", by: "CHAMY·XYZ", label: "sister tool", for: "the chrome, the index and the translation tables" }
+        ],
+        credits: [
+          { name: "Tesseract.js", version: "5", licence: "Apache-2.0", copyright: "Jerome Wu and contributors", url: "https://github.com/naptha/tesseract.js", for: "text recognition, on this device", kind: "library" },
+          { name: "Tesseract OCR", licence: "Apache-2.0", copyright: "Hewlett-Packard, Google and contributors", url: "https://github.com/tesseract-ocr/tesseract", for: "the engine inside Tesseract.js", kind: "library" },
+          { name: "ExchangeRate-API open endpoint", licence: "free, with attribution", url: "https://www.exchangerate-api.com", for: "the live USD to DOP rate", kind: "data" },
+          { name: "Archivo", licence: "OFL-1.1", copyright: "Omnibus-Type", url: "https://fonts.google.com/specimen/Archivo", for: "the interface", kind: "type" },
+          { name: "IBM Plex Mono", licence: "OFL-1.1", copyright: "IBM Corp.", url: "https://github.com/IBM/plex", for: "the numbers", kind: "type" }
+        ],
+        privacy: "<p>Everything stays on this device: the camera picture is read here and never sent anywhere, and the voice is your phone's own. Only the exchange rate is fetched. Your list and settings are kept in this browser.</p>",
+        contact: { lead: "Questions or ideas, I’d love to hear from you.", email: "hi@chamy.xyz", links: [{ label: "Instagram @2urn_", url: "https://www.instagram.com/2urn_" }] },
+        license: "<p>Exchange Tally is © Dimitry Saïd Chamy / CHAMY·XYZ. The code is MIT; the marks and FFF Minnerva are not.</p>",
+        ai: { human: null, note: "Built in conversation with Claude (Anthropic) from the artist's direction." }
+      }
+    });
+  }
+}
 </script>
 </body>
 </html>
