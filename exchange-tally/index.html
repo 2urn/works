@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Exchange Tally">
+<meta name="apple-mobile-web-app-title" content="Tally">
 <meta name="theme-color" content="#0d0d0c">
 <title>Exchange Tally</title>
 <meta name="claude:search" content="A phone shopping calculator that reads a price in Dominican pesos with the camera, shows the US dollar amount in very large type and can read it aloud. Each item is added to a running tally with a small picture, in any of several languages. Dark, high-contrast, icon-driven layout with a yellow scan frame, like a currency converter and shopping list in one.">
 <meta name="description" content="Point your phone at a price in pesos, see and hear it in dollars, and keep a running tally.">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Exchange%20Tally%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0c%22%2C%22theme_color%22%3A%22%230d0d0c%22%7D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:title" content="Exchange Tally">
+<meta property="og:description" content="Point your phone at a price in pesos, see and hear it in dollars, and keep a running tally.">
+<meta property="og:image" content="https://works.chamy.xyz/exchange-tally/og.jpg">
+<meta property="og:url" content="https://works.chamy.xyz/exchange-tally/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -164,7 +171,7 @@
     <div class="ib lang" title="Language">
       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"/></svg>
       <b id="langCode" translate="no">EN</b>
-      <select id="langSel" aria-label="Language" translate="no"></select>
+      <select id="langSel" aria-label="Language"></select>
     </div>
     <span class="sp"></span>
     <button class="ib" id="clearBtn" type="button" aria-label="Clear the tally" title="Clear the tally">
@@ -488,7 +495,7 @@
 {
   if (window.SurfaceChrome) {
     const chrome = SurfaceChrome.mount({
-      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.0", key: "exchange-tally",
+      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.1", key: "exchange-tally",
       intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
       start: { folded: true, focus: true },
       sections: [
