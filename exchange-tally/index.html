@@ -504,7 +504,7 @@
   const fitHead = () => { let m = 0; ['sc-duckBtn','sc-mark'].forEach(id => { const e = document.getElementById(id); if (e) m = Math.max(m, e.getBoundingClientRect().bottom); }); m = m ? { getBoundingClientRect: () => ({ bottom: m }) } : null; if (m) { const b = m.getBoundingClientRect().bottom; if (b > 0) document.querySelector('header').style.height = Math.ceil(b + 10 - (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + 'px'; } };
   if (window.SurfaceChrome) {
     const chrome = SurfaceChrome.mount({
-      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.2", key: "exchange-tally",
+      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.3", key: "exchange-tally",
       intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
       start: { folded: true, focus: true },
       sections: [
@@ -548,6 +548,64 @@
     });
     fitHead(); setTimeout(fitHead, 600); addEventListener('resize', fitHead);
   }
+}
+</script>
+<style>
+  /* the update strip: under the marks, the studio's lead sparkle, what's new by kind, Update and × */
+  #upd{position:fixed;left:10px;right:10px;z-index:60;background:var(--panel);border:1px solid var(--accent);padding:10px 8px 10px 12px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:start;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  #upd .t{font:600 15px/1.3 var(--sans)}
+  #upd .t b{color:var(--accent);font-weight:700}
+  #upd ul{grid-column:1/-1;list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px;font:14px/1.4 var(--sans);color:var(--dim);max-height:30vh;overflow:auto}
+  #upd li{display:grid;grid-template-columns:18px 1fr;gap:6px}
+  #upd li svg{width:16px;height:16px;margin-top:2px}
+  #upd .go{height:44px;padding:0 14px;background:var(--accent);color:#111;border:0;font:700 15px var(--sans)}
+  #upd .go[aria-busy="true"]{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}
+  #upd .x{width:44px;height:44px;background:none;border:0;color:var(--dim);font:26px/1 var(--sans)}
+</style>
+<div id="upd" role="status" hidden>
+  <div class="t"><span id="updT"></span></div>
+  <button type="button" class="go" id="updGo">Update</button>
+  <button type="button" class="x" id="updX" aria-label="Close">×</button>
+  <ul id="updL"></ul>
+</div>
+<script>
+/* Exchange Tally's update notice, after Current's pill (version.json beside the page: build, version, notes[{v, items[{kind,text}]}]).
+   Looks on load (after the first seconds), every 5 minutes and when the page comes back; never while a price is being read aloud. */
+{
+  const BUILD = "0.4.3", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+  const KIND = {
+    new: '<svg viewBox="-.6 -.6 13.2 13.2" style="color:var(--accent)" aria-label="New"><path d="M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    fix: '<svg viewBox="0 0 16 16" style="color:#e8b04a" aria-label="Fix" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="11.4" rx="4.3" ry="2.1"/><path d="M6.5 9.4a1.6 1.1 0 0 1 3 0M3.9 10.6 1.5 9.8M3.9 12.2 1.4 13M12.1 10.6l2.4-.8M12.1 12.2l2.5.8M8 2v2.4M4.6 3.3l1.2 1.7M11.4 3.3l-1.2 1.7"/></svg>',
+    change: '<svg viewBox="0 0 16 16" style="color:#9aa5a8" aria-label="Change" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 6.4A5 5 0 0 0 3.5 5.2M3.2 9.6a5 5 0 0 0 9.3 1.2M3.3 2.6v2.8h2.8M12.7 13.4v-2.8H9.9"/></svg>'
+  };
+  const newer = (a, b) => { a = a.split('.').map(Number); b = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i]||0) !== (b[i]||0)) return (a[i]||0) > (b[i]||0); return false; };
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let shownFor = null, dismissed = null;
+  try { dismissed = sessionStorage.getItem('xt.upd.x'); } catch (e) {}
+  function place(){ const h = document.querySelector('header'); $('upd').style.top = ((h ? h.getBoundingClientRect().bottom : 80) + 4) + 'px'; }
+  async function check(){
+    if (document.hidden) return;
+    let v; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; v = await r.json(); } catch (e) { return; }
+    if (!v || !v.version || !newer(v.version, BUILD) || v.version === shownFor || v.version === dismissed) return;
+    shownFor = v.version;
+    $('updT').innerHTML = esc(T('Version {v} is ready.', { v: '⁠' + v.version })).replace(v.version, '<b translate="no">' + esc(v.version) + '</b>');
+    const items = (v.notes || []).filter(n => newer(n.v, BUILD)).flatMap(n => n.items || []).slice(0, 6);
+    $('updL').innerHTML = items.map(it => '<li>' + (KIND[it.kind] || '<span></span>') + '<span>' + esc(it.text) + '</span></li>').join('');
+    $('updL').hidden = !items.length;
+    place(); $('upd').hidden = false;
+    try { document.dispatchEvent(new CustomEvent('surface:update', { detail: { kind: 'ready', version: v.version } })); } catch (e) {}
+  }
+  /* Update never waits: it says so at once and reloads the page under a fresh address, so no cache serves the old one */
+  $('updGo').onclick = () => {
+    const b = $('updGo'); if (b.getAttribute('aria-busy') === 'true') return location.reload();
+    b.setAttribute('aria-busy', 'true'); b.textContent = T('Updating…');
+    setTimeout(() => { const u = new URL(location.href); u.searchParams.set('v', shownFor || Date.now()); location.replace(u.toString()); }, 400);
+  };
+  $('updX').onclick = () => { $('upd').hidden = true; dismissed = shownFor; try { sessionStorage.setItem('xt.upd.x', shownFor); } catch (e) {} };
+  addEventListener('resize', place);
+  setTimeout(check, 4000); setInterval(check, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  window.checkForUpdate = check;
 }
 </script>
 </body>
