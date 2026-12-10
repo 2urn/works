@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Exchange Tally">
+<meta name="theme-color" content="#0d0d0c">
+<title>Exchange Tally</title>
+<meta name="claude:search" content="A phone shopping calculator that reads a price in Dominican pesos with the camera and shows the US dollar amount. Tap plus to add items to a running tally with a total in both currencies; swipe or double-tap to remove. Dark, high-contrast layout with a yellow scan frame, like a currency converter and shopping list in one.">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Exchange%20Tally%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0c%22%2C%22theme_color%22%3A%22%230d0d0c%22%7D">
+<style>
+  :root{
+    --bg:#0d0d0c; --panel:#171715; --line:#2a2a27; --ink:#f3f1ea; --dim:#8d8a80;
+    --accent:#ffd54a; --red:#ff5a4e; --green:#6fe39a;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+  h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0;font-weight:700}
+  h1 span{color:var(--accent)}
+  .rate{font-family:var(--mono);font-size:12px;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+  .rate b{color:var(--ink);font-weight:600}
+
+  /* scanner */
+  .scan{position:relative;margin:0 10px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:42dvh}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .frame{position:absolute;left:12%;right:12%;top:36%;height:28%;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.45);pointer-events:none}
+  .frame::after{content:"aim at a price";position:absolute;top:-22px;left:0;font-size:11px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+  .start{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--dim);font-size:13px}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--accent);color:#111;font-size:15px}
+  .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+  .status{position:absolute;bottom:8px;left:10px;font-size:11px;font-family:var(--mono);color:var(--dim);background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px}
+
+  /* readout */
+  .readout{margin:10px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:12px;user-select:none}
+  .readout .nums{flex:1;min-width:0}
+  .dop{font-family:var(--mono);font-size:15px;color:var(--dim)}
+  .usd{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1.1}
+  .readout.live .usd{color:var(--accent)}
+  .add{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:34px;font-weight:700;flex:none}
+  .add:disabled{opacity:.25}
+  .manual{display:flex;gap:8px;margin:0 10px}
+  .manual input{flex:1;min-width:0;font:600 17px var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+
+  /* list */
+  .list{flex:1;margin:12px 10px 0;overflow:auto}
+  .item{position:relative;overflow:hidden;border-radius:12px;margin-bottom:6px;background:var(--red)}
+  .item .del{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+  .row{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:pan-y;transition:transform .2s}
+  .row .n{font-family:var(--mono);font-size:11px;color:var(--dim);width:22px}
+  .row .d{flex:1;font-family:var(--mono);font-size:14px;color:var(--dim)}
+  .row .u{font-family:var(--mono);font-size:17px;font-weight:600}
+  .empty{color:var(--dim);font-size:13px;text-align:center;padding:24px 10px;line-height:1.5}
+
+  footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  .total small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .total .tu{font-family:var(--mono);font-size:28px;font-weight:700}
+  .total .td{font-family:var(--mono);font-size:13px;color:var(--dim)}
+  .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#111;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;display:none;gap:12px;align-items:center;z-index:9}
+  .toast button{font:inherit;font-weight:800;background:none;border:0;color:#111;text-decoration:underline}
+  dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(92vw,360px)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog input{width:100%;font:600 20px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+  dialog p{font-size:12px;color:var(--dim);line-height:1.5;margin:6px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exchange <span>Tally</span></h1>
+  <button class="rate" id="rateBtn">1 USD = <b id="rateTxt">…</b> DOP</button>
+</header>
+
+<div class="scan" id="scan">
+  <video id="video" playsinline muted></video>
+  <div class="frame" id="frame" hidden></div>
+  <div class="start" id="start">
+    <div>Point the camera at a price tag in pesos.</div>
+    <button class="btn" id="camBtn">Start camera</button>
+    <label class="btn ghost">Snap a photo instead
+      <input type="file" accept="image/*" capture="environment" id="photo" hidden>
+    </label>
+  </div>
+  <div class="status" id="status" hidden>loading reader…</div>
+</div>
+
+<div class="readout" id="readout">
+  <div class="nums">
+    <div class="dop" id="dopTxt">RD$ —</div>
+    <div class="usd" id="usdTxt">US$ —</div>
+  </div>
+  <button class="add" id="addBtn" disabled aria-label="Add to tally">+</button>
+</div>
+
+<div class="manual">
+  <input id="manual" inputmode="decimal" placeholder="or type pesos, e.g. 1250" autocomplete="off">
+</div>
+
+<div class="list" id="list"></div>
+
+<footer>
+  <div class="total">
+    <small>Total</small>
+    <div class="tu" id="totUsd">US$0.00</div>
+    <div class="td" id="totDop">RD$0</div>
+  </div>
+  <button class="btn ghost" id="clearBtn">Clear</button>
+</footer>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="undoBtn">Undo</button></div>
+
+<dialog id="rateDlg">
+  <strong>Exchange rate</strong>
+  <p id="rateSrc"></p>
+  <input id="rateIn" inputmode="decimal">
+  <p>Pesos per US dollar. Change it to match what your card or the casa de cambio actually gives you.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button class="btn ghost" id="rateLive">Use live rate</button>
+    <button class="btn" id="rateSave">Save</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('xt.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem('xt.'+k, JSON.stringify(v)); } catch(e){} }
+  };
+  const FALLBACK_RATE = 58.5; // approx. mid-market, Dec 2026 — replaced by live rate when online
+
+  let rate = store.get('rate', null);          // {value, source, at}
+  let items = store.get('items', []);          // [{dop, at}]
+  let current = null;                          // detected DOP amount
+  let removed = null;
+
+  const fmtUsd = n => 'US$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmtDop = n => 'RD$' + n.toLocaleString('en-US',{minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits:2});
+  const toUsd = dop => dop / rate.value;
+
+  /* ---------- rate ---------- */
+  async function loadRate(force){
+    const fresh = rate && Date.now() - rate.at < 6*3600e3 && rate.source !== 'manual';
+    if (fresh && !force) return showRate();
+    try {
+      const r = await fetch('https://open.er-api.com/v6/latest/USD');
+      const j = await r.json();
+      if (j.rates && j.rates.DOP) {
+        rate = {value: j.rates.DOP, source: 'live', at: Date.now()};
+        store.set('rate', rate);
+      }
+    } catch(e){}
+    if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: Date.now()};
+    showRate(); render(); showCurrent();
+  }
+  function showRate(){
+    $('rateTxt').textContent = rate.value.toFixed(2);
+    const when = new Date(rate.at).toLocaleString();
+    $('rateSrc').textContent = rate.source === 'live' ? `Live mid-market rate (open.er-api.com), fetched ${when}.`
+      : rate.source === 'manual' ? `Your own rate, set ${when}.`
+      : `Offline estimate. Connect to the internet for a live rate, or set your own.`;
+  }
+  $('rateBtn').onclick = () => { $('rateIn').value = rate.value.toFixed(2); $('rateDlg').showModal(); };
+  $('rateSave').onclick = () => {
+    const v = parseFloat($('rateIn').value.replace(',', '.'));
+    if (v > 1) { rate = {value: v, source: 'manual', at: Date.now()}; store.set('rate', rate); }
+    $('rateDlg').close(); showRate(); render(); showCurrent();
+  };
+  $('rateLive').onclick = async () => { $('rateDlg').close(); await loadRate(true); };
+
+  /* ---------- parsing ---------- */
+  // Accepts "RD$1,250.00", "1.250,00", "1250", "$ 85.50"
+  function parsePrice(text){
+    const tokens = (text.replace(/[Oo]/g,'0').match(/\d[\d.,\s]*\d|\d/g) || [])
+      .map(t => t.replace(/\s/g,''));
+    let best = null;
+    for (let t of tokens) {
+      let n;
+      const lastSep = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
+      if (lastSep > -1 && t.length - lastSep - 1 === 2) {           // decimals
+        n = parseFloat(t.slice(0,lastSep).replace(/[.,]/g,'') + '.' + t.slice(lastSep+1));
+      } else {
+        n = parseFloat(t.replace(/[.,]/g,''));                      // thousands separators
+      }
+      if (!isFinite(n) || n <= 0 || n > 10_000_000) continue;
+      if (!best || t.length > best.len) best = {n, len: t.length};
+    }
+    return best ? best.n : null;
+  }
+
+  function showCurrent(){
+    const ok = current != null && rate;
+    $('dopTxt').textContent = ok ? fmtDop(current) : 'RD$ —';
+    $('usdTxt').textContent = ok ? fmtUsd(toUsd(current)) : 'US$ —';
+    $('addBtn').disabled = !ok;
+  }
+
+  /* ---------- OCR ---------- */
+  let worker = null;
+  async function getWorker(){
+    if (worker) return worker;
+    $('status').hidden = false; $('status').textContent = 'loading reader…';
+    worker = await Tesseract.createWorker('eng');
+    await worker.setParameters({ tessedit_char_whitelist: '0123456789.,$RD ', tessedit_pageseg_mode: '7' });
+    $('status').textContent = 'scanning';
+    return worker;
+  }
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+
+  function prep(src, sw, sh, crop){
+    // crop to the guide box, grayscale + contrast stretch, upscale for OCR
+    const [x,y,w,h] = crop ? [sw*.12, sh*.36, sw*.76, sh*.28] : [0,0,sw,sh];
+    const scale = Math.min(2, 1200 / w);
+    canvas.width = w*scale; canvas.height = h*scale;
+    ctx.drawImage(src, x,y,w,h, 0,0,canvas.width,canvas.height);
+    const img = ctx.getImageData(0,0,canvas.width,canvas.height), d = img.data;
+    let min=255,max=0;
+    for (let i=0;i<d.length;i+=4){ const g=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)|0; d[i]=g; if(g<min)min=g; if(g>max)max=g; }
+    const k = 255/Math.max(1,max-min);
+    for (let i=0;i<d.length;i+=4){ const g=(d[i]-min)*k; d[i]=d[i+1]=d[i+2]=g; }
+    ctx.putImageData(img,0,0);
+    return canvas;
+  }
+
+  let busy = false, scanning = false, lastHits = [];
+  async function tick(){
+    if (!scanning) return;
+    const v = $('video');
+    if (!busy && v.videoWidth) {
+      busy = true;
+      try {
+        const w = await getWorker();
+        const { data } = await w.recognize(prep(v, v.videoWidth, v.videoHeight, true));
+        const n = parsePrice(data.text);
+        // require the same reading twice in a row to stop flicker
+        lastHits.push(n); if (lastHits.length > 2) lastHits.shift();
+        if (n != null && lastHits.every(x => x === n)) {
+          current = n; showCurrent(); $('readout').classList.add('live');
+        }
+      } catch(e){ $('status').textContent = 'reader error'; }
+      busy = false;
+    }
+    setTimeout(tick, 350);
+  }
+
+  $('camBtn').onclick = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width:{ideal:1280}, height:{ideal:960} }, audio:false });
+      const v = $('video'); v.srcObject = s; await v.play();
+      $('start').hidden = true; $('frame').hidden = false;
+      scanning = true; tick();
+    } catch(e){
+      $('start').firstElementChild.textContent = 'Camera unavailable here. Use “Snap a photo” or type the price.';
+    }
+  };
+
+  $('photo').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+    $('status').hidden = false;
+    const w = await getWorker();
+    await w.setParameters({ tessedit_pageseg_mode: '11' });
+    const { data } = await w.recognize(prep(img, img.naturalWidth, img.naturalHeight, false));
+    await w.setParameters({ tessedit_pageseg_mode: '7' });
+    const n = parsePrice(data.text);
+    $('status').textContent = n == null ? 'no price found — try closer' : 'read from photo';
+    if (n != null) { current = n; showCurrent(); }
+    e.target.value = '';
+  };
+
+  $('manual').oninput = e => { current = parsePrice(e.target.value); showCurrent(); };
+  $('manual').onkeydown = e => { if (e.key === 'Enter') add(); };
+
+  /* ---------- tally ---------- */
+  function add(){
+    if (current == null) return;
+    items.push({dop: current, at: Date.now()});
+    store.set('items', items); render();
+    if (navigator.vibrate) navigator.vibrate(15);
+    $('manual').value = ''; $('readout').classList.remove('live');
+    current = null; lastHits = []; showCurrent();
+    $('list').scrollTop = $('list').scrollHeight;
+  }
+  $('addBtn').onclick = add;
+  $('readout').ondblclick = add;
+
+  function remove(i){
+    removed = {item: items[i], i};
+    items.splice(i,1); store.set('items', items); render();
+    toast(`Removed ${fmtDop(removed.item.dop)}`);
+  }
+  $('undoBtn').onclick = () => {
+    if (!removed) return;
+    items.splice(removed.i, 0, removed.item); removed = null;
+    store.set('items', items); render(); $('toast').style.display = 'none';
+  };
+  let tt;
+  function toast(msg){
+    $('toastTxt').textContent = msg; $('toast').style.display = 'flex';
+    clearTimeout(tt); tt = setTimeout(() => $('toast').style.display = 'none', 4000);
+  }
+  $('clearBtn').onclick = () => {
+    if (!items.length) return;
+    if (confirm('Clear the whole tally?')) { items = []; store.set('items', items); render(); }
+  };
+
+  function render(){
+    const L = $('list'); L.innerHTML = '';
+    if (!items.length) {
+      L.innerHTML = '<div class="empty">Scan or type a price, then tap <b>+</b>.<br>Swipe an item left or double-tap it to remove.</div>';
+    }
+    items.forEach((it, i) => {
+      const wrap = document.createElement('div'); wrap.className = 'item';
+      wrap.innerHTML = `<div class="del">Remove</div>
+        <div class="row"><span class="n">${i+1}</span><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></div>`;
+      const row = wrap.querySelector('.row');
+      let x0 = null, dx = 0, lastTap = 0;
+      row.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; row.style.transition = 'none'; }, {passive:true});
+      row.addEventListener('touchmove', e => { if (x0==null) return; dx = Math.min(0, e.touches[0].clientX - x0); row.style.transform = `translateX(${dx}px)`; }, {passive:true});
+      row.addEventListener('touchend', () => {
+        row.style.transition = '';
+        if (dx < -90) { row.style.transform = 'translateX(-110%)'; setTimeout(() => remove(i), 180); }
+        else row.style.transform = '';
+        x0 = null;
+      });
+      row.addEventListener('click', () => {           // double-tap (works on iOS, which lacks reliable dblclick)
+        const now = Date.now(); if (now - lastTap < 350) remove(i); lastTap = now;
+      });
+      L.appendChild(wrap);
+    });
+    const tot = items.reduce((s,it) => s + it.dop, 0);
+    $('totDop').textContent = fmtDop(tot);
+    $('totUsd').textContent = rate ? fmtUsd(toUsd(tot)) : 'US$—';
+  }
+
+  if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: 0};
+  showRate(); render(); loadRate(false);
+})();
+</script>
+</body>
+</html>
