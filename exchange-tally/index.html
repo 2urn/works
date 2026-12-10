@@ -56,9 +56,12 @@
   .item .del{display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase}
   .item.swiping .del{display:block}
   .row{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:0;touch-action:pan-y;transition:transform .2s}
-  .row .n{font-family:var(--mono);font-size:11px;color:var(--dim);width:22px}
-  .row .d{flex:1;font-family:var(--mono);font-size:14px;color:var(--dim)}
-  .row .u{font-family:var(--mono);font-size:17px;font-weight:600}
+  .row{padding:8px 14px 8px 8px}
+  .row .th{flex:none;width:72px;height:72px;background:#000 center/cover no-repeat;border:1px solid var(--line);position:relative}
+  .row .th span{position:absolute;left:4px;top:3px;font:500 10px/1 var(--mono);color:#fff;text-shadow:0 1px 3px #000}
+  .row .pr{flex:1;text-align:right;min-width:0}
+  .row .d{display:block;font-family:var(--mono);font-size:13px;color:var(--dim)}
+  .row .u{display:block;font-family:var(--mono);font-size:22px;font-weight:600}
   .empty{color:var(--dim);font-size:13px;text-align:center;padding:24px 10px;line-height:1.5}
 
   footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
@@ -134,7 +137,7 @@
   const $ = id => document.getElementById(id);
   const store = {
     get(k, d){ try { const v = localStorage.getItem('xt.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
-    set(k, v){ try { localStorage.setItem('xt.'+k, JSON.stringify(v)); } catch(e){} }
+    set(k, v){ try { localStorage.setItem('xt.'+k, JSON.stringify(v)); } catch(e){ if (k === 'items') { const it = v.find(x => x.img); if (it) { it.img = null; this.set(k, v); } } } }
   };
   const FALLBACK_RATE = 58.5; // approx. mid-market, Dec 2026 — replaced by live rate when online
 
@@ -233,7 +236,17 @@
     return canvas;
   }
 
-  let busy = false, scanning = false, lastHits = [];
+  let busy = false, scanning = false, lastHits = [], lastPhoto = null;
+  /* the item's picture: the camera frame at the moment + is tapped (or the snapped photo), a small square JPEG kept with the list */
+  function thumb(){
+    const v = $('video'); let src = null, w = 0, h = 0;
+    if (scanning && v.videoWidth) { src = v; w = v.videoWidth; h = v.videoHeight; }
+    else if (lastPhoto) { src = lastPhoto; w = lastPhoto.naturalWidth; h = lastPhoto.naturalHeight; }
+    if (!src) return null;
+    const c = document.createElement('canvas'), S = 144, m = Math.min(w, h); c.width = c.height = S;
+    c.getContext('2d').drawImage(src, (w-m)/2, (h-m)/2, m, m, 0, 0, S, S);
+    try { return c.toDataURL('image/jpeg', 0.6); } catch(e){ return null; }
+  }
   async function tick(){
     if (!scanning) return;
     const v = $('video');
@@ -267,7 +280,7 @@
 
   $('photo').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+    const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); lastPhoto = img;
     $('status').hidden = false;
     const w = await getWorker();
     await w.setParameters({ tessedit_pageseg_mode: '11' });
@@ -285,7 +298,7 @@
   /* ---------- tally ---------- */
   function add(){
     if (current == null) return;
-    items.push({dop: current, at: Date.now()});
+    items.push({dop: current, at: Date.now(), img: thumb()}); lastPhoto = null;
     store.set('items', items); render();
     if (navigator.vibrate) navigator.vibrate(15);
     $('manual').value = ''; $('readout').classList.remove('live');
@@ -323,7 +336,8 @@
     items.forEach((it, i) => {
       const wrap = document.createElement('div'); wrap.className = 'item';
       wrap.innerHTML = `<div class="del">Remove</div>
-        <div class="row"><span class="n">${i+1}</span><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></div>`;
+        <div class="row"><span class="th" role="img" aria-label="Item ${i+1}"><span>${i+1}</span></span><span class="pr"><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></span></div>`;
+      if (it.img && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.img)) wrap.querySelector('.th').style.backgroundImage = `url(${it.img})`;
       const row = wrap.querySelector('.row');
       let x0 = null, dx = 0, lastTap = 0;
       row.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; row.style.transition = 'none'; wrap.classList.add('swiping'); }, {passive:true});
@@ -357,14 +371,14 @@
   if (!window.SurfaceChrome) return;
   var dlg = function () { var b = document.getElementById("rateBtn"); if (b) b.click(); };
   var chrome = SurfaceChrome.mount({
-    name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.2.0", key: "exchange-tally",
+    name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.3.0", key: "exchange-tally",
     intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p>" +
            "<p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
     start: { folded: true, focus: true },
     sections: [
       { id: "et-guide", title: "Guide", rows: [
         { title: "Scan a price", html: "<p>Tap <b>Start camera</b> and hold the price inside the yellow box. Big printed numbers read best. Check the peso amount above the dollars before you add it.</p>" },
-        { title: "Add to the tally", html: "<p>Tap the round <b>+</b>, or double-tap the readout.</p>" },
+        { title: "Add to the tally", html: "<p>Tap the round <b>+</b>, or double-tap the readout. The camera keeps a small picture of the item with its price, so you can tell what is what.</p>" },
         { title: "Remove an item", html: "<p>Swipe it left, or double-tap it. <b>Undo</b> brings it back for a few seconds.</p>" },
         { title: "No camera?", html: "<p>Use <b>Snap a photo</b>, or type the peso amount in the box under the readout.</p>" },
         { title: "The total", html: "<p>The foot of the screen keeps the total in dollars and pesos. <b>Clear</b> starts a new basket.</p>" }
