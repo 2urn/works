@@ -49,8 +49,10 @@
 
   /* list */
   .list{flex:1;margin:12px 10px 0;overflow:auto}
-  .item{position:relative;overflow:hidden;border-radius:12px;margin-bottom:6px;background:var(--red)}
-  .item .del{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+  .item{position:relative;overflow:hidden;border-radius:12px;margin-bottom:6px}
+  .item.swiping{background:var(--red)}
+  .item .del{display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+  .item.swiping .del{display:block}
   .row{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:pan-y;transition:transform .2s}
   .row .n{font-family:var(--mono);font-size:11px;color:var(--dim);width:22px}
   .row .d{flex:1;font-family:var(--mono);font-size:14px;color:var(--dim)}
@@ -322,12 +324,12 @@
         <div class="row"><span class="n">${i+1}</span><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></div>`;
       const row = wrap.querySelector('.row');
       let x0 = null, dx = 0, lastTap = 0;
-      row.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; row.style.transition = 'none'; }, {passive:true});
+      row.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; row.style.transition = 'none'; wrap.classList.add('swiping'); }, {passive:true});
       row.addEventListener('touchmove', e => { if (x0==null) return; dx = Math.min(0, e.touches[0].clientX - x0); row.style.transform = `translateX(${dx}px)`; }, {passive:true});
       row.addEventListener('touchend', () => {
         row.style.transition = '';
         if (dx < -90) { row.style.transform = 'translateX(-110%)'; setTimeout(() => remove(i), 180); }
-        else row.style.transform = '';
+        else { row.style.transform = ''; setTimeout(() => wrap.classList.remove('swiping'), 200); }
         x0 = null;
       });
       row.addEventListener('click', () => {           // double-tap (works on iOS, which lacks reliable dblclick)
