@@ -158,6 +158,20 @@
   .lang{position:relative}
   .lang select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
   .lang b{position:absolute;right:3px;bottom:2px;font:600 10px/1 var(--mono);text-transform:uppercase}
+  .split{display:flex;align-items:baseline;gap:8px;margin-top:6px;color:var(--accent);font:700 calc(20px*var(--z))/1.1 var(--mono);white-space:nowrap}
+  .split .dv{font:600 calc(15px*var(--z)) var(--sans)}
+  .split .sd{font:600 calc(13px*var(--z)) var(--mono);color:var(--dim)}
+  .split svg.i{width:18px;height:18px;align-self:center}
+  #splitBtn b{position:absolute;right:3px;bottom:2px;font:700 11px/1 var(--mono)}
+  #splitBtn{position:relative}
+  #splitBtn[aria-pressed="true"] b{color:#111}
+  .stp{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 6px}
+  .stp output{min-width:3ch;text-align:center;font:700 44px/1 var(--mono)}
+  .stp .ib{width:60px;height:60px;font:700 30px/1 var(--sans)}
+  .ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:26px;color:var(--accent);margin-bottom:6px}
+  .ppl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .each{text-align:center;font:700 26px/1.2 var(--mono)}
+  .each small{display:block;font:600 15px var(--mono);color:var(--dim)}
   #clearBtn.arm{background:var(--red);border-color:var(--red);color:#fff}
   .aa{font:700 15px/1 var(--sans)}.aa span{font-size:22px}
 </style>
@@ -166,6 +180,7 @@
     <div>
       <div class="sum"><span class="sig" aria-hidden="true">Σ</span><span class="sr">Total</span><span class="tu" id="totUsd">US$0.00</span></div>
       <div class="td" id="totDop">RD$0</div>
+      <div class="split" id="splitLine" hidden translate="no"><span class="dv" aria-hidden="true">÷<span id="splitN">2</span></span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/></svg><span id="splitUsd"></span><span class="sd" id="splitDop"></span><span class="sr" id="splitSr"></span></div>
     </div>
     <button class="rate" id="rateBtn" type="button" aria-label="Exchange rate" title="Exchange rate"><span translate="no">US$1 = RD$<b id="rateTxt">…</b></span></button>
   </div>
@@ -179,6 +194,7 @@
       <b id="langCode" translate="no">EN</b>
       <select id="langSel" aria-label="Language"></select>
     </div>
+    <button class="ib" id="splitBtn" type="button" aria-pressed="false" aria-label="Split the total" title="Split the total"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/></svg><b id="splitBadge" translate="no"></b></button>
     <span class="sp"></span>
     <button class="ib" id="clearBtn" type="button" aria-label="Clear the tally" title="Clear the tally">
       <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
@@ -202,6 +218,21 @@
 <div class="toast" id="toast" role="status"><span id="toastTxt" translate="no"></span>
   <button id="undoBtn" type="button" aria-label="Undo" title="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 </div>
+
+<dialog id="splitDlg" aria-label="Split the total">
+  <div class="hd"><span>Split the total</span><button type="button" class="x" id="splitX" aria-label="Close">×</button></div>
+  <div class="stp">
+    <button class="ib" id="splitMinus" type="button" aria-label="Fewer people" title="Fewer people">−</button>
+    <output id="splitOut" aria-live="polite" translate="no">2</output>
+    <button class="ib" id="splitPlus" type="button" aria-label="More people" title="More people">+</button>
+  </div>
+  <div class="ppl" id="splitPpl" aria-hidden="true"></div>
+  <div class="each" id="splitEach" aria-live="polite" translate="no"></div>
+  <div class="row2">
+    <button class="ib" id="splitOff" type="button" aria-label="Don&#39;t split" title="Don&#39;t split"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg></button>
+    <button class="ib ok" id="splitOk" type="button" aria-label="Save" title="Save"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</dialog>
 
 <dialog id="rateDlg" aria-label="Exchange rate">
   <div class="hd"><span>Exchange rate</span><button type="button" class="x" id="rateX" aria-label="Close">×</button></div>
@@ -444,7 +475,7 @@
     items.push({dop: current, at: Date.now(), img: thumb()}); lastPhoto = null;
     store.set('items', items); render();
     if (navigator.vibrate) navigator.vibrate(15);
-    if (auto) say(T('Added. Total {t}.', { t: spoken(items.reduce((s,it) => s + it.dop, 0)) }));
+    if (auto) { const tot = items.reduce((s,it) => s + it.dop, 0); say(T('Added. Total {t}.', { t: spoken(tot) }) + (split > 1 ? ' ' + T('Each of {n} people: {usd}', { n: split, usd: spoken(tot / split) }) : '')); }
     $('manual').value = ''; $('readout').classList.remove('live');
     current = null; lastHits = []; lastSaid = null; showCurrent(); $('frame').classList.remove('hit');
   }
@@ -472,6 +503,36 @@
     b.classList.remove('arm'); b.setAttribute('aria-label', T('Clear the tally'));
     items = []; store.set('items', items); render();
   };
+
+  /* split the total evenly between n people (1 = not split); kept on this phone */
+  let split = Math.min(20, Math.max(1, store.get('split', 1) | 0)), splitDraft = split;
+  const PERSON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg>';
+  const fmtDopW = n => 'RD$' + Math.round(n).toLocaleString('en-US');
+  function showSplit(tot){
+    const on = split > 1;
+    $('splitLine').hidden = !on; $('splitBtn').setAttribute('aria-pressed', String(on));
+    $('splitBadge').textContent = on ? split : '';
+    if (!on || !rate) return;
+    $('splitN').textContent = split;
+    $('splitUsd').textContent = fmtUsd(toUsd(tot) / split);
+    $('splitDop').textContent = fmtDopW(tot / split);
+    $('splitSr').textContent = T('Each of {n} people: {usd}', { n: split, usd: fmtUsd(toUsd(tot) / split) });
+  }
+  function splitDraw(){
+    const tot = items.reduce((s,it) => s + it.dop, 0);
+    $('splitOut').textContent = splitDraft;
+    $('splitPpl').innerHTML = PERSON.repeat(splitDraft);
+    $('splitEach').innerHTML = splitDraft > 1 && rate ? esc(fmtUsd(toUsd(tot) / splitDraft)) + '<small>' + esc(fmtDopW(tot / splitDraft)) + '</small>' : esc(fmtUsd(rate ? toUsd(tot) : 0)) + '<small>' + esc(fmtDopW(tot)) + '</small>';
+    $('splitMinus').disabled = splitDraft <= 1; $('splitPlus').disabled = splitDraft >= 20;
+  }
+  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  $('splitBtn').onclick = () => { splitDraft = split > 1 ? split : 2; splitDraw(); $('splitDlg').showModal(); };
+  $('splitMinus').onclick = () => { if (splitDraft > 1) { splitDraft--; splitDraw(); } };
+  $('splitPlus').onclick = () => { if (splitDraft < 20) { splitDraft++; splitDraw(); } };
+  const splitSet = n => { split = n; store.set('split', n); $('splitDlg').close(); render(); if (auto) { const tot = items.reduce((s,it) => s + it.dop, 0); if (n > 1) say(T('Each of {n} people: {usd}', { n, usd: spoken(tot / n) })); } };
+  $('splitOk').onclick = () => splitSet(splitDraft);
+  $('splitOff').onclick = () => splitSet(1);
+  $('splitX').onclick = () => $('splitDlg').close();
 
   function render(){
     const Lst = $('list'); Lst.innerHTML = '';
@@ -502,6 +563,7 @@
     const tot = items.reduce((s,it) => s + it.dop, 0);
     $('totDop').textContent = fmtDop(tot);
     $('totUsd').textContent = rate ? fmtUsd(toUsd(tot)) : 'US$—';
+    showSplit(tot);
   }
 
   if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: 0};
@@ -520,7 +582,7 @@
   const fitHead = () => { let m = 0; ['sc-duckBtn','sc-mark'].forEach(id => { const e = document.getElementById(id); if (e) m = Math.max(m, e.getBoundingClientRect().bottom); }); m = m ? { getBoundingClientRect: () => ({ bottom: m }) } : null; if (m) { const b = m.getBoundingClientRect().bottom; if (b > 0) document.querySelector('header').style.height = Math.ceil(b + 10 - (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + 'px'; } };
   if (window.SurfaceChrome) {
     const chrome = SurfaceChrome.mount({
-      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.4.4", key: "exchange-tally",
+      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.5.0", key: "exchange-tally",
       intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
       start: { folded: true, focus: true },
       sections: [
@@ -533,6 +595,7 @@
           { title: "Hear the price", html: "<p>The speaker reads the price aloud. The speaker with a plus reads every new price, and the total after each item.</p>" },
           { title: "Bigger numbers", html: "<p>The aA button makes all the numbers bigger, in three steps.</p>" },
           { title: "Language", html: "<p>The globe changes the language of the words and of the voice.</p>" },
+          { title: "Split the total", html: "<p>The people button divides the total evenly. Choose how many are sharing, and the foot of the screen shows each person&rsquo;s share in dollars and pesos.</p>" },
           { title: "Start over", html: "<p>Tap the bin, then tap it again while it is red.</p>" }
         ]},
         { id: "et-rate", title: "Exchange rate", html: "<p class=\"cx-p\">The live rate is the mid-market rate. Card networks, shops and exchange offices usually give a little less. If you know your real rate, tap the rate under the total and set it yourself.</p>" },
@@ -588,7 +651,7 @@
 /* Exchange Tally's update notice, after Current's pill (version.json beside the page: build, version, notes[{v, items[{kind,text}]}]).
    Looks on load (after the first seconds), every 5 minutes and when the page comes back; never while a price is being read aloud. */
 {
-  const BUILD = "0.4.4", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+  const BUILD = "0.5.0", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
   const KIND = {
     new: '<svg viewBox="-.6 -.6 13.2 13.2" style="color:var(--accent)" aria-label="New"><path d="M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     fix: '<svg viewBox="0 0 16 16" style="color:#e8b04a" aria-label="Fix" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="11.4" rx="4.3" ry="2.1"/><path d="M6.5 9.4a1.6 1.1 0 0 1 3 0M3.9 10.6 1.5 9.8M3.9 12.2 1.4 13M12.1 10.6l2.4-.8M12.1 12.2l2.5.8M8 2v2.4M4.6 3.3l1.2 1.7M11.4 3.3l-1.2 1.7"/></svg>',
