@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-title" content="Tally">
 <meta name="theme-color" content="#0d0d0c">
 <title>Exchange Tally</title>
-<meta name="claude:search" content="A phone shopping calculator that reads a price in Dominican pesos with the camera, shows the US dollar amount in very large type and can read it aloud. Each item is added to a running tally with a small picture, in any of several languages. Dark, high-contrast, icon-driven layout with a yellow scan frame, like a currency converter and shopping list in one.">
-<meta name="description" content="Point your phone at a price in pesos, see and hear it in dollars, and keep a running tally.">
+<meta name="claude:search" content="A phone shopping calculator that reads a price in any currency with the camera, shows it in your home currency in very large type and can read it aloud. Each item is added to a running tally with a small picture, in any of several languages. Dark, high-contrast, icon-driven layout with a yellow scan frame, like a currency converter and shopping list in one.">
+<meta name="description" content="Point your phone at a price in any currency, see and hear it in your own, and keep a running tally.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:title" content="Exchange Tally">
-<meta property="og:description" content="Point your phone at a price in pesos, see and hear it in dollars, and keep a running tally.">
+<meta property="og:description" content="Point your phone at a price in any currency, see and hear it in your own, and keep a running tally.">
 <meta property="og:image" content="https://works.chamy.xyz/exchange-tally/og.jpg">
 <meta property="og:url" content="https://works.chamy.xyz/exchange-tally/">
 <meta name="twitter:card" content="summary_large_image">
@@ -122,10 +122,10 @@
 
 <div class="manual">
   <button type="button" class="cur" id="locBtn" title="Where are you shopping?"><span class="fl" id="locFlag" aria-hidden="true">🇩🇴</span><span id="locCode" translate="no">DOP</span></button>
-  <label for="manual" aria-label="Type a price in pesos" title="Type a price in pesos">
+  <label for="manual" aria-label="Type a price" title="Type a price">
     <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
   </label>
-  <input id="manual" inputmode="decimal" placeholder="RD$ 0" autocomplete="off" aria-label="Type a price in pesos">
+  <input id="manual" inputmode="decimal" placeholder="RD$ 0" autocomplete="off" aria-label="Type a price">
 </div>
 
 <style>
@@ -289,7 +289,7 @@
   <div class="hd"><span>Exchange rate</span><button type="button" class="x" id="rateX" aria-label="Close">×</button></div>
   <p id="rateSrc"></p>
   <button type="button" class="cur home" id="homeBtn" title="Home currency"><span class="hl">⌂</span><span class="fl" id="homeFlag" aria-hidden="true"></span><span id="homeCode" translate="no">USD</span></button>
-  <div class="eq" translate="no"><span id="eqHome">US$1 =</span><span id="eqLoc">RD$</span><input id="rateIn" inputmode="decimal" aria-label="Pesos per US dollar"></div>
+  <div class="eq" translate="no"><span id="eqHome">US$1 =</span><span id="eqLoc">RD$</span><input id="rateIn" inputmode="decimal" aria-label="Local currency per one unit of home currency"></div>
   <p>Change it to match what your card or the exchange office really gives you.</p>
   <p id="rateNote" hidden>The official rate can be far from what you get in cash: set your own rate.</p>
   <div class="row2">
@@ -790,14 +790,14 @@
   const fitHead = () => { let m = 0; ['sc-duckBtn','sc-mark'].forEach(id => { const e = document.getElementById(id); if (e) m = Math.max(m, e.getBoundingClientRect().bottom); }); m = m ? { getBoundingClientRect: () => ({ bottom: m }) } : null; if (m) { const b = m.getBoundingClientRect().bottom; if (b > 0) document.querySelector('header').style.height = Math.ceil(b + 10 - (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + 'px'; } };
   if (window.SurfaceChrome) {
     const chrome = SurfaceChrome.mount({
-      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.6.0", key: "exchange-tally",
-      intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
+      name: "Exchange Tally", sub: "Any price, in your money, as you shop", version: "0.6.1", key: "exchange-tally",
+      intro: "<p>Point your phone at a price in the local currency and see it in your own, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
       start: { folded: true, focus: true },
       sections: [
         { id: "et-guide", title: "Guide", rows: [
-          { title: "Scan a price", html: "<p>Tap the camera and hold the price inside the yellow corners. Big printed numbers read best. Check the peso amount above the dollars before you add it.</p>" },
+          { title: "Scan a price", html: "<p>Tap the camera and hold the price inside the yellow corners. Big printed numbers read best. Check the local amount above your own before you add it.</p>" },
           { title: "Take a photo", html: "<p>No live camera? Tap the picture button and photograph the price.</p>" },
-          { title: "Type a price", html: "<p>Type the peso amount in the box under the price.</p>" },
+          { title: "Type a price", html: "<p>Type the local amount in the box under the price.</p>" },
           { title: "Add to the tally", html: "<p>Tap the round plus. The camera keeps a small picture of the item with its price.</p>" },
           { title: "Remove an item", html: "<p>Swipe it left, or double-tap it. The arrow brings it back for a few seconds.</p>" },
           { title: "Hear the price", html: "<p>The speaker reads the price aloud. The speaker with a plus reads every new price, and the total after each item.</p>" },
@@ -806,7 +806,7 @@
           { title: "Where you shop", html: "<p>The flag beside the price box chooses the country or currency you are paying in. Each item keeps its own currency, so one list can cross a border.</p>" },
           { title: "Home currency", html: "<p>Prices convert into your home currency, guessed from your phone. Change it from the rate under the total.</p>" },
           { title: "Tax, service and tip", html: "<p>The receipt button shows what is usually added to the bill where you are, and adds it to the total and each share with one tap. Customs change, so check the bill.</p>" },
-          { title: "Split the total", html: "<p>The people button divides the total evenly. Choose how many are sharing, and the foot of the screen shows each person&rsquo;s share in dollars and pesos.</p>" },
+          { title: "Split the total", html: "<p>The people button divides the total evenly. Choose how many are sharing, and the foot of the screen shows each person&rsquo;s share in your currency and the local one.</p>" },
           { title: "Start over", html: "<p>Tap the bin, then tap it again while it is red.</p>" }
         ]},
         { id: "et-rate", title: "Exchange rate", html: "<p class=\"cx-p\">The live rate is the mid-market rate. Card networks, shops and exchange offices usually give a little less. If you know your real rate, tap the rate under the total and set it yourself.</p>" },
@@ -864,7 +864,7 @@
 /* Exchange Tally's update notice, after Current's pill (version.json beside the page: build, version, notes[{v, items[{kind,text}]}]).
    Looks on load (after the first seconds), every 5 minutes and when the page comes back; never while a price is being read aloud. */
 {
-  const BUILD = "0.6.0", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+  const BUILD = "0.6.1", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
   const KIND = {
     new: '<svg viewBox="-.6 -.6 13.2 13.2" style="color:var(--accent)" aria-label="New"><path d="M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     fix: '<svg viewBox="0 0 16 16" style="color:#e8b04a" aria-label="Fix" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="11.4" rx="4.3" ry="2.1"/><path d="M6.5 9.4a1.6 1.1 0 0 1 3 0M3.9 10.6 1.5 9.8M3.9 12.2 1.4 13M12.1 10.6l2.4-.8M12.1 12.2l2.5.8M8 2v2.4M4.6 3.3l1.2 1.7M11.4 3.3l-1.2 1.7"/></svg>',
