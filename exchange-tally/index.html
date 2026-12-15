@@ -99,6 +99,8 @@
   .add svg.i{width:34px;height:34px;stroke-width:2.6}
   .add:disabled,.ib:disabled{opacity:.25}
   .manual{display:flex;gap:8px;margin:0 10px;align-items:stretch}
+  .cur{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border:1px solid var(--line);border-radius:0;font:600 15px var(--mono);color:var(--ink)}
+  .cur .fl,.fl{font-size:22px;line-height:1}
   .manual label{display:grid;place-items:center;width:56px;border:1px solid var(--line);color:var(--dim)}
   .manual input{flex:1;font:600 calc(18px*var(--z)) var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:12px}
   .manual input::placeholder{color:#77746b}
@@ -119,6 +121,7 @@
 </div>
 
 <div class="manual">
+  <button type="button" class="cur" id="locBtn" title="Where are you shopping?"><span class="fl" id="locFlag" aria-hidden="true">🇩🇴</span><span id="locCode" translate="no">DOP</span></button>
   <label for="manual" aria-label="Type a price in pesos" title="Type a price in pesos">
     <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
   </label>
@@ -172,6 +175,10 @@
   .ppl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
   .each{text-align:center;font:700 26px/1.2 var(--mono)}
   .each small{display:block;font:600 15px var(--mono);color:var(--dim)}
+  .tools{gap:6px}.tools .ib{width:50px;height:50px}
+  .xline{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--accent);font:700 calc(15px*var(--z)) var(--mono)}
+  .xline svg.i{width:18px;height:18px}
+  #tipBtn[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
   #clearBtn.arm{background:var(--red);border-color:var(--red);color:#fff}
   .aa{font:700 15px/1 var(--sans)}.aa span{font-size:22px}
 </style>
@@ -180,9 +187,10 @@
     <div>
       <div class="sum"><span class="sig" aria-hidden="true">Σ</span><span class="sr">Total</span><span class="tu" id="totUsd">US$0.00</span></div>
       <div class="td" id="totDop">RD$0</div>
+      <div class="xline" id="xLine" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 15.5l5-7"/><circle cx="9.7" cy="9" r="1.1"/><circle cx="14.3" cy="15" r="1.1"/></svg><span id="xPct" translate="no"></span><span class="sr" id="xSr"></span></div>
       <div class="split" id="splitLine" hidden translate="no"><span class="dv" aria-hidden="true">÷<span id="splitN">2</span></span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/></svg><span id="splitUsd"></span><span class="sd" id="splitDop"></span><span class="sr" id="splitSr"></span></div>
     </div>
-    <button class="rate" id="rateBtn" type="button" aria-label="Exchange rate" title="Exchange rate"><span translate="no">US$1 = RD$<b id="rateTxt">…</b></span></button>
+    <button class="rate" id="rateBtn" type="button" aria-label="Exchange rate" title="Exchange rate"><span translate="no"><span id="rateHome">US$1 = </span><span id="rateLoc">RD$</span><b id="rateTxt">…</b></span></button>
   </div>
   <div class="tools">
     <button class="ib" id="autoBtn" type="button" aria-pressed="false" aria-label="Read every price aloud" title="Read every price aloud">
@@ -195,6 +203,7 @@
       <select id="langSel" aria-label="Language"></select>
     </div>
     <button class="ib" id="splitBtn" type="button" aria-pressed="false" aria-label="Split the total" title="Split the total"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/></svg><b id="splitBadge" translate="no"></b></button>
+    <button class="ib" id="tipBtn" type="button" aria-pressed="false" aria-label="Tax, service and tip" title="Tax, service and tip"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 15.5l5-7"/><circle cx="9.7" cy="9" r="1.1"/><circle cx="14.3" cy="15" r="1.1"/></svg></button>
     <span class="sp"></span>
     <button class="ib" id="clearBtn" type="button" aria-label="Clear the tally" title="Clear the tally">
       <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
@@ -234,11 +243,55 @@
   </div>
 </dialog>
 
+<style>
+  .home{height:44px;margin:8px 0 4px}.home .hl{font:700 18px var(--sans);color:var(--dim)}
+  #pickDlg{width:min(94vw,420px);max-height:86dvh;padding:14px}
+  #pickQ{width:100%;font:600 17px var(--sans);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:10px;margin:10px 0}
+  #pickL{list-style:none;margin:0;padding:0;max-height:58dvh;overflow:auto;scrollbar-gutter:stable}
+  #pickL button{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 8px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font:500 16px var(--sans)}
+  #pickL button[aria-pressed="true"]{background:var(--accent);color:#111}
+  #pickL .cd{font:600 13px var(--mono);color:var(--dim)}#pickL button[aria-pressed="true"] .cd{color:#111}
+  #tipDlg{width:min(94vw,420px);max-height:90dvh}
+  #tipHead{display:flex;align-items:center;gap:8px}
+  #tipRules{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+  #tipRules li{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font:15px/1.35 var(--sans);color:var(--ink)}
+  #tipRules svg.i{width:22px;height:22px;color:var(--accent)}
+  .tc{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+  .tc .lb{display:flex;align-items:center;gap:6px;font:600 14px var(--sans);color:var(--dim)}.tc .lb svg.i{width:20px;height:20px}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .chips button{flex:none;min-width:48px;height:40px;padding:0 10px;background:none;border:1px solid var(--line);border-radius:0;font:600 15px var(--mono);color:var(--dim)}
+  .chips button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#111}
+  #tipSum{margin-top:10px;text-align:right;font:600 15px var(--mono);color:var(--dim)}
+  #tipSum div:first-child{display:flex;justify-content:flex-end;gap:10px}#tipSum .pl{color:var(--accent)}
+  #tipSum .gt{font:700 30px var(--mono);color:var(--ink)}#tipSum .each{color:var(--accent)}
+  .src{font-size:12px;color:var(--dim);margin:8px 0 0}
+</style>
+<dialog id="pickDlg" aria-labelledby="pickT">
+  <div class="hd"><span id="pickT">Where are you shopping?</span><button type="button" class="x" id="pickX" aria-label="Close">×</button></div>
+  <input id="pickQ" type="search" autocomplete="off" aria-label="Search countries and currencies" placeholder="⌕">
+  <ul id="pickL"></ul>
+</dialog>
+
+<dialog id="tipDlg" aria-label="Tax, service and tip">
+  <div class="hd"><span id="tipHead"></span><button type="button" class="x" id="tipX" aria-label="Close">×</button></div>
+  <ul id="tipRules"></ul>
+  <div id="tipCtl"></div>
+  <div id="tipSum" aria-live="polite" translate="no"></div>
+  <p class="src">Customs change, and every place is different: check the bill.</p>
+  <div class="row2">
+    <button class="ib" id="tipUsual" type="button" aria-label="The usual here" title="The usual here"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></button>
+    <button class="ib" id="tipOff" type="button" aria-label="Add nothing" title="Add nothing"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg></button>
+    <button class="ib ok" id="tipOk" type="button" aria-label="Save" title="Save"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</dialog>
+
 <dialog id="rateDlg" aria-label="Exchange rate">
   <div class="hd"><span>Exchange rate</span><button type="button" class="x" id="rateX" aria-label="Close">×</button></div>
   <p id="rateSrc"></p>
-  <div class="eq" translate="no"><span>US$1 = RD$</span><input id="rateIn" inputmode="decimal" aria-label="Pesos per US dollar"></div>
+  <button type="button" class="cur home" id="homeBtn" title="Home currency"><span class="hl">⌂</span><span class="fl" id="homeFlag" aria-hidden="true"></span><span id="homeCode" translate="no">USD</span></button>
+  <div class="eq" translate="no"><span id="eqHome">US$1 =</span><span id="eqLoc">RD$</span><input id="rateIn" inputmode="decimal" aria-label="Pesos per US dollar"></div>
   <p>Change it to match what your card or the exchange office really gives you.</p>
+  <p id="rateNote" hidden>The official rate can be far from what you get in cash: set your own rate.</p>
   <div class="row2">
     <button class="ib" id="rateLive" type="button" aria-label="Use the live rate" title="Use the live rate"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
     <button class="ib ok" id="rateSave" type="button" aria-label="Save" title="Save"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -246,6 +299,7 @@
 </dialog>
 
 <script src="surface/lang.js"></script>
+<script src="data/countries.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 {
@@ -256,16 +310,61 @@
     get(k, d){ try { const v = localStorage.getItem('xt.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
     set(k, v){ try { localStorage.setItem('xt.'+k, JSON.stringify(v)); } catch(e){ if (k === 'items') { const it = v.find(x => x.img); if (it) { it.img = null; this.set(k, v); } } } }
   };
-  const FALLBACK_RATE = 58.5;   // rough mid-market, Dec 2026; replaced by the live rate when online
+  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const C = window.XT_COUNTRIES || [], RC = window.XT_REGION_CUR || {};
+  const byCC = cc => C.find(c => c.cc === cc) || null;
 
-  let rate = store.get('rate', null);
-  let items = store.get('items', []);
+  /* ---------- money: rates against the US dollar for every currency; local = where you shop, home = what you think in ---------- */
+  /* rough fallbacks (Dec 2026) so the app still works offline before the first fetch */
+  const FALLBACK = { USD:1, DOP:58.5, EUR:.92, GBP:.79, CAD:1.38, MXN:18, BRL:5.4, JPY:150, HTG:131 };
+  let rates = store.get('rates', null);                 // {r:{CUR:per USD}, at, source}
+  let manual = store.get('manual', {});                 // {'DOP/USD': 61.2} = local per 1 home, set by hand
+  // first run: home from the phone's region; local defaults to the Dominican Republic (where the app was born)
+  function phoneRegion(){
+    for (const tag of (navigator.languages || [navigator.language || 'en-US'])) {
+      try { const r = new Intl.Locale(tag).maximize().region; if (r) return r; } catch(e){}
+    }
+    return 'US';
+  }
+  let HOME = store.get('home', null) || RC[phoneRegion()] || 'USD';
+  let COUNTRY = store.get('country', 'DO');             // the country whose customs show (null = currency only)
+  let LOC = store.get('local', null) || (byCC(COUNTRY) ? byCC(COUNTRY).cur : 'DOP');
+  const save = () => { store.set('home', HOME); store.set('local', LOC); store.set('country', COUNTRY); };
+
+  const perUSD = c => (rates && rates.r && rates.r[c]) || FALLBACK[c] || null;
+  function rateLH(){ // local units per 1 home unit
+    const m = manual[LOC + '/' + HOME]; if (m) return m;
+    const a = perUSD(LOC), b = perUSD(HOME); return a && b ? a / b : null;
+  }
+  function conv(n, from, to){
+    if (from === to) return n;
+    const m = manual[from + '/' + to]; if (m) return n / m;
+    const m2 = manual[to + '/' + from]; if (m2) return n * m2;
+    const a = perUSD(from), b = perUSD(to); return a && b ? n / a * b : NaN;
+  }
+  /* currency text: Intl does the digits and decimals; a few symbols are spelled the way people there write them */
+  const SYM = { DOP:'RD$', USD:'US$', JMD:'J$', HTG:'G', CAD:'CA$', MXN:'MX$', BRL:'R$', ARS:'AR$', CLP:'CL$', COP:'CO$', CUP:'CU$', CRC:'₡', PEN:'S/', AUD:'A$', NGN:'₦', ZAR:'R', AED:'AED ', LBP:'LBP ', KRW:'₩', JPY:'¥', CNY:'CN¥', INR:'₹', GBP:'£', EUR:'€' };
+  const nf = {};
+  function digits(cur){ try { return new Intl.NumberFormat('en-US', { style:'currency', currency:cur }).resolvedOptions().maximumFractionDigits; } catch(e){ return 2; } }
+  function fmt(n, cur, whole){
+    if (n == null || !isFinite(n)) return (SYM[cur] || cur + ' ') + '—';
+    const d = digits(cur), max = whole ? 0 : d, min = whole ? 0 : (cur === HOME ? d : (n % 1 ? d : 0)), k = cur + min + max;
+    nf[k] = nf[k] || new Intl.NumberFormat('en-US', { minimumFractionDigits: min, maximumFractionDigits: max });
+    return (SYM[cur] || cur + ' ') + nf[k].format(n);
+  }
+  const fmtH = n => fmt(n, HOME), fmtL = n => fmt(n, LOC);
+  const flagOf = cc => cc ? String.fromCodePoint(...[...cc].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+  const uiLang = () => (L && L.lang) || 'en';
+  const curName = cur => { try { return new Intl.DisplayNames([uiLang()], { type:'currency' }).of(cur); } catch(e){ return cur; } };
+  const ccName = cc => { try { return new Intl.DisplayNames([uiLang()], { type:'region' }).of(cc); } catch(e){ return cc; } };
+  const homeFlag = () => { const c = Object.keys(RC).find(k => RC[k] === HOME && (k === phoneRegion() || HOME !== 'EUR')); return HOME === 'EUR' ? '🇪🇺' : flagOf(c || ''); };
+
+  let items = store.get('items', []).map(it => it.cur ? it : { amt: it.dop, cur: 'DOP', at: it.at, img: it.img });   // 0.5 lists were pesos
   let current = null, removed = null;
   let auto = store.get('auto', false), size = store.get('size', 1);
-
-  const fmtUsd = n => 'US$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const fmtDop = n => 'RD$' + n.toLocaleString('en-US',{minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits:2});
-  const toUsd = dop => dop / rate.value;
+  /* what is added at the table: percentages of the subtotal (tax, service, tip), kept with the list */
+  let extra = store.get('extra', { tax:0, svc:0, tip:0 });
+  const extraPct = () => (+extra.tax || 0) + (+extra.svc || 0) + (+extra.tip || 0);
 
   const ICON = {
     spin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
@@ -275,7 +374,12 @@
     plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
     swipe: '<svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M10 7l-5 5 5 5"/></svg>',
     trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
-    arrow: '<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M5 12h14M14 7l5 5-5 5"/></svg>'
+    arrow: '<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M5 12h14M14 7l5 5-5 5"/></svg>',
+    tax: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 15.5l5-7"/><circle cx="9.7" cy="9" r="1.1"/><circle cx="14.3" cy="15" r="1.1"/></svg>',
+    svc: '<svg class="i" viewBox="0 0 24 24"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8.5V7M10 7h4"/></svg>',
+    tip: '<svg class="i" viewBox="0 0 24 24"><path d="M4 14h3l3 3h4a1.5 1.5 0 0 0 0-3h-3"/><path d="M7 14l3.5-2.5a3 3 0 0 1 2-.5H16l4 3"/><circle cx="15" cy="6" r="2.5"/></svg>',
+    no: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>',
+    note: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>'
   };
   function flag(kind, msg){
     const f = $('flag');
@@ -286,24 +390,23 @@
 
   /* ---------- speech: the price read aloud, in the chosen language ---------- */
   const VOICE = { en: 'en-US', es: 'es-DO', fr: 'fr-FR', ht: 'ht-HT', pt: 'pt-BR' };
-  function spoken(dop){
-    const u = toUsd(dop), d = Math.floor(u + 1e-9), c = Math.round((u - d) * 100);
-    const pesos = T('{p} pesos', { p: String(Math.round(dop * 100) / 100) });
-    const usd = c ? T('{d} dollars and {c} cents', { d: String(d), c: String(c) }) : T('{d} dollars', { d: String(d) });
-    return pesos + '. ' + usd + '.';
+  const sayNum = (n, cur) => { const d = digits(cur); return String(Math.round(n * 10 ** d) / 10 ** d) + ' ' + curName(cur); };
+  function spoken(amt, cur){ // a price in its currency, then in the home currency
+    const h = conv(amt, cur, HOME);
+    return cur === HOME ? sayNum(amt, cur) + '.' : sayNum(amt, cur) + '. ' + sayNum(h, HOME) + '.';
   }
   function say(text){
     if (!('speechSynthesis' in window) || !text) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text), lang = (L && L.lang) || 'en';
+      const u = new SpeechSynthesisUtterance(text), lang = uiLang();
       u.lang = VOICE[lang] || lang; u.rate = .92;
       const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(lang));
       if (v) u.voice = v;
       speechSynthesis.speak(u);
     } catch(e){}
   }
-  $('sayBtn').onclick = () => { if (current != null) say(spoken(current)); };
+  $('sayBtn').onclick = () => { if (current != null) say(spoken(current, LOC)); };
   function setAuto(v){ auto = v; store.set('auto', v); $('autoBtn').setAttribute('aria-pressed', String(v)); }
   $('autoBtn').onclick = () => { setAuto(!auto); if (auto) say(T('Reading prices aloud')); };
   setAuto(auto);
@@ -321,36 +424,136 @@
     $('langCode').textContent = L.lang.toUpperCase();
   }
   $('langSel').onchange = e => { if (L) L.use(e.target.value); };
-  document.addEventListener('surface:lang', () => { fillLangs(); showRate(); render(); });
+  document.addEventListener('surface:lang', () => { fillLangs(); everything(); });
 
-  /* ---------- rate ---------- */
-  async function loadRate(force){
-    const fresh = rate && Date.now() - rate.at < 6*3600e3 && rate.source !== 'fallback';
-    if (fresh && !force) return showRate();
-    if (rate && rate.source === 'manual' && !force) return showRate();
+  /* ---------- rates ---------- */
+  async function loadRates(force){
+    const fresh = rates && rates.source === 'live' && Date.now() - rates.at < 6*3600e3;
+    if (fresh && !force) return everything();
     try {
       const r = await fetch('https://open.er-api.com/v6/latest/USD');
       const j = await r.json();
-      if (j.rates && j.rates.DOP) { rate = {value: j.rates.DOP, source: 'live', at: Date.now()}; store.set('rate', rate); }
+      if (j.rates && j.rates.DOP) { rates = { r: j.rates, at: Date.now(), source: 'live' }; store.set('rates', rates); }
     } catch(e){}
-    if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: Date.now()};
-    showRate(); render(); showCurrent();
+    everything();
   }
   function showRate(){
-    $('rateTxt').textContent = rate.value.toFixed(2);
-    const when = new Date(rate.at).toLocaleString((L && L.lang) || 'en');
-    $('rateSrc').textContent = rate.source === 'live' ? T('Live mid-market rate, {when}.', {when})
-      : rate.source === 'manual' ? T('Your own rate, {when}.', {when})
+    const k = rateLH();
+    $('rateTxt').textContent = k ? new Intl.NumberFormat('en-US', { maximumFractionDigits: k < 10 ? 4 : 2 }).format(k) : '…';
+    $('rateHome').textContent = LOC === HOME ? '⌂ ' : (SYM[HOME] || HOME + ' ') + '1 = ';
+    $('rateLoc').textContent = LOC === HOME ? '' : SYM[LOC] || LOC + ' ';
+    if (LOC === HOME) $('rateTxt').textContent = HOME;
+    ['eqHome','eqLoc'].forEach(id => $(id) && ($(id).textContent = id === 'eqHome' ? (SYM[HOME] || HOME + ' ') + '1 =' : (SYM[LOC] || LOC + ' ')));
+    const isManual = !!manual[LOC + '/' + HOME];
+    const when = rates ? new Date(rates.at).toLocaleString(uiLang()) : '';
+    $('rateSrc').textContent = isManual ? T('Your own rate.') : rates && rates.source === 'live' ? T('Live mid-market rate, {when}.', {when})
       : T('Offline estimate. Go online for the live rate, or set your own.');
+    const c = byCC(COUNTRY);
+    $('rateNote').hidden = !(c && c.note === 'rateGap') && LOC !== 'ARS';
   }
-  $('rateBtn').onclick = () => { $('rateIn').value = rate.value.toFixed(2); $('rateDlg').showModal(); };
+  $('rateBtn').onclick = () => { const k = rateLH(); $('rateIn').value = k ? (Math.round(k * 100) / 100) : ''; showRate(); $('rateDlg').showModal(); };
   $('rateX').onclick = () => $('rateDlg').close();
   $('rateSave').onclick = () => {
     const v = parseFloat($('rateIn').value.replace(',', '.'));
-    if (v > 1) { rate = {value: v, source: 'manual', at: Date.now()}; store.set('rate', rate); }
-    $('rateDlg').close(); showRate(); render(); showCurrent();
+    if (v > 0) { manual[LOC + '/' + HOME] = v; store.set('manual', manual); }
+    $('rateDlg').close(); everything();
   };
-  $('rateLive').onclick = async () => { $('rateDlg').close(); await loadRate(true); };
+  $('rateLive').onclick = async () => { delete manual[LOC + '/' + HOME]; store.set('manual', manual); $('rateDlg').close(); await loadRates(true); };
+
+  /* ---------- currency picker: a country (with its customs) or any currency ---------- */
+  let pickMode = 'local';
+  function pickList(q){
+    q = (q || '').trim().toLowerCase();
+    const rows = [];
+    const match = (...s) => !q || s.some(x => x && x.toLowerCase().includes(q));
+    if (pickMode === 'local') C.forEach(c => { const n = ccName(c.cc); if (match(n, c.cc, c.cur, curName(c.cur))) rows.push({ cc: c.cc, cur: c.cur, label: n, sub: c.cur + ' · ' + curName(c.cur) }); });
+    const seen = new Set(pickMode === 'local' ? [] : []);
+    const all = Object.keys((rates && rates.r) || FALLBACK).sort();
+    // home: countries' currencies first, then all; local: other currencies (no customs) after the countries
+    const first = pickMode === 'home' ? [...new Set(C.map(c => c.cur).concat(['EUR','GBP','CHF']))] : [];
+    first.concat(all).forEach(cur => {
+      if (seen.has(cur)) return; seen.add(cur);
+      if (match(cur, curName(cur))) rows.push({ cc: null, cur, label: curName(cur), sub: cur });
+    });
+    return rows.slice(0, 120);
+  }
+  function pickDraw(){
+    const rows = pickList($('pickQ').value), cur = pickMode === 'home' ? HOME : LOC;
+    $('pickL').innerHTML = rows.map((r, i) => `<li><button type="button" data-i="${i}" aria-pressed="${r.cur === cur && (pickMode === 'home' || r.cc === COUNTRY || (!r.cc && !COUNTRY))}">
+      <span class="fl" aria-hidden="true">${r.cc ? flagOf(r.cc) : (r.cur === 'EUR' ? '🇪🇺' : '¤')}</span><span class="nm">${esc(r.label)}</span><span class="cd" translate="no">${esc(r.cc ? r.cur : '')}</span></button></li>`).join('');
+    $('pickL').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const r = rows[+b.dataset.i];
+      if (pickMode === 'home') HOME = r.cur;
+      else { LOC = r.cur; COUNTRY = r.cc; if (COUNTRY) applyDefaults(); else { extra = { tax:0, svc:0, tip:0 }; store.set('extra', extra); } }
+      save(); $('pickDlg').close(); current = null; showCurrent(); everything();
+    });
+  }
+  function openPick(mode){ pickMode = mode; $('pickT').textContent = T(mode === 'home' ? 'Home currency' : 'Where are you shopping?'); $('pickQ').value = ''; pickDraw(); $('pickDlg').showModal(); }
+  $('locBtn').onclick = () => openPick('local');
+  $('homeBtn').onclick = () => { $('rateDlg').close(); openPick('home'); };
+  $('pickQ').oninput = pickDraw;
+  $('pickX').onclick = () => $('pickDlg').close();
+  function showCur(){
+    const c = byCC(COUNTRY);
+    $('locFlag').textContent = c ? flagOf(c.cc) : '¤'; $('locCode').textContent = LOC;
+    $('locBtn').setAttribute('aria-label', T('Where are you shopping?') + ' ' + (c ? ccName(c.cc) + ', ' : '') + curName(LOC));
+    $('homeFlag').textContent = homeFlag(); $('homeCode').textContent = HOME;
+    $('manual').placeholder = (SYM[LOC] || LOC + ' ') + '0';
+  }
+
+  /* ---------- tipping customs: the guide for the country, and one tap to add it ---------- */
+  function applyDefaults(){
+    const c = byCC(COUNTRY); if (!c) return;
+    const d = c.def || {};
+    extra = { tax:0, svc:0, tip:0 }; store.set('extra', extra);   // a new country starts with nothing added; the receipt sheet opens on its custom
+  }
+  let draft = null;
+  function rules(c){
+    const r = [];
+    if (!c) return [[ICON.note, T('No guide for this currency yet. You can still add tax, service and a tip.')]];
+    if (typeof c.tax === 'number') r.push([ICON.tax, T('Tax {p}% added to the bill', { p: c.tax })]);
+    else if (c.tax === 'var') r.push([ICON.tax, T('Sales tax is added and varies by place: set it')]);
+    else if (c.tax && c.tax.check) r.push([ICON.tax, T('Tax {p}% may be added: check the bill', { p: c.tax.p })]);
+    if (c.svc) r.push([ICON.svc, T({ added: 'Service {p}% added to the bill', often: 'Service {p}% is often on the bill: check', asked: 'Service {p}% is offered at the till; you can say no', incl: 'Service is already in the prices' }[c.svc.mode], { p: c.svc.p })]);
+    if (c.tip[1] === 0) r.push([ICON.no, T('No tipping; it can offend')]);
+    else if (c.tip[0] === 0) r.push([ICON.tip, T('A tip up to {hi}% is optional', { hi: c.tip[1] })]);
+    else if (c.tip[0] === c.tip[1]) r.push([ICON.tip, T('A {lo}% tip is usual', { lo: c.tip[0] })]);
+    else r.push([ICON.tip, T('A {lo}–{hi}% tip is usual', { lo: c.tip[0], hi: c.tip[1] })]);
+    const NOTES = { rateGap: 'The official rate can be far from what you get in cash: set your own rate.', cubierto: 'A cover charge (cubierto) per person is not a tip.',
+      suggested: 'A suggested 10% tip is printed on the bill.', preTax: 'Tip on the price before tax.', roundUp: 'Rounding up is common.',
+      coperto: 'A cover charge (coperto) per person is common.', noTip: 'Good service is part of the price.', lagos: 'In Lagos: 7.5% VAT and 5% consumption tax.' };
+    if (c.note && NOTES[c.note]) r.push([ICON.note, T(NOTES[c.note])]);
+    return r;
+  }
+  const subtotal = () => items.reduce((s, it) => s + (conv(it.amt, it.cur, HOME) || 0), 0);
+  function chips(key, opts, val){
+    return `<div class="chips" role="radiogroup" aria-label="${esc(T({ tax:'Tax', svc:'Service', tip:'Tip' }[key]))}">` + opts.map(p =>
+      `<button type="button" role="radio" aria-checked="${+val === +p}" data-k="${key}" data-p="${p}">${p ? p + '%' : '0'}</button>`).join('') + '</div>';
+  }
+  function tipDraw(){
+    const c = byCC(COUNTRY), s = subtotal(), pct = (+draft.tax || 0) + (+draft.svc || 0) + (+draft.tip || 0), tot = s * (1 + pct / 100);
+    $('tipHead').innerHTML = `<span class="fl" aria-hidden="true">${c ? flagOf(c.cc) : '¤'}</span><span>${esc(c ? ccName(c.cc) : curName(LOC))}</span>`;
+    $('tipRules').innerHTML = rules(c).map(([i, t]) => `<li>${i}<span>${esc(t)}</span></li>`).join('');
+    const taxOpts = c && c.tax === 'var' ? [0, 5, 7, 8, 10, 13, 15] : [0].concat(c && typeof c.tax === 'number' ? [c.tax] : c && c.tax && c.tax.p ? [c.tax.p] : [5, 10]);
+    const svcOpts = [0].concat(c && c.svc && c.svc.p && c.svc.mode !== 'incl' ? [c.svc.p] : [10]);
+    const tipOpts = [...new Set([0, 5, 10, 15, 18, 20].concat(c ? c.tip.filter(Boolean) : []))].sort((a, b) => a - b);
+    [taxOpts, svcOpts, tipOpts].forEach((o, i) => { const v = +draft[['tax','svc','tip'][i]]; if (!o.includes(v)) o.push(v); o.sort((a, b) => a - b); });
+    $('tipCtl').innerHTML =
+      `<div class="tc"><span class="lb">${ICON.tax}<span>${esc(T('Tax'))}</span></span>${chips('tax', taxOpts, draft.tax)}</div>` +
+      `<div class="tc"><span class="lb">${ICON.svc}<span>${esc(T('Service'))}</span></span>${chips('svc', svcOpts, draft.svc)}</div>` +
+      `<div class="tc"><span class="lb">${ICON.tip}<span>${esc(T('Tip'))}</span></span>${chips('tip', tipOpts, draft.tip)}</div>`;
+    $('tipCtl').querySelectorAll('button').forEach(b => b.onclick = () => { draft[b.dataset.k] = +b.dataset.p; tipDraw(); });
+    $('tipSum').innerHTML = `<div><span>${esc(fmtH(s))}</span><span class="pl">+${pct}%</span></div><div class="gt">${esc(fmtH(tot))}</div>` +
+      (split > 1 ? `<div class="each">÷${split} = ${esc(fmtH(tot / split))}</div>` : '');
+    $('tipUsual').hidden = !c;
+  }
+  const usual = c => { const d = c.def || {}; return { tax: d.tax && typeof c.tax === 'number' ? c.tax : 0, svc: d.svc && c.svc ? c.svc.p : 0, tip: d.tip || 0 }; };
+  // one tap: with nothing added yet, the sheet opens already set to the country's custom, so the check mark adds it
+  $('tipBtn').onclick = () => { const c = byCC(COUNTRY); draft = extraPct() || !c ? { ...extra } : usual(c); tipDraw(); $('tipDlg').showModal(); };
+  $('tipUsual').onclick = () => { const c = byCC(COUNTRY); if (c) { draft = usual(c); tipDraw(); } };
+  $('tipOff').onclick = () => { extra = { tax:0, svc:0, tip:0 }; store.set('extra', extra); $('tipDlg').close(); render(); };
+  $('tipOk').onclick = () => { extra = { ...draft }; store.set('extra', extra); $('tipDlg').close(); render(); };
+  $('tipX').onclick = () => $('tipDlg').close();
 
   /* ---------- parsing: "RD$1,250.00", "1.250,00", "1250", "$ 85.50" ---------- */
   function parsePrice(text){
@@ -360,15 +563,16 @@
       let n; const lastSep = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
       if (lastSep > -1 && t.length - lastSep - 1 === 2) n = parseFloat(t.slice(0,lastSep).replace(/[.,]/g,'') + '.' + t.slice(lastSep+1));
       else n = parseFloat(t.replace(/[.,]/g,''));
-      if (!isFinite(n) || n <= 0 || n > 10_000_000) continue;
+      if (!isFinite(n) || n <= 0 || n > 1e9) continue;
       if (!best || t.length > best.len) best = {n, len: t.length};
     }
     return best ? best.n : null;
   }
   function showCurrent(){
-    const ok = current != null && rate;
-    $('dopTxt').textContent = ok ? fmtDop(current) : 'RD$ —';
-    $('usdTxt').textContent = ok ? fmtUsd(toUsd(current)) : 'US$ —';
+    const ok = current != null;
+    $('dopTxt').textContent = ok ? fmtL(current) : (SYM[LOC] || LOC + ' ') + '—';
+    $('usdTxt').textContent = ok ? fmtH(conv(current, LOC, HOME)) : (SYM[HOME] || HOME + ' ') + '—';
+    $('dopTxt').hidden = LOC === HOME && !ok;
     $('addBtn').disabled = $('sayBtn').disabled = !ok;
   }
 
@@ -378,7 +582,7 @@
     if (worker) return worker;
     flag('spin', 'Getting the reader ready');
     worker = await Tesseract.createWorker('eng');
-    await worker.setParameters({ tessedit_char_whitelist: '0123456789.,$RD ', tessedit_pageseg_mode: '7' });
+    await worker.setParameters({ tessedit_char_whitelist: '0123456789.,', tessedit_pageseg_mode: '7' });
     flag(null); $('live').textContent = T('Scanning');
     return worker;
   }
@@ -414,7 +618,7 @@
     lastRead = Date.now();
     current = n; showCurrent(); $('readout').classList.add('live');
     $('frame').classList.add('hit'); clearTimeout(hitT); hitT = setTimeout(() => $('frame').classList.remove('hit'), 2500);
-    if (auto && n !== lastSaid) { lastSaid = n; say(spoken(n)); }
+    if (auto && n !== lastSaid) { lastSaid = n; say(spoken(n, LOC)); }
   }
   /* sleep: no new price for 45 s turns the camera off and brings the camera button back (battery) */
   const IDLE = 45000;
@@ -470,12 +674,13 @@
   $('manual').onkeydown = e => { if (e.key === 'Enter') add(); };
 
   /* ---------- the tally ---------- */
+  const grand = () => subtotal() * (1 + extraPct() / 100);
   function add(){
     if (current == null) return;
-    items.push({dop: current, at: Date.now(), img: thumb()}); lastPhoto = null;
+    items.push({ amt: current, cur: LOC, at: Date.now(), img: thumb() }); lastPhoto = null;
     store.set('items', items); render();
     if (navigator.vibrate) navigator.vibrate(15);
-    if (auto) { const tot = items.reduce((s,it) => s + it.dop, 0); say(T('Added. Total {t}.', { t: spoken(tot) }) + (split > 1 ? ' ' + T('Each of {n} people: {usd}', { n: split, usd: spoken(tot / split) }) : '')); }
+    if (auto) { const g = grand(); say(T('Added. Total {t}.', { t: sayNum(g, HOME) }) + (split > 1 ? ' ' + T('Each of {n} people: {usd}', { n: split, usd: sayNum(g / split, HOME) }) : '')); }
     $('manual').value = ''; $('readout').classList.remove('live');
     current = null; lastHits = []; lastSaid = null; showCurrent(); $('frame').classList.remove('hit');
   }
@@ -484,7 +689,7 @@
   function remove(i){
     removed = {item: items[i], i};
     items.splice(i,1); store.set('items', items); render();
-    toast('− ' + fmtDop(removed.item.dop));
+    toast('− ' + fmt(removed.item.amt, removed.item.cur));
   }
   $('undoBtn').onclick = () => {
     if (!removed) return;
@@ -507,29 +712,28 @@
   /* split the total evenly between n people (1 = not split); kept on this phone */
   let split = Math.min(20, Math.max(1, store.get('split', 1) | 0)), splitDraft = split;
   const PERSON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg>';
-  const fmtDopW = n => 'RD$' + Math.round(n).toLocaleString('en-US');
-  function showSplit(tot){
+  const fmtLW = n => fmt(n, LOC, true);
+  function showSplit(g){
     const on = split > 1;
     $('splitLine').hidden = !on; $('splitBtn').setAttribute('aria-pressed', String(on));
     $('splitBadge').textContent = on ? split : '';
-    if (!on || !rate) return;
+    if (!on) return;
     $('splitN').textContent = split;
-    $('splitUsd').textContent = fmtUsd(toUsd(tot) / split);
-    $('splitDop').textContent = fmtDopW(tot / split);
-    $('splitSr').textContent = T('Each of {n} people: {usd}', { n: split, usd: fmtUsd(toUsd(tot) / split) });
+    $('splitUsd').textContent = fmtH(g / split);
+    $('splitDop').textContent = LOC === HOME ? '' : fmtLW(conv(g, HOME, LOC) / split);
+    $('splitSr').textContent = T('Each of {n} people: {usd}', { n: split, usd: fmtH(g / split) });
   }
   function splitDraw(){
-    const tot = items.reduce((s,it) => s + it.dop, 0);
+    const g = grand();
     $('splitOut').textContent = splitDraft;
     $('splitPpl').innerHTML = PERSON.repeat(splitDraft);
-    $('splitEach').innerHTML = splitDraft > 1 && rate ? esc(fmtUsd(toUsd(tot) / splitDraft)) + '<small>' + esc(fmtDopW(tot / splitDraft)) + '</small>' : esc(fmtUsd(rate ? toUsd(tot) : 0)) + '<small>' + esc(fmtDopW(tot)) + '</small>';
+    $('splitEach').innerHTML = esc(fmtH(g / splitDraft)) + (LOC === HOME ? '' : '<small>' + esc(fmtLW(conv(g, HOME, LOC) / splitDraft)) + '</small>');
     $('splitMinus').disabled = splitDraft <= 1; $('splitPlus').disabled = splitDraft >= 20;
   }
-  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   $('splitBtn').onclick = () => { splitDraft = split > 1 ? split : 2; splitDraw(); $('splitDlg').showModal(); };
   $('splitMinus').onclick = () => { if (splitDraft > 1) { splitDraft--; splitDraw(); } };
   $('splitPlus').onclick = () => { if (splitDraft < 20) { splitDraft++; splitDraw(); } };
-  const splitSet = n => { split = n; store.set('split', n); $('splitDlg').close(); render(); if (auto) { const tot = items.reduce((s,it) => s + it.dop, 0); if (n > 1) say(T('Each of {n} people: {usd}', { n, usd: spoken(tot / n) })); } };
+  const splitSet = n => { split = n; store.set('split', n); $('splitDlg').close(); render(); if (auto && n > 1) say(T('Each of {n} people: {usd}', { n, usd: sayNum(grand() / n, HOME) })); };
   $('splitOk').onclick = () => splitSet(splitDraft);
   $('splitOff').onclick = () => splitSet(1);
   $('splitX').onclick = () => $('splitDlg').close();
@@ -537,13 +741,14 @@
   function render(){
     const Lst = $('list'); Lst.innerHTML = '';
     if (!items.length) {
-      Lst.innerHTML = `<div class="empty" role="img" aria-label="${T('Scan a price, then tap plus. Swipe an item left to remove it.')}">
+      Lst.innerHTML = `<div class="empty" role="img" aria-label="${esc(T('Scan a price, then tap plus. Swipe an item left to remove it.'))}">
         <span class="grp">${ICON.cam}${ICON.arrow}${ICON.plus}</span><span class="sep"></span><span class="grp">${ICON.swipe}${ICON.trash}</span></div>`;
     }
     items.forEach((it, i) => {
       const wrap = document.createElement('div'); wrap.className = 'item';
+      const same = it.cur === HOME;
       wrap.innerHTML = `<div class="del" aria-hidden="true">${ICON.trash}</div>
-        <div class="row" translate="no"><span class="th"><span>${i+1}</span></span><span class="pr"><span class="d">${fmtDop(it.dop)}</span><span class="u">${fmtUsd(toUsd(it.dop))}</span></span></div>`;
+        <div class="row" translate="no"><span class="th"><span>${i+1}</span></span><span class="pr"><span class="d">${same ? '' : esc(fmt(it.amt, it.cur))}</span><span class="u">${esc(fmtH(conv(it.amt, it.cur, HOME)))}</span></span></div>`;
       const th = wrap.querySelector('.th');
       th.setAttribute('role', 'img'); th.setAttribute('aria-label', T('Item {n}', { n: i + 1 }));
       if (it.img && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.img)) th.style.backgroundImage = `url(${it.img})`;
@@ -560,14 +765,17 @@
       row.addEventListener('click', () => { const now = Date.now(); if (now - lastTap < 350) remove(i); lastTap = now; });
       Lst.appendChild(wrap);
     });
-    const tot = items.reduce((s,it) => s + it.dop, 0);
-    $('totDop').textContent = fmtDop(tot);
-    $('totUsd').textContent = rate ? fmtUsd(toUsd(tot)) : 'US$—';
-    showSplit(tot);
+    const g = grand(), pct = extraPct();
+    $('totUsd').textContent = fmtH(g);
+    $('totDop').textContent = LOC === HOME ? '' : fmtLW(conv(g, HOME, LOC));
+    $('xLine').hidden = !pct;
+    if (pct) { $('xPct').textContent = '+' + pct + '%'; $('xSr').textContent = T('Includes tax, service and tip: {p}%', { p: pct }); }
+    $('tipBtn').setAttribute('aria-pressed', String(!!pct));
+    showSplit(g);
   }
+  function everything(){ showCur(); showRate(); render(); showCurrent(); }
 
-  if (!rate) rate = {value: FALLBACK_RATE, source: 'fallback', at: 0};
-  showRate(); render(); loadRate(false);
+  everything(); loadRates(false);
   fillLangs(); if (L) L.start({ tables: ['lang/languages.csv', 'surface/lang/chrome.csv', 'lang/tool.csv'] });
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
   else { $('sayBtn').hidden = true; $('autoBtn').hidden = true; }
@@ -582,7 +790,7 @@
   const fitHead = () => { let m = 0; ['sc-duckBtn','sc-mark'].forEach(id => { const e = document.getElementById(id); if (e) m = Math.max(m, e.getBoundingClientRect().bottom); }); m = m ? { getBoundingClientRect: () => ({ bottom: m }) } : null; if (m) { const b = m.getBoundingClientRect().bottom; if (b > 0) document.querySelector('header').style.height = Math.ceil(b + 10 - (parseFloat(getComputedStyle(document.body).paddingTop) || 0)) + 'px'; } };
   if (window.SurfaceChrome) {
     const chrome = SurfaceChrome.mount({
-      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.5.0", key: "exchange-tally",
+      name: "Exchange Tally", sub: "Pesos to dollars, as you shop", version: "0.6.0", key: "exchange-tally",
       intro: "<p>Point your phone at a price in Dominican pesos and see it in US dollars, in big type, or hear it read aloud. Tap plus to add it to a running tally, so you know what the basket costs before you reach the till.</p><p>Made for guests of the INDEX International Exchange in Santo Domingo, December 2026.</p>",
       start: { folded: true, focus: true },
       sections: [
@@ -595,6 +803,9 @@
           { title: "Hear the price", html: "<p>The speaker reads the price aloud. The speaker with a plus reads every new price, and the total after each item.</p>" },
           { title: "Bigger numbers", html: "<p>The aA button makes all the numbers bigger, in three steps.</p>" },
           { title: "Language", html: "<p>The globe changes the language of the words and of the voice.</p>" },
+          { title: "Where you shop", html: "<p>The flag beside the price box chooses the country or currency you are paying in. Each item keeps its own currency, so one list can cross a border.</p>" },
+          { title: "Home currency", html: "<p>Prices convert into your home currency, guessed from your phone. Change it from the rate under the total.</p>" },
+          { title: "Tax, service and tip", html: "<p>The receipt button shows what is usually added to the bill where you are, and adds it to the total and each share with one tap. Customs change, so check the bill.</p>" },
           { title: "Split the total", html: "<p>The people button divides the total evenly. Choose how many are sharing, and the foot of the screen shows each person&rsquo;s share in dollars and pesos.</p>" },
           { title: "Start over", html: "<p>Tap the bin, then tap it again while it is red.</p>" }
         ]},
@@ -609,7 +820,9 @@
           { group: "Ideas", name: "Icons before words", by: "Otto Neurath's Isotype (1925–) and public signage", label: "idea", for: "an interface anyone can read, in any language" },
           { group: "Standards", name: "Media Capture and Streams", by: "W3C", label: "standard", url: "https://www.w3.org/TR/mediacapture-streams/", for: "the live camera" },
           { group: "Standards", name: "Web Speech API", by: "W3C Community Group", label: "standard", url: "https://webaudio.github.io/web-speech-api/", for: "reading prices aloud, with the phone's own voices" },
-          { group: "Standards", name: "ISO 4217", by: "ISO", label: "standard", for: "DOP and USD, the currency codes" },
+          { group: "Standards", name: "ISO 4217 and ISO 3166", by: "ISO", label: "standard", for: "currency and country codes" },
+          { group: "Standards", name: "Unicode CLDR, through the browser&rsquo;s Intl", by: "Unicode Consortium", label: "standard", url: "https://cldr.unicode.org", for: "currency and country names, digits and decimals in every language" },
+          { group: "Ideas", name: "Tipping customs", by: "travel guides by Which?, Lonely Planet, Frommer&rsquo;s, Fodor&rsquo;s, Wise and local sources; each country&rsquo;s sources are in data/countries.js", label: "research", for: "the tax, service and tip guide" },
           { group: "Sister tools", name: "Surface", by: "CHAMY·XYZ", label: "sister tool", for: "the chrome, the index and the translation tables" }
         ],
         credits: [
@@ -651,7 +864,7 @@
 /* Exchange Tally's update notice, after Current's pill (version.json beside the page: build, version, notes[{v, items[{kind,text}]}]).
    Looks on load (after the first seconds), every 5 minutes and when the page comes back; never while a price is being read aloud. */
 {
-  const BUILD = "0.5.0", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
+  const BUILD = "0.6.0", $ = id => document.getElementById(id), T = (s, v) => window.SurfaceLang ? SurfaceLang.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v[k]);
   const KIND = {
     new: '<svg viewBox="-.6 -.6 13.2 13.2" style="color:var(--accent)" aria-label="New"><path d="M6 .6C6.5 3.9 8.1 5.5 11.4 6 8.1 6.5 6.5 8.1 6 11.4 5.5 8.1 3.9 6.5.6 6 3.9 5.5 5.5 3.9 6 .6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     fix: '<svg viewBox="0 0 16 16" style="color:#e8b04a" aria-label="Fix" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="11.4" rx="4.3" ry="2.1"/><path d="M6.5 9.4a1.6 1.1 0 0 1 3 0M3.9 10.6 1.5 9.8M3.9 12.2 1.4 13M12.1 10.6l2.4-.8M12.1 12.2l2.5.8M8 2v2.4M4.6 3.3l1.2 1.7M11.4 3.3l-1.2 1.7"/></svg>',
