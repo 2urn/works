@@ -1,4 +1,4 @@
-/* Surface · Ears — sounds all round you on headphones, in true binaural (17 Dec 2026).
+/* Surface · Ears — sounds all round you: on headphones in true binaural, and on a ring of speakers (17 Dec 2026).
 
    Dimitry (17 Dec, before a spatial sound workshop): "How can we add ambi to grid in battanboo?" The grid knew where each
    note sat round the listener and then squashed it to left and right. Here a place becomes a direction the ears believe,
@@ -15,10 +15,21 @@
      E.ready.then(ok => …); E.ok                             // false where the browser cannot; keep your stereo panner then
      const off = E.note(node, nx, ny); off()                 // a short sound that stays where it is (directions are shared)
      const s = E.source(); sound.connect(s.input); s.set(nx, ny, glide); s.release()      // a sound that moves
+     const R = SurfaceEars.ring(audioContext, outNode, [45, -45, 135, -135])     // the same on real speakers: angles in
+                                   // degrees, left positive, one per output (null or 'lfe': left silent). outNode must
+                                   // keep its channels apart (channelInterpretation 'discrete'). R.ok at once
+     E.fold                        // the field as plain left and right, for a meter, a reverb, a stem or a recorder
+     const L = SurfaceEars.limiter(audioContext)      // a limiter for any number of channels that turns them all down
+     L.input, L.output, L.gain()   // together, so nothing shifts sideways; same curve as a DynamicsCompressor (-16, 14:1)
+     SurfaceEars.follow(param, twin)                  // twin does whatever param is told from now on; returns a stop
    nx −1 left … +1 right, ny −1 behind … +1 in front, measured from the listener. In the middle a sound has no direction.
    Distance is the tool's to say (softer, darker, wetter). Use it only when the player says headphones.
 
-   Foundations: Ambisonics (Michael Gerzon, 1970s); binaural rendering of ambisonic signals by magnitude least squares
+   On speakers the seven channels go to 72 imagined speakers and each of those to the two real ones beside it (all-round
+   ambisonic decoding), so an uneven ring works and the loudness holds all the way round.
+
+   Foundations: Ambisonics (Michael Gerzon, 1970s); all-round ambisonic decoding (Franz Zotter and Matthias Frank, IEM
+   Graz, 2012) over vector base amplitude panning (Ville Pulkki, 1997); binaural rendering of ambisonic signals by magnitude least squares
    (Schörkhuber, Zaunschirm and Höldrich, IEM Graz, 2018); Web Audio's HRTF panner (W3C). Written from the method, our own
    code. Plain script, window.SurfaceEars, no dependencies. */
 (function () {
@@ -92,15 +103,40 @@
     return out;
   }
   const SETS = {};
+  const monoOf = ctx => () => { const g = ctx.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; return g; };
   function mount(ctx, out) {
-    const E = { ok: false, ready: null, channels: [] }, seats = new Map(), convs = [];
-    const mono = () => { const g = ctx.createGain(); g.channelCount = 1; g.channelCountMode = 'explicit'; return g; };
-    const sr = ctx.sampleRate;
+    const E = field(ctx, monoOf(ctx)), sr = ctx.sampleRate;
     E.ready = (SETS[sr] = SETS[sr] || filters(sr)).then(F => {
-      for (let c = 0; c < CH; c++) { const g = mono(), v = ctx.createConvolver(), b = ctx.createBuffer(2, F[0][c].length, sr);
-        b.getChannelData(0).set(F[0][c]); b.getChannelData(1).set(F[1][c]); v.normalize = false; v.buffer = b; g.connect(v); v.connect(out); E.channels.push(g); convs.push(v); }
+      for (let c = 0; c < CH; c++) { const v = ctx.createConvolver(), b = ctx.createBuffer(2, F[0][c].length, sr);
+        b.getChannelData(0).set(F[0][c]); b.getChannelData(1).set(F[1][c]); v.normalize = false; v.buffer = b; E.channels[c].connect(v); v.connect(out); E.nodes.push(v); }
       return (E.ok = true);
     }).catch(() => { delete SETS[sr]; return false; });
+    return E;
+  }
+  /* each speaker's share of the seven channels */
+  function ringRows(angles) {
+    const real = angles.map((a, i) => ({ a: typeof a === 'number' ? ((a % 360) + 360) % 360 : null, i })).filter(q => q.a != null).sort((x, y) => x.a - y.a);
+    const rows = angles.map(() => new Float64Array(CH)), V = 72, w = [1]; for (let m = 1; m <= M; m++) w.push(Math.cos(m * Math.PI / (2 * M + 2)));
+    if (!real.length) return rows;
+    for (let v = 0; v < V; v++) {
+      const deg = v * 360 / V, b = basis(v / V * TAU); let g;
+      if (real.length === 1) g = [[real[0].i, 1]];
+      else { let k = real.findIndex(q => q.a > deg + 1e-9); const hi = real[k < 0 ? 0 : k], lo = real[(k < 0 ? real.length : k || real.length) - 1], gap = (((hi.a - lo.a) % 360) + 360) % 360 || 360, t = (((deg - lo.a) % 360) + 360) % 360;
+        if (gap < 175) { const p = Math.sin((gap - t) * Math.PI / 180), q = Math.sin(t * Math.PI / 180), n = Math.hypot(p, q); g = [[lo.i, p / n], [hi.i, q / n]]; }
+        else g = [[lo.i, Math.cos(t / gap * Math.PI / 2)], [hi.i, Math.sin(t / gap * Math.PI / 2)]]; }
+      for (const [i, x] of g) for (let c = 0; c < CH; c++) rows[i][c] += x * b[c] * (c ? 2 * w[(c + 1) >> 1] : 1) / V;
+    }
+    let e = 0; for (let d = 0; d < 360; d += 5) { const b = basis(d / 360 * TAU); for (const r of rows) { let x = 0; for (let c = 0; c < CH; c++) x += r[c] * b[c]; e += x * x / 72; } }
+    const k = 1 / Math.sqrt(e || 1); return rows.map(r => r.map(x => x * k));
+  }
+  function ring(ctx, out, angles) {
+    const E = field(ctx, monoOf(ctx)), merge = ctx.createChannelMerger(angles.length); merge.channelInterpretation = 'discrete';
+    ringRows(angles).forEach((row, s) => row.forEach((x, c) => { if (Math.abs(x) < 1e-5) return; const g = ctx.createGain(); g.gain.value = x; E.channels[c].connect(g); g.connect(merge, 0, s); E.nodes.push(g); }));
+    merge.connect(out); E.nodes.push(merge); E.ok = true; E.ready = Promise.resolve(true); E.speakers = angles.length; return E;
+  }
+  /* the seven channels and the two ways in; what they are decoded to is the caller's */
+  function field(ctx, mono) {
+    const E = { ok: false, ready: null, nodes: [], channels: Array.from({ length: CH }, mono) }, seats = new Map(); let fold = null;
     /* r: how much direction a sound has, 0 in the middle of you, whole from a third of the way out */
     const where = (nx, ny) => { const r = Math.hypot(nx, ny); return { az: r < 1e-6 ? 0 : Math.atan2(-nx, ny), r: Math.sqrt(Math.min(1, r * 3)) }; };
     function seat(az) { /* a direction, to the nearest 5 degrees, shared by every note that comes from it */
@@ -121,7 +157,30 @@
         release() { [input, u, ...gs].forEach(n => { try { n.disconnect(); } catch (e) {} }); } };
     };
     E.seats = () => seats.size;
+    Object.defineProperty(E, 'fold', { get() { if (fold) return fold; const mg = ctx.createChannelMerger(2); fold = ctx.createGain();
+      [[0, 0, Math.SQRT1_2], [0, 1, Math.SQRT1_2], [1, 0, .5], [1, 1, -.5]].forEach(([c, e, x]) => { const g = ctx.createGain(); g.gain.value = x; E.channels[c].connect(g); g.connect(mg, 0, e); });
+      mg.connect(fold); return fold; } });
+    E.close = () => { [...E.channels, ...E.nodes].forEach(n => { try { n.disconnect(); } catch (e) {} }); E.ok = false; };
     return E;
   }
-  window.SurfaceEars = { mount, filters, CHANNELS: CH, ORDER: M };
+  /* twin follows param: every order given to one is given to the other */
+  const ORDERS = ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime', 'setValueCurveAtTime', 'cancelScheduledValues'];
+  function follow(param, twin) {
+    if (!param.__twins) { param.__twins = new Set(); ORDERS.forEach(k => { const f = param[k]; if (!f) return; param[k] = function () { const o = f.apply(param, arguments); param.__twins.forEach(t => { try { t[k].apply(t, arguments); } catch (e) {} }); return o; }; }); }
+    twin.value = param.value; param.__twins.add(twin); return () => param.__twins.delete(twin);
+  }
+  const LIM = "class SurfaceLimit extends AudioWorkletProcessor{constructor(){super();this.e=0;this.a=Math.exp(-1/(.002*sampleRate));this.r=Math.exp(-1/(.18*sampleRate));const f=this.c(0);this.mk=Math.pow(10,-f*.6/20);this.n=0}" +
+    "c(x){const T=-16,K=8,R=14;if(x<=T)return 0;const y=x<T+K?(1/R-1)*(x-T)*(x-T)/(2*K):(1/R-1)*(x-T-K/2);return y}" +
+    "process(I,O){const i=I[0],o=O[0];if(!i.length)return true;const L=i[0].length,N=Math.min(i.length,o.length);let g=1;for(let k=0;k<L;k++){let p=0;for(let c=0;c<N;c++){const v=Math.abs(i[c][k]);if(v>p)p=v}" +
+    "const w=p>1e-5?-this.c(20*Math.log10(p)):0;this.e=w>this.e?w+(this.e-w)*this.a:w+(this.e-w)*this.r;g=Math.pow(10,-this.e/20)*this.mk;for(let c=0;c<N;c++)o[c][k]=i[c][k]*g}if(++this.n%20===0)this.port.postMessage(g);return true}}registerProcessor('surface-limit',SurfaceLimit)";
+  function limiter(ctx, channels) {
+    const input = ctx.createGain(), output = ctx.createGain(), by = ctx.createGain(); let g = 1;
+    [input, output, by].forEach(n => { n.channelInterpretation = 'discrete'; }); by.gain.value = Math.pow(10, 11.14 * .6 / 20); input.connect(by); by.connect(output);   // until the worklet is here: the make-up gain alone
+    const ready = (async () => { if (!ctx.audioWorklet) return false; const u = URL.createObjectURL(new Blob([LIM], { type: 'application/javascript' }));
+      try { await ctx.audioWorklet.addModule(u); } catch (e) { if (!ctx.__surfaceLimit) return false; } finally { URL.revokeObjectURL(u); } ctx.__surfaceLimit = true;
+      const n = new AudioWorkletNode(ctx, 'surface-limit', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [channels], channelCount: channels, channelCountMode: 'explicit', channelInterpretation: 'discrete' });
+      n.port.onmessage = e => { g = e.data; }; input.disconnect(); by.disconnect(); input.connect(n); n.connect(output); return true; })().catch(() => false);
+    return { input, output, ready, gain: () => g };
+  }
+  window.SurfaceEars = { mount, ring, ringRows, limiter, follow, filters, CHANNELS: CH, ORDER: M };
 })();
