@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171A">
 <meta name="description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:type" content="website"><meta property="og:site_name" content="CHAMY·XYZ"><meta property="og:title" content="Battanboo"><meta property="og:description" content="A visual sequencer that composes with chance over long sonic fields."><meta property="og:url" content="https://works.chamy.xyz/battanboo/"><meta property="og:image" content="https://works.chamy.xyz/battanboo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BATTANBOO in white beside the Dimitry Saïd Chamy namemark, and a score of coloured marks on a black grid"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battanboo"><meta name="twitter:description" content="A visual sequencer that composes with chance over long sonic fields."><meta name="twitter:image" content="https://works.chamy.xyz/battanboo/og.jpg">
-<script>window.__BUILD__="20261217223405";window.__VERSION__="0.9.273";window.__NOTES__=[{"v": "0.9.273", "date": "17 Dec 2026", "items": [{"kind": "", "text": "**Four and eight speakers play the whole piece around you, the grid too.** Choose Four or Eight under Speakers, on a device with that many outputs, and Grid space › Room: each corner of the grid plays from its own corner of the room. The sound field is finer than before (third order), so a sound comes mostly from the speaker it is near instead of from all of them."}, {"kind": "", "text": "**The main volume, mute, tone, limiter and sleep timer now hold on four and eight speakers.** The Field used to go past them. On eight speakers, sounds with no place of their own now leave by the front left and front right; they used to come from the front and the front right. The reverbs ring behind you as well."}, {"kind": "", "text": "**Held notes and pads have a place.** On headphones, and on four or eight speakers, a held note sounds from its cell and a pad from where it is drawn. A pad's Pan leans it to a side from there."}, {"kind": "", "text": "Recordings on four or eight speakers keep the placed sounds, folded to left and right. Two speakers sound exactly as they did."}]}]</script>
+<script>window.__BUILD__="20261220231839";window.__VERSION__="0.9.274";window.__NOTES__=[{"v": "0.9.274", "date": "20 Dec 2026", "items": [{"kind": "", "text": "**A saved mix's × sits at the left of its row.** In the Mixes menu the × was squeezed into the rounded right end of each row, without its divider. Now each row reads × · name · pencil: the × fills the empty space at the left, as wide as the pencil, with its own line beside it. Forget still takes two taps."}]}]</script>
 <script>document.documentElement.lang='en';try{var _t=localStorage.getItem('surface.theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Battanboo</title>
 <!-- BOOT VEIL (Dimitry, 19 Nov: on a reload a random assortment of not-yet-activated controls flashed before the home screen): until the page's own script has raised the launch cover (or decided there is none), nothing is drawn but the cover's own dark ground. A timer lifts it after 5 s whatever happens, so a failed script can never leave the page blank. -->
@@ -1026,11 +1026,12 @@ button.bM[data-fade="in"]{border-color:#e8483a;background-image:linear-gradient(
 #mxSets .mxg{display:flex;align-items:stretch;min-height:40px;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 #mxSets .mxg.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #mxSets .mxg button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg);font:500 13px var(--ui,system-ui);-webkit-tap-highlight-color:transparent}
-#mxSets .mxg .mxn{flex:1;padding:0 12px 0 14px}
+#mxSets .mxg .mxn{flex:1;padding:0 12px 0 12px}
 #mxSets .mxg .mxn b{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}
 #mxSets .mxg.on .mxn b{background:var(--accent)}
-#mxSets .mxg .mxr{flex:none;min-width:40px;justify-content:center;padding:0 6px;border-left:1px solid var(--line);opacity:.7}.mxg .mxr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.mxg .mxr:hover,.mxg .mxr:focus-visible{opacity:1}.mxg .mxin{flex:1;min-width:0;margin:4px 6px 4px 10px;padding:0 8px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--fg);font:500 13px var(--ui,system-ui)}
+#mxSets .mxg .mxr{flex:none;min-width:44px;justify-content:center;padding:0 12px 0 8px;border-left:1px solid var(--line);opacity:.7}.mxg .mxr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.mxg .mxr:hover,.mxg .mxr:focus-visible{opacity:1}.mxg .mxin{flex:1;min-width:0;margin:4px 6px 4px 10px;padding:0 8px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--fg);font:500 13px var(--ui,system-ui)}
 .mxg .mxx{flex:none;min-width:40px;justify-content:center;padding:0 8px;border-left:1px solid var(--line);color:var(--fg);opacity:.6;font-size:15px}
+/* the × sits first, in the row's rounded left end, with its own divider (it used to lose its size and line to the rule for every button here) */#mxSets .mxg .mxx{flex:none;min-width:44px;justify-content:center;padding:0 6px 0 12px;border-right:1px solid var(--line);opacity:.6;font-size:15px}
 #mxSets .mxg .mxx.arm{opacity:1;color:#ff8a7a;font-size:12px;padding:0 12px}
 #mxSets .mxg.save .mxn{justify-content:flex-start}
 #mxSets .mxnone{padding:2px 6px;font:400 12px var(--ui,system-ui);opacity:.7}
@@ -3445,8 +3446,8 @@ function mixSetsPaint(){const box=$('mxSets');if(!box||!MIXS)return;const cur=mi
         const end=keep=>{if(done)return;done=true;const v=inp.value.replace(/\s+/g,' ').trim().slice(0,32);if(keep&&v&&v!==m.n){const was=m.n;m.n=v;mixStore();try{mvBuild()}catch(_){}$('status').textContent='Renamed '+was+' to '+v+'.'}inp.remove();b.hidden=false;menu.dataset.sig='';mixSetsPaint();const nr=menu.querySelector('.mxg[data-id="'+m.id+'"] .mxr');if(nr)nr.focus()};
         inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();end(true)}else if(ev.key==='Escape'){ev.preventDefault();end(false)}});
         inp.addEventListener('blur',()=>end(true));inp.addEventListener('pointerdown',ev=>ev.stopPropagation())};
-      g.append(b,r,x);menu.appendChild(g)})}
-  menu.querySelectorAll('.mxg[data-id]').forEach(g=>{const o=!!on&&g.dataset.id===on.id;g.classList.toggle('on',o);g.firstChild.setAttribute('aria-checked',String(o))})}
+      /* (Dimitry, 20 Dec 18:15, his drawing: the × moves from the squeezed right end into the empty space at the left) */g.append(x,b,r);menu.appendChild(g)})}
+  menu.querySelectorAll('.mxg[data-id]').forEach(g=>{const o=!!on&&g.dataset.id===on.id;g.classList.toggle('on',o);g.querySelector('.mxn').setAttribute('aria-checked',String(o))})}
 const mvMake=(n,h,s,o)=>Object.assign({id:mvId(),n:n,h:h||'',c:'',s:Math.max(5,Math.round(s)||60),mute:false,solo:false,snap:null,mx:null},o||{});
 /* the movements that play: if any is soloed only those, else everything not muted (a muted movement is skipped). Never empty. */
 const formActive=()=>{const a=FORM.mv.some(m=>m.solo)?FORM.mv.filter(m=>m.solo):FORM.mv.filter(m=>!m.mute);return a.length?a:FORM.mv};
@@ -8073,10 +8074,10 @@ function fresh(ev){var b=ev&&ev.currentTarget;if(b&&b.textContent)upBusy(b);
 function newer(v){var n=(v&&v.notes)||[],mine=window.__VERSION__,out=[];for(var i=0;i<n.length;i++){if(mine&&n[i].v===mine)break;out.push(n[i])}
  return mine&&out.length===n.length?out.slice(0,3):out}
 function pill(v){if(shown)return;if(held()){pend=v;waiting(v);return}waiting(null);shown=true;var notes=newer(v),d=document.createElement("div"),acc="var(--accent,#55b8c9)";d.setAttribute("role","status");upd(d,"ready",v);
- d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden";d.style.width=WN(notes.length);
- var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
+ d.style.cssText="position:fixed;z-index:10050;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden";d.style.width=WN(notes.length);
+ var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:0;padding:0 2px 0 12px;white-space:nowrap;min-height:44px";lead(row);
  var t=document.createElement("span");t.style.cssText="overflow:hidden;text-overflow:ellipsis;min-width:0";t.textContent=v&&v.version?"Version "+v.version+" is ready":"A newer version is ready";row.appendChild(t);
- var mk=function(txt,css,lab){var b=document.createElement("button");b.type="button";b.textContent=txt;b.style.cssText="min-height:32px;border:0;cursor:pointer;font:600 12px/1 system-ui,sans-serif;"+css;if(lab)b.setAttribute("aria-label",lab);return b};
+ var mk=function(txt,css,lab){var b=document.createElement("button");b.type="button";b.textContent=txt;b.style.cssText="min-height:44px;border:0;touch-action:manipulation;cursor:pointer;font:600 12px/1 system-ui,sans-serif;"+css;if(lab)b.setAttribute("aria-label",lab);return b};
  var list=null,more=null;
  if(notes.length){more=mk("What’s new ▾","padding:0 8px;background:none;color:#b9c2c5;font-weight:500");more.setAttribute("aria-expanded","false");row.appendChild(more);
   list=document.createElement("div");list.id="upd-notes";more.setAttribute("aria-controls","upd-notes");list.hidden=true;
@@ -8088,8 +8089,8 @@ function pill(v){if(shown)return;if(held()){pend=v;waiting(v);return}waiting(nul
     tag.style.cssText="font:600 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:"+(k?k[1]:"#8a9396");tag.textContent=k?k[0]:"";var tx=document.createElement("span");tx.textContent=it.text;li.appendChild(tag);li.appendChild(tx);ul.appendChild(li)});
    list.appendChild(ul)});
   more.onclick=function(){var open=list.hidden;list.hidden=!open;more.setAttribute("aria-expanded",String(open));more.textContent=open?"What’s new ▴":"What’s new ▾"}}
- var up=mk("Update","padding:0 14px;border-radius:999px;background:"+acc+";color:#04181c");up.onclick=fresh;row.appendChild(up);try{var mc=document.createElement("canvas").getContext("2d");mc.font="600 12px system-ui,sans-serif";up.style.minWidth=Math.ceil(mc.measureText("Updating").width+30)+"px"}catch(e){}   
- var x=mk("×","margin-left:auto;flex:none;width:32px;padding:0;background:none;color:#8a9396;font:16px/1 system-ui","Later");x.onclick=function(){d.remove();pd=null;shown=false};row.appendChild(x);
+ var up=mk("Update","padding:0 14px;border:6px solid transparent;border-width:6px 4px;border-radius:999px;background:"+acc+" padding-box;color:#04181c");up.onclick=fresh;row.appendChild(up);try{var mc=document.createElement("canvas").getContext("2d");mc.font="600 12px system-ui,sans-serif";up.style.minWidth=Math.ceil(mc.measureText("Updating").width+38)+"px"}catch(e){}   
+ var x=mk("×","margin-left:auto;flex:none;width:40px;padding:0;background:none;color:#8a9396;font:16px/1 system-ui","Later");x.onclick=function(){d.remove();pd=null;shown=false};row.appendChild(x);
  d.appendChild(row);if(list)d.appendChild(list);document.body.appendChild(d);pd=d;pdv=v}
 
 var held=function(){try{return!!(window.SurfacePerform&&SurfacePerform.on())}catch(e){return false}},pend=null,pd=null;
@@ -8100,7 +8101,7 @@ var last=0;window.checkForUpdate=function(auto){if(busy)return Promise.resolve("
  return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){busy=false;
   if(!v||!v.build)return"offline";if(v.build===B)return"current";
   if(held()){pend=v;return"held"}
-  var early=auto&&Date.now()-T0<15000,k="upd:"+v.build;
+  var cov=document.querySelector("#sc-launch:not(.going),#launch"),early=auto&&Date.now()-T0<15000||cov&&cov.getClientRects().length>0,k="upd:"+v.build;
   if(early){try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");fresh();return"new"}}catch(e){}}
   pill(v);return"new"},function(){busy=false;return"offline"})};
 addEventListener("load",function(){setTimeout(function(){window.checkForUpdate(true)},1200);setTimeout(done,600)});
@@ -8111,7 +8112,7 @@ setInterval(soon,300000);
 
 function done(){var f=null;try{f=sessionStorage.getItem("upd:from");sessionStorage.removeItem("upd:from")}catch(e){}if(!f||f===B)return;
  var n=(window.__NOTES__||[])[0],d=document.createElement("div");d.setAttribute("role","status");upd(d,"done");
- d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;transition:opacity .5s;box-sizing:border-box";var hasN=!!(n&&n.items&&n.items.length);d.style.width=WN(hasN);
+ d.style.cssText="position:fixed;z-index:10050;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;transition:opacity .5s;box-sizing:border-box";var hasN=!!(n&&n.items&&n.items.length);d.style.width=WN(hasN);
  var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
  var t=document.createElement("span");t.textContent="Updated"+(window.__VERSION__?" to "+window.__VERSION__:"");row.appendChild(t);
  var list=null,keep=false;
