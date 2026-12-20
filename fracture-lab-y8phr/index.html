@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fracture"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:image" content="https://works.chamy.xyz/fracture-lab-y8phr/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Shattered glass: two impacts and a field of shards"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://works.chamy.xyz/fracture-lab-y8phr/og.jpg">
 </head><body>
-<script>window.__BUILD__="20261123042113";window.__VERSION__="136"</script>
+<script>window.__BUILD__="20261220231732";window.__VERSION__="137"</script>
 <title>Fracture</title>
 <script src="surface/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3185,7 +3185,7 @@ body #soundPop #sndCtr.on{background:var(--accent);border-color:var(--accent);
    marks, and the index drawer with its Guide, Settings and Colophon, the same chrome Current and Strand wear. Fracture's
    own player bar, its builder panel and its keys sheet stay exactly as they were: the index is a new drawer on the left,
    it does not adopt the builder. Mounted before the tool's script, which waits for the cover's Launch (fxLaunch). */
-var FRACTURE_VERSION = "136";
+var FRACTURE_VERSION = "137";
 var SHARE_URL = "https://works.chamy.xyz/fracture-lab-y8phr/";
 SurfaceMeta.apply({ title: "Fracture", author: "Dimitry Saïd Chamy", siteName: "CHAMY·XYZ", themeColor: "#07080a",
   url: SHARE_URL, description: "Realtime glass that breaks under your touch, with sound: strike it, score it, clear it, capture it." });
@@ -21042,6 +21042,157 @@ requestAnimationFrame(frame);
   const sync=()=>seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===T.level;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1});
   seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{T.set(b.dataset.v);sync()});
   document.addEventListener('surface:theme',sync);sync()}catch(e){console.warn('theme',e)}})();
+</script>
+
+<!-- ── GLASS MODE (137, prototype, 20 Dec 2026) ─────────────────────────────
+     Dimitry: "a single scene, single effect player app that's not so much of a
+     builder as it is more of an instrument that plays … more about play and
+     delight and less about complexity." Pet & Purr's one button and hold ring,
+     laid over Fracture's own player. Nothing here computes anything: every
+     choice is a press of a control the player already has (pAuto, pSound,
+     pShot, srcFile, srcCam, srcGrad) or a call it already makes (landOn,
+     shuffleOn), so the engine and the player cannot disagree with it.
+     On with ?glass in the address (remembered), off from the gear. -->
+<style>
+body.glass #playbar,body.glass #playsrc,body.glass #bPanel,body.glass #panel{display:none!important}
+#gl{position:fixed;inset:0;pointer-events:none;z-index:60;font:500 12px/1.2 system-ui,-apple-system,sans-serif;color:#eef3f4;-webkit-user-select:none;user-select:none}
+body:not(.glass) #gl{display:none}
+#gl button{pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none;font:inherit;color:inherit;cursor:pointer}
+#glHub{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));width:72px;height:72px;margin-left:-36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(16,22,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;transition:opacity .4s,transform .2s}
+#glHub:active{transform:scale(.95)}
+#glHub svg{width:28px;height:28px}
+#glHub .chev{position:absolute;top:6px;left:50%;width:14px;height:8px;margin-left:-7px;opacity:.55}
+#glHub .go{display:block}#glHub .st{display:none}
+#glHub.on .go{display:none}#glHub.on .st{display:block}
+#glHub.on{border-color:rgba(255,255,255,.6)}
+.glc{position:absolute;bottom:calc(37px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(16,22,24,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+.glc svg{width:22px;height:22px}
+#glGear{left:calc(22px + env(safe-area-inset-left))}
+#glShot{right:calc(22px + env(safe-area-inset-right))}
+#glShot.rec{border-color:#ff5a4e;color:#ff5a4e}
+#gl.away #glHub,#gl.away .glc{opacity:0;pointer-events:none}
+#glRing{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .22s}
+#glRing.open{opacity:1}
+#glRing.sticky,#glRing.sticky .gw,#glRing.sticky .gb{pointer-events:auto}
+.gw,.gb{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1.2),opacity .2s,background .15s,border-color .15s}
+#glRing.open .gw{transform:translate(-50%,-50%) scale(1);opacity:1}
+.gw{width:58px;height:58px;background:rgba(16,22,24,.72);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:11px;letter-spacing:.02em}
+.gw svg{width:20px;height:20px;margin-bottom:2px}
+#gl .gw.hot{background:rgba(255,255,255,.92);color:#0c1214;border-color:#fff}
+.gb{width:40px;height:40px;background:rgba(16,22,24,.78);border:1px solid rgba(255,255,255,.3);font-size:10px}
+.gb.hot i,.gb.cur i{display:block}.gb.hot~.gb.cur i{display:none}
+.gb.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+.gb.cur{border:2px solid #fff}
+#gl .gb.hot{background:#fff;color:#0c1214;transform:translate(-50%,-50%) scale(1.18)}
+.gb i{display:none;position:absolute;top:100%;margin-top:5px;white-space:nowrap;font-style:normal;font-size:11px;text-shadow:0 1px 3px #000,0 0 8px #000;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#glSay{position:absolute;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 14px;border-radius:99px;background:rgba(10,14,16,.75);font-size:14px;opacity:0;transition:opacity .3s;white-space:nowrap}
+#glSay.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.gw,.gb{transition:opacity .15s}}
+</style>
+<div id="gl" aria-label="Glass player">
+  <div id="glRing" aria-hidden="true"></div>
+  <div id="glSay" role="status" aria-live="polite"></div>
+  <button id="glGear" class="glc" type="button" aria-label="Leave glass mode for the full player">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/></svg>
+  </button>
+  <button id="glHub" type="button" aria-label="Play or stop. Hold for picture, look, sound and chance">
+    <svg class="chev" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5L7 2l5 4.5"/></svg>
+    <svg class="go" viewBox="0 0 24 24"><path d="M8.5 5.4L18 12l-9.5 6.6z" fill="currentColor"/></svg>
+    <svg class="st" viewBox="0 0 24 24"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>
+  </button>
+  <button id="glShot" class="glc" type="button" aria-label="Take a picture of the glass">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>
+  </button>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const Q=new URLSearchParams(location.search);
+  let want=false;try{want=localStorage.getItem('fracture.glass')==='1'}catch(e){}
+  if(Q.has('glass'))want=Q.get('glass')!=='0';
+  const keep=on=>{try{localStorage.setItem('fracture.glass',on?'1':'0')}catch(e){}};
+  const gl=$('gl'),hub=$('glHub'),ring=$('glRing'),say=$('glSay');
+  const press=id=>{const b=$(id);if(b)b.click()};
+  const pressed=id=>{const b=$(id);return !!b&&b.getAttribute('aria-pressed')==='true'};
+  let sayT=0;const tell=t=>{say.textContent=t;say.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('show'),1500)};
+  const ico={
+    pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>',
+    look:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 12L4 6M12 12l8-5M12 12l1 9M12 12l-7 5M12 12l8 6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+    snd:'<svg viewBox="0 0 24 24"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z" fill="currentColor"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    die:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>'
+  };
+  /* The four things worth choosing while playing. Each bead is a label and an act. */
+  const looks=()=>{let l=[];try{l=(document.body.classList.contains('player')?playerSet():presetOrder()).filter(presetExists)}catch(e){}return l.slice(0,8)};
+  const curLook=()=>{const s=$('preset');return s?s.value:''};
+  const W=[
+    {k:'pic',n:'Picture',beads:()=>[
+      {n:'Your photo',go:()=>press('srcFile')},
+      {n:'Camera',go:()=>press('srcCam')},
+      {n:'Type',go:()=>press('sType')},
+      {n:'Plain',go:()=>press('srcGrad')}]},
+    {k:'look',n:'Look',beads:()=>looks().map(name=>({n:name,cur:name===curLook(),go:()=>{landOn(name)}}))},
+    {k:'snd',n:'Sound',beads:()=>[
+      {n:'On',cur:pressed('pSound'),go:()=>{if(!pressed('pSound'))press('pSound')}},
+      {n:'Off',cur:!pressed('pSound'),go:()=>{if(pressed('pSound'))press('pSound')}}]},
+    {k:'die',n:'Chance',beads:()=>{const s=typeof shuffling==='function'&&shuffling();return[
+      {n:'In order',cur:!s,go:()=>shuffleOn(false,true)},
+      {n:'Shuffle',cur:s,go:()=>{shuffleOn(true,true);if(!pressed('pAuto'))press('pAuto')}}]}}
+  ];
+  let geo=null,hotW=-1,hotB=-1,beadEls=[],wEls=[],open=false,sticky=false;
+  function place(){
+    const r=hub.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const R1=Math.min(124,innerWidth*0.32),n=W.length;
+    geo={cx,cy,R1,R2:R1+Math.min(104,innerWidth*0.26),RX:Math.min(R1+104,innerWidth/2-30)};
+    ring.innerHTML='';wEls=W.map((w,i)=>{const a=Math.PI*(1.12+0.76*i/(n-1));const x=cx+Math.cos(a)*R1,y=cy+Math.sin(a)*R1;
+      const e=document.createElement('button');e.type='button';e.className='gw';e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=ico[w.k]+w.n;e.dataset.i=i;
+      e.style.transitionDelay=(i*25)+'ms';e.onclick=()=>{if(sticky)pickW(i)};ring.append(e);return{e,x,y,a}});
+  }
+  function pickW(i){
+    if(i===hotW)return;hotW=i;hotB=-1;wEls.forEach((w,j)=>w.e.classList.toggle('hot',j===i));
+    beadEls.forEach(b=>b.e.remove());beadEls=[];if(i<0)return;
+    const bs=W[i].beads(),m=bs.length,a0=wEls[i].a,span=Math.min(Math.PI*0.84,0.3*Math.max(1,m-1));
+    const lo=Math.PI*1.1,hi=Math.PI*1.9;let st=a0-span/2;if(st<lo)st=lo;if(st+span>hi)st=hi-span;
+    bs.forEach((b,j)=>{let a=m>1?st+span*j/(m-1):a0;a=Math.max(Math.PI*1.06,Math.min(Math.PI*1.94,a));
+      const x=geo.cx+Math.cos(a)*geo.RX,y=geo.cy+Math.sin(a)*geo.R2,e=document.createElement('button');e.type='button';
+      e.className='gb'+(b.cur?' cur':'');e.style.left=x+'px';e.style.top=y+'px';e.innerHTML='<span>'+(j+1)+'</span><i>'+b.n.replace(/</g,'&lt;')+'</i>';
+      e.setAttribute('aria-label',W[i].n+': '+b.n);e.onclick=()=>{if(sticky)fire(b)};ring.append(e);requestAnimationFrame(()=>e.classList.add('show'));beadEls.push({e,x,y,b})});
+  }
+  function fire(b){try{b.go()}catch(e){console.warn('glass',e)}tell(b.n);setTimeout(close,500)}
+  function openRing(st){place();open=true;sticky=!!st;ring.classList.add('open');ring.classList.toggle('sticky',sticky);hotW=-1;pickW(-1)}
+  function close(){open=false;sticky=false;ring.classList.remove('open','sticky');hotW=-1;hotB=-1;beadEls.forEach(b=>b.e.remove());beadEls=[]}
+  function track(x,y){
+    let bi=-1,bd=34;beadEls.forEach((b,j)=>{const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;bi=j}});
+    if(bi!==hotB){hotB=bi;beadEls.forEach((b,j)=>b.e.classList.toggle('hot',j===bi));if(bi>=0)tell(beadEls[bi].b.n)}
+    if(bi>=0)return;
+    /* the thumb has to come clearly back inside the bead arc before the wedge can change (as in Pet & Purr) */
+    const dc=Math.hypot(x-geo.cx,y-geo.cy);if(hotW>=0&&dc>geo.R1+8)return;
+    let wi=-1,wd=hotW>=0?32:46;wEls.forEach((w,j)=>{const d=Math.hypot(w.x-x,w.y-y);if(d<wd){wd=d;wi=j}});if(wi>=0)pickW(wi);
+  }
+  /* tap: play or stop. hold or slide off: the ring. after a hold it stays until a choice or a touch elsewhere */
+  let down=null,holdT=0;
+  hub.addEventListener('pointerdown',e=>{e.preventDefault();hub.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,moved:false};if(open&&sticky){close();down=null;return}
+    holdT=setTimeout(()=>{if(down){openRing(false);down.held=true}},340)});
+  hub.addEventListener('pointermove',e=>{if(!down)return;if(!open&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>18){clearTimeout(holdT);openRing(false)}if(open){down.moved=true;track(e.clientX,e.clientY)}});
+  const up=e=>{clearTimeout(holdT);if(!down)return;const d=down;down=null;
+    if(!open){press('pAuto');setTimeout(sync,60);tell(pressed('pAuto')?'Playing':'Stopped');return}
+    if(hotB>=0){fire(beadEls[hotB].b);return}
+    if(d.held&&!d.moved){sticky=true;ring.classList.add('sticky');return}
+    close()};
+  hub.addEventListener('pointerup',up);hub.addEventListener('pointercancel',()=>{clearTimeout(holdT);down=null;close()});
+  document.addEventListener('pointerdown',e=>{if(open&&sticky&&!ring.contains(e.target)&&e.target!==hub)close()},true);
+  $('glShot').onclick=()=>press('pShot');
+  $('glGear').onclick=()=>setGlass(false,true);
+  function sync(){hub.classList.toggle('on',pressed('pAuto'));$('glShot').classList.toggle('rec',!!($('pShot')&&$('pShot').classList.contains('rec')))}
+  setInterval(sync,400);
+  /* the controls step back while you play the glass, and come back for four seconds after any touch */
+  let idle=0;const wake=()=>{gl.classList.remove('away');clearTimeout(idle);idle=setTimeout(()=>{if(!open)gl.classList.add('away')},6000)};
+  addEventListener('pointerdown',wake,true);
+  function setGlass(on,say){document.body.classList.toggle('glass',on);keep(on);
+    if(on){try{if(!document.body.classList.contains('player'))setPlayer(true)}catch(e){}wake()}
+    if(say)try{toast(on?'glass mode':'the full player \u2014 add ?glass to the address to come back')}catch(e){}}
+  window.setGlass=setGlass;
+  if(want)setGlass(true);
+})();
 </script>
 
 </body></html>
