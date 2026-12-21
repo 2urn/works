@@ -35,6 +35,8 @@
      SurfaceAuto.lead(row, button)          puts it first in its row, left of the name (CONVENTIONS › Auto)
      SurfaceAuto.ends(track, opts)          low and high ON the slider (18 Dec 2026): two grips to drag, the band between them moves both.
                                             opts { label, get: () => {m, baseN} | null, set: (lo, hi, baseN, done), fmt: n => text }; returns { paint(liveN) }
+     SurfaceAuto.hash(n)                    a repeatable random number 0…1 for a whole number n: the one noise and random use.
+                                            Tools call this (or shape()) and never keep their own copy (CONVENTIONS › Auto).
      SurfaceAuto.icon(value)                a source's picture (sine, tri, square, saw, noise, random, bass, mid, high,
                                             level, beat, fx, fy, touch, flow) as SVG markup, or '' when it has none
 */
@@ -270,5 +272,5 @@
   }
 
   window.SurfaceAuto = { ICON: ICON, MOTION: MOTION, icon: aIcon, ICONS: AICON, isMotion: function (s) { return !!MOTION_SET[s]; },
-    shape: shape, apply: apply, migrate: migrate, seed: seedOf, button: button, lead: lead, decorate: decorate, ends: ends, editor: editor, css: injectCSS };
+    shape: shape, hash: hash1, apply: apply, migrate: migrate, seed: seedOf, button: button, lead: lead, decorate: decorate, ends: ends, editor: editor, css: injectCSS };
 })();
