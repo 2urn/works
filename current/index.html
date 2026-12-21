@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><style>html,body{background:#000000}</style>
 <script>(function(){var h=location.hash;if(h&&h.length>1){try{window.__LINK__=decodeURIComponent(h.slice(1))}catch(e){window.__LINK__=h.slice(1)}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})()</script>
-<script>window.__BUILD__="20261125161713";window.__VERSION__="0.60.0";window.__NOTES__=[{"v":"0.60.0","date":"25 Nov 2026","items":[{"kind":"new","text":"Settings as code, the \u003c/> button at the top of Settings. It writes the scene on the stage as one line you can share three ways: copy the code, copy a link to the scene, or download it as a file. Paste a line (or drop a file) back into the box and Apply opens it; Save keeps it in Your scenes with a number (Scene 001, 002…), so a change never overwrites one you already have. Nothing pasted is ever run as code"}]}]</script>
+<script>window.__BUILD__="20261221011101";window.__VERSION__="0.60.1";window.__NOTES__=[{"v":"0.60.1","date":"20 Dec 2026","items":[{"kind":"","text":"fixed: Auto's noise and random move again. Both always gave the same value, so a control set to either stood still. Current now takes its motion shapes from the shared kit, the same ones as every other tool, so a fix there reaches it too"}]}]</script>
 <title>Current</title>
 <script>(function (cfg) {
   var w = window, d = document, l = location, off = false;
@@ -66,8 +66,8 @@
 <meta name="twitter:image" content="https://works.chamy.xyz/current/og.jpg">
 <meta name="twitter:title" content="Current"><meta name="twitter:description" content="G-code in. Beats and dancing particles out. The field is your playground.">
 <script>window.CLAUDE_WEB={"app":"current","backend":"local"}</script>
-<script src="claude-web.js?v=20261125161713"></script>
-<link rel="stylesheet" href="vendor/fonts.css?v=20261125161713">
+<script src="claude-web.js?v=20261221011101"></script>
+<link rel="stylesheet" href="vendor/fonts.css?v=20261221011101">
 <script>document.documentElement.dataset.export="player"</script>
 <style>[data-export=player] [data-surface=builder],[data-export=player] #panel > :not(.colo):not(.colo-nm):not(.idx):not(.colo-end):not(.bbgrp):not(.pn-veil){display:none!important}</style>
 
@@ -170,44 +170,44 @@ a.homeChat{color:inherit;text-decoration:underline;text-underline-offset:2px;dis
 <script>try{const d=document.documentElement;d.dataset.drawer=localStorage.getItem("current.drawer")||"beside";d.dataset.panes=localStorage.getItem("current.panes")||"frosted";d.dataset.theme=localStorage.getItem("surface.theme")||localStorage.getItem("current.theme")||"auto";d.dataset.stats=localStorage.getItem("current.stats")||"off";d.dataset.hand=localStorage.getItem("current.hand")||"right"}catch(e){document.documentElement.dataset.drawer="beside";document.documentElement.dataset.panes="frosted"}</script>
 <script>if(/Android/.test(navigator.userAgent))document.documentElement.classList.add("android")</script>
 <!-- 0.15.5: the --vgap measurement is gone. The band is iOS's (WebKit bug 301994): the system draws it over the bottom of a home-screen web app, outside the page, so reaching into it only hid the bar. --vgap stays at 0. -->
-<script src="vendor/opentype.min.js?v=20261125161713"></script>
-<script src="surface/nozoom.js?v=20261125161713"></script><script src="surface/steady.js?v=20261125161713"></script><script src="surface/selftest.js?v=20261125161713"></script><script src="surface/size.js?v=20261125161713"></script><script>try{SurfaceSize.init({fit:"#playbar",margin:8})}catch(e){}</script>
-<script src="surface/report.js?v=20261125161713"></script>
-<script src="surface/auto.js?v=20261125161713"></script>
-<script src="surface/toolpath.js?v=20261125161713"></script>
-<script src="surface/capture.js?v=20261125161713"></script>
-<script src="surface/pop.js?v=20261125161713"></script>
-<script src="surface/hints.js?v=20261125161713"></script>
-<script src="surface/paths.js?v=20261125161713"></script>
-<script src="surface/keys.js?v=20261125161713"></script>
-<script src="surface/reset.js?v=20261125161713"></script>
-<script src="surface/files.js?v=20261125161713"></script>
-<script src="surface/tabs.js?v=20261125161713"></script>
-<script src="surface/running.js?v=20261125161713"></script>
-<script src="surface/trim.js?v=20261125161713"></script>
-<script src="surface/audiowake.js?v=20261125161713"></script>
-<script src="surface/output.js?v=20261125161713"></script>
-<script src="surface/surround.js?v=20261125161713"></script>
-<script src="surface/board.js?v=20261125161713"></script>
-<script src="surface/voice.js?v=20261125161713"></script>
-<script src="surface/prism.js?v=20261125161713"></script>
-<script src="surface/voicelib.js?v=20261125161713"></script>
-<script src="surface/instruments.js?v=20261125161713"></script>
-<script src="surface/listview.js?v=20261125161713"></script>
-<script src="surface/beads.js?v=20261125161713"></script>
-<script src="surface/strip.js?v=20261125161713"></script>
-<script src="surface/sheetnav.js?v=20261125161713"></script>
-<script src="surface/twofinger.js?v=20261125161713"></script>
-<script src="surface/ring.js?v=20261125161713"></script>
-<script src="surface/shortlink.js?v=20261125161713"></script><script src="surface/code.js?v=20261125161713"></script>
-<script src="surface/undo.js?v=20261125161713"></script>
-<script src="surface/pro.js?v=20261125161713"></script>
-<script src="surface/fresh.js?v=20261125161713"></script>
-<script src="surface/go.js?v=20261125161713"></script>
-<script src="surface/notice.js?v=20261125161713"></script>
-<script src="surface/perform.js?v=20261125161713"></script>
-<script src="surface/power.js?v=20261125161713"></script>
-<script src="surface/words.js?v=20261125161713"></script>
+<script src="vendor/opentype.min.js?v=20261221011101"></script>
+<script src="surface/nozoom.js?v=20261221011101"></script><script src="surface/steady.js?v=20261221011101"></script><script src="surface/selftest.js?v=20261221011101"></script><script src="surface/size.js?v=20261221011101"></script><script>try{SurfaceSize.init({fit:"#playbar",margin:8})}catch(e){}</script>
+<script src="surface/report.js?v=20261221011101"></script>
+<script src="surface/auto.js?v=20261221011101"></script>
+<script src="surface/toolpath.js?v=20261221011101"></script>
+<script src="surface/capture.js?v=20261221011101"></script>
+<script src="surface/pop.js?v=20261221011101"></script>
+<script src="surface/hints.js?v=20261221011101"></script>
+<script src="surface/paths.js?v=20261221011101"></script>
+<script src="surface/keys.js?v=20261221011101"></script>
+<script src="surface/reset.js?v=20261221011101"></script>
+<script src="surface/files.js?v=20261221011101"></script>
+<script src="surface/tabs.js?v=20261221011101"></script>
+<script src="surface/running.js?v=20261221011101"></script>
+<script src="surface/trim.js?v=20261221011101"></script>
+<script src="surface/audiowake.js?v=20261221011101"></script>
+<script src="surface/output.js?v=20261221011101"></script>
+<script src="surface/surround.js?v=20261221011101"></script>
+<script src="surface/board.js?v=20261221011101"></script>
+<script src="surface/voice.js?v=20261221011101"></script>
+<script src="surface/prism.js?v=20261221011101"></script>
+<script src="surface/voicelib.js?v=20261221011101"></script>
+<script src="surface/instruments.js?v=20261221011101"></script>
+<script src="surface/listview.js?v=20261221011101"></script>
+<script src="surface/beads.js?v=20261221011101"></script>
+<script src="surface/strip.js?v=20261221011101"></script>
+<script src="surface/sheetnav.js?v=20261221011101"></script>
+<script src="surface/twofinger.js?v=20261221011101"></script>
+<script src="surface/ring.js?v=20261221011101"></script>
+<script src="surface/shortlink.js?v=20261221011101"></script><script src="surface/code.js?v=20261221011101"></script>
+<script src="surface/undo.js?v=20261221011101"></script>
+<script src="surface/pro.js?v=20261221011101"></script>
+<script src="surface/fresh.js?v=20261221011101"></script>
+<script src="surface/go.js?v=20261221011101"></script>
+<script src="surface/notice.js?v=20261221011101"></script>
+<script src="surface/perform.js?v=20261221011101"></script>
+<script src="surface/power.js?v=20261221011101"></script>
+<script src="surface/words.js?v=20261221011101"></script>
 <script>/* PRO KEYS (Dimitry, 21 Oct: "call things a Pro feature, but give me a special pass ... or a temporary Pro licence
    input"): the kit's signed keys (surface/pro.js). Only the public half lives here; the studio signs keys elsewhere.
    isPro() is what every Pro gate asks; a key is entered in Settings › Pro key, or by a link ending #pro=<key>. */
@@ -248,14 +248,14 @@ window.artHide=f=>!!(window.SurfacePro&&SurfacePro.hidden&&SurfacePro.hidden(f))
 try{SurfacePro.init({tool:'current',ownerKey:{"kty":"EC","crv":"P-256","x":"zu3YO510wtnvmDl6RJA-ghgrD0jthuyOPgDv88Y4K1o","y":"7TrasXCNB25TJSlM_ZZb83Xn49EYQoLSpmE8SXYRN10"},publicKey:{kty:'EC',crv:'P-256',x:'ZWDh_gJxFHAsnsf3t0VtUeliV4hpHQZN32JEgRYuSCc',y:'BQiT6hmDhJax41h2uglTUI68I2UWNOld-VyNz0lFGk8'}}).then(r=>{if(r&&r.fromLink)setTimeout(()=>{try{toast(r.ok?'Pro is on · '+(r.who||'')+(r.until?' · until '+r.until.slice(0,10):''):'That Pro key didn’t work: '+r.error,4200)}catch(_){}},1800)})}catch(e){console.warn('pro',e)}
 try{SurfacePro.ready().then(()=>{try{if(SurfacePro.owner()===BOOT0)sessionStorage.removeItem('current.ownerReload')}catch(_){}})}catch(_){}   /* a load that settled clears the guard (review 5ac7 r-3) */
 </script>
-<script src="surface/pack.js?v=20261125161713"></script>
-<script src="surface/rail.js?v=20261125161713"></script>
-<script src="surface/touchsound.js?v=20261125161713"></script>
-<script src="surface/water.js?v=20261125161713"></script>
-<script src="surface/ripple.js?v=20261125161713"></script>
-<script src="surface/material.js?v=20261125161713"></script>
-<script src="surface/float.js?v=20261125161713"></script>
-<script src="surface/manual.js?v=20261125161713"></script>
+<script src="surface/pack.js?v=20261221011101"></script>
+<script src="surface/rail.js?v=20261221011101"></script>
+<script src="surface/touchsound.js?v=20261221011101"></script>
+<script src="surface/water.js?v=20261221011101"></script>
+<script src="surface/ripple.js?v=20261221011101"></script>
+<script src="surface/material.js?v=20261221011101"></script>
+<script src="surface/float.js?v=20261221011101"></script>
+<script src="surface/manual.js?v=20261221011101"></script>
 
 <style>
 /* THE OFF BAR GROWS OUT OF THE BUTTON (Dimitry, 22 Oct: "smooth morph shape", "pill grows out of button"): one outline,
@@ -3777,22 +3777,16 @@ const UNI=new Set(['touch','fx','fy','flow','bass','mid','high','level','beat','
 const E={};
 let beatFlip=0,beatN=0,beatHi=false,simT=0,MORPH=null,sustain=false,curName='';
 const TOUCH={on:false,x:0,y:0,vx:0,vy:0};
-const hash1=n=>{n=(n<<13)^n;return ((n*(n*n*15731+789221)+1376312589)&0x7fffffff)/0x7fffffff};
-const keyHash=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return h};
+/* THE MOTION SHAPES COME FROM THE KIT (sys CONVENTIONS › Auto, Dimitry 20 Dec 2026: "fix it once and for all and modularize it in
+   the sys"). Current kept its own copy of shape() and of the hash, with plain * on large whole numbers: their low digits were lost, so
+   noise and random gave 0 and stood still. SurfaceAuto.shape (same seeding, Math.imul hash) does the motion; Current keeps only its
+   own signals, and an unknown shape is still a sine, as before. */
 /* AUTO (Surface › auto.js, CONVENTIONS › Auto): a control moves between lo and hi, offsets from where it is set.
    Older scenes carry {shape,per,depth}; autoOf() turns them into {shape,lo,hi,per,ph} the first time they are read. */
 function autoOf(k){const m=S.mods[k];if(!m)return null;if(typeof m.lo!=='number')S.mods[k]=SurfaceAuto.migrate(m,sh=>UNI.has(sh));return S.mods[k]}
 function shapeVal(m,t,k){
-  const x=t/Math.max(.05,m.per||1)+(m.ph||0),ph=x-Math.floor(x),sd=keyHash(k);
-  switch(m.shape){
-    case'tri':return 1-Math.abs(2*ph-1);
-    case'square':return ph<.5?1:0;
-    case'saw':return ph;
-    case'noise':{const i=Math.floor(x),f=x-i,a=hash1(sd+i*7919),b=hash1(sd+(i+1)*7919),u=f*f*(3-2*f);return a+(b-a)*u}
-    case'random':return hash1(sd+Math.floor(x)*7919);
-    case'touch':case'fx':case'fy':case'flow':case'bass':case'mid':case'high':case'level':case'beat':case'motion':return SIGNALS[m.shape];
-  }
-  return .5-.5*Math.cos(ph*6.2832);
+  if(UNI.has(m.shape))return SIGNALS[m.shape];/* the signals (UNI, above) */
+  return SurfaceAuto.shape(SurfaceAuto.isMotion(m.shape)?m:Object.assign({},m,{shape:'sine'}),t,k);
 }
 const nrm=(k,v)=>{const[a,b]=RANGES[k];return (v-a)/(b-a)};
 const dnrm=(k,n)=>{const[a,b]=RANGES[k];return a+(b-a)*Math.max(0,Math.min(1,n))};
@@ -12706,10 +12700,10 @@ try{[['#batchPop','#batchClose','Close batch export'],['#mixPop','#mixClose','Cl
   /* PANELS SPAN THE BAR (Dimitry, 22 Oct 22:52): every panel above the bar is the bar's width, ‹ to the last button,
      measured live (kit pop.js span). The drawers above the bar keep hugging their content. */
   window.POP_SPAN=SurfacePop.span&&SurfacePop.span({bar:'#playbar',panels:['#plist','#rlist','#shotPop','#mixPop','#colorPop','#batchPop','#fontList','#wordList','#colorPick','#fieldPop']})}catch(e){console.warn('pop',e)}</script>
-<script src="surface/install.js?v=20261125161713"></script>
-<script src="surface/links.js?v=20261125161713"></script>
-<script src="surface/tips.js?v=20261125161713"></script>
-<script src="surface/sections.js?v=20261125161713"></script>
+<script src="surface/install.js?v=20261221011101"></script>
+<script src="surface/links.js?v=20261221011101"></script>
+<script src="surface/tips.js?v=20261221011101"></script>
+<script src="surface/sections.js?v=20261221011101"></script>
 <script>/* THE ACTIONS, one list (Dimitry, 18 Oct): every key and, later, every MIDI note and OSC address triggers one of these
    by name. The big sheet (the bar's keys button, or ?), remapping, and the guide's Keys list all read it. Studio-wide
    actions first, with the same ids and default keys in every tool; Current's own after. */
@@ -12931,7 +12925,7 @@ try{const dl=document.getElementById('displayL'),nt=dl&&dl.querySelector('.dsp-n
     b.onkeydown=e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const o=b.parentNode.querySelector('[data-v="'+(b.dataset.v==='on'?'off':'on')+'"]');o.click();o.focus()}});
   dl.insertBefore(row,nt||null);document.addEventListener('surface:notices',ns);ns()}}catch(e){console.warn('news',e)}
 </script>
-<script src="surface/room.js?v=20261125161713"></script>
+<script src="surface/room.js?v=20261221011101"></script>
 <style>/* ROOM: the section in the index and the status pill on the stage */
 #roomPill{position:fixed;z-index:9;top:calc(18px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:none;align-items:center;gap:7px;height:28px;padding:0 11px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#e8f1f2;font:600 11px/1 var(--mono);letter-spacing:.08em;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 150px);overflow:hidden}
 html.inRoom #roomPill{display:inline-flex}
@@ -13134,7 +13128,7 @@ const ROOMC=(function(){
       following:P.follow.tempo||P.follow.scene,peers:room?room.peers():[],link:P.link?(linkSt||{up:false}):null})};
   return{lead:()=>!!room&&room.isLeader()&&room.peers().length>1,out,join,leave,open,setMode,setLink,room:()=>room,clock:clockNow,prefs:P}})();
 </script>
-<script src="surface/touch.js?v=20261125161713"></script>
+<script src="surface/touch.js?v=20261221011101"></script>
 <style>/* AUDIENCE: the section in the index, and the count on the room pill's side */
 #aud .aud-in[hidden],#aud .aud-out[hidden]{display:none}
 #aud #audGo{display:inline-flex;align-items:center;gap:7px}#aud #audGo .proMk{display:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#aud #audGo .proMk .bolt{fill:currentColor;stroke:none}
@@ -14734,7 +14728,7 @@ const SHEET_NAV=(()=>{if(!window.SurfaceSheetNav)return null;
 
 /* VERSION: the number is the tool's (bump it here on a release that changes what people meet); the build is stamped by the
    exporter at every build (window.__BUILD__, yyyymmddhhmmss UTC), and shows as "dev" in the claude.ai preview */
-const APP_VERSION='0.60.0';
+const APP_VERSION='0.60.1';
 /* NOTICES (Dimitry, 22 Oct 14:32): now and then, never with an update and never mid-performance, a question, news or a
    call from the studio (kit notice.js). The feed is the works site's notices.json today; a function later (the CMS).
    Busy: the robot when a person started it (a computer's opening play is not a performance), a recording, the sound's
@@ -15048,10 +15042,10 @@ function fresh(ev){var b=ev&&ev.currentTarget;if(b&&b.textContent)upBusy(b);
 function newer(v){var n=(v&&v.notes)||[],mine=window.__VERSION__,out=[];for(var i=0;i<n.length;i++){if(mine&&n[i].v===mine)break;out.push(n[i])}
  return mine&&out.length===n.length?out.slice(0,3):out}
 function pill(v){if(shown)return;if(held()){pend=v;waiting(v);return}waiting(null);shown=true;var notes=newer(v),d=document.createElement("div"),acc="var(--accent,#55b8c9)";d.setAttribute("role","status");upd(d,"ready",v);
- d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden";d.style.width=WN(notes.length);
- var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
+ d.style.cssText="position:fixed;z-index:10050;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden";d.style.width=WN(notes.length);
+ var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:0;padding:0 2px 0 12px;white-space:nowrap;min-height:44px";lead(row);
  var t=document.createElement("span");t.style.cssText="overflow:hidden;text-overflow:ellipsis;min-width:0";t.textContent=v&&v.version?"Version "+v.version+" is ready":"A newer version is ready";row.appendChild(t);
- var mk=function(txt,css,lab){var b=document.createElement("button");b.type="button";b.textContent=txt;b.style.cssText="min-height:32px;border:0;cursor:pointer;font:600 12px/1 system-ui,sans-serif;"+css;if(lab)b.setAttribute("aria-label",lab);return b};
+ var mk=function(txt,css,lab){var b=document.createElement("button");b.type="button";b.textContent=txt;b.style.cssText="min-height:44px;border:0;touch-action:manipulation;cursor:pointer;font:600 12px/1 system-ui,sans-serif;"+css;if(lab)b.setAttribute("aria-label",lab);return b};
  var list=null,more=null;
  if(notes.length){more=mk("What’s new ▾","padding:0 8px;background:none;color:#b9c2c5;font-weight:500");more.setAttribute("aria-expanded","false");row.appendChild(more);
   list=document.createElement("div");list.id="upd-notes";more.setAttribute("aria-controls","upd-notes");list.hidden=true;
@@ -15063,8 +15057,8 @@ function pill(v){if(shown)return;if(held()){pend=v;waiting(v);return}waiting(nul
     tag.style.cssText="font:600 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:"+(k?k[1]:"#8a9396");tag.textContent=k?k[0]:"";var tx=document.createElement("span");tx.textContent=it.text;li.appendChild(tag);li.appendChild(tx);ul.appendChild(li)});
    list.appendChild(ul)});
   more.onclick=function(){var open=list.hidden;list.hidden=!open;more.setAttribute("aria-expanded",String(open));more.textContent=open?"What’s new ▴":"What’s new ▾"}}
- var up=mk("Update","padding:0 14px;border-radius:999px;background:"+acc+";color:#04181c");up.onclick=fresh;row.appendChild(up);try{var mc=document.createElement("canvas").getContext("2d");mc.font="600 12px system-ui,sans-serif";up.style.minWidth=Math.ceil(mc.measureText("Updating").width+30)+"px"}catch(e){}   /* as wide as Updating from the start: the pill never changes size (Dimitry, 27 Oct 08:14) */
- var x=mk("×","margin-left:auto;flex:none;width:32px;padding:0;background:none;color:#8a9396;font:16px/1 system-ui","Later");x.onclick=function(){d.remove();pd=null;shown=false};row.appendChild(x);
+ var up=mk("Update","padding:0 14px;border:6px solid transparent;border-width:6px 4px;border-radius:999px;background:"+acc+" padding-box;color:#04181c");up.onclick=fresh;row.appendChild(up);try{var mc=document.createElement("canvas").getContext("2d");mc.font="600 12px system-ui,sans-serif";up.style.minWidth=Math.ceil(mc.measureText("Updating").width+38)+"px"}catch(e){}   /* as wide as Updating from the start: the pill never changes size (Dimitry, 27 Oct 08:14) */
+ var x=mk("×","margin-left:auto;flex:none;width:40px;padding:0;background:none;color:#8a9396;font:16px/1 system-ui","Later");x.onclick=function(){d.remove();pd=null;shown=false};row.appendChild(x);
  d.appendChild(row);if(list)d.appendChild(list);document.body.appendChild(d);pd=d;pdv=v}
 /* PERFORMING (surface/v1/perform.js, 22 Oct): while a show is on, a newer version never reloads the page and its pill
    stays hidden; it waits, and the pill comes back when Performing ends */
@@ -15078,7 +15072,7 @@ var last=0;window.checkForUpdate=function(auto){if(busy)return Promise.resolve("
  return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){busy=false;
   if(!v||!v.build)return"offline";if(v.build===B)return"current";
   if(held()){pend=v;return"held"}
-  var early=auto&&Date.now()-T0<15000,k="upd:"+v.build;
+  var cov=document.querySelector("#sc-launch:not(.going),#launch"),early=auto&&Date.now()-T0<15000||cov&&cov.getClientRects().length>0,k="upd:"+v.build;
   if(early){try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");fresh();return"new"}}catch(e){}}
   pill(v);return"new"},function(){busy=false;return"offline"})};
 addEventListener("load",function(){setTimeout(function(){window.checkForUpdate(true)},1200);setTimeout(done,600)});
@@ -15090,7 +15084,7 @@ setInterval(soon,300000);
 /* after an update the page says so once: "Updated to 0.17.4", with this version's notes one tap away */
 function done(){var f=null;try{f=sessionStorage.getItem("upd:from");sessionStorage.removeItem("upd:from")}catch(e){}if(!f||f===B)return;
  var n=(window.__NOTES__||[])[0],d=document.createElement("div");d.setAttribute("role","status");upd(d,"done");
- d.style.cssText="position:fixed;z-index:99;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;transition:opacity .5s;box-sizing:border-box";var hasN=!!(n&&n.items&&n.items.length);d.style.width=WN(hasN);
+ d.style.cssText="position:fixed;z-index:10050;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:calc(100vw - 24px);border-radius:24px;background:rgba(14,14,16,.92);color:#eef1f2;border:1px solid rgba(255,255,255,.18);font:500 12px/1.35 system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;transition:opacity .5s;box-sizing:border-box";var hasN=!!(n&&n.items&&n.items.length);d.style.width=WN(hasN);
  var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;white-space:nowrap;min-height:38px";lead(row);
  var t=document.createElement("span");t.textContent="Updated"+(window.__VERSION__?" to "+window.__VERSION__:"");row.appendChild(t);
  var list=null,keep=false;
