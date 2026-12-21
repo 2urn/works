@@ -33,6 +33,8 @@
      SurfaceAuto.editor(host, opts)         renders the editor into host (see the function for opts)
      SurfaceAuto.button(label)              the row's Auto button (aria-pressed = running, aria-expanded = open)
      SurfaceAuto.lead(row, button)          puts it first in its row, left of the name (CONVENTIONS › Auto)
+     SurfaceAuto.ends(track, opts)          low and high ON the slider (18 Dec 2026): two grips to drag, the band between them moves both.
+                                            opts { label, get: () => {m, baseN} | null, set: (lo, hi, baseN, done), fmt: n => text }; returns { paint(liveN) }
      SurfaceAuto.icon(value)                a source's picture (sine, tri, square, saw, noise, random, bass, mid, high,
                                             level, beat, fx, fy, touch, flow) as SVG markup, or '' when it has none
 */
@@ -56,6 +58,7 @@
     saw: '<path d="M2.5 16l6-8v8l6-8v8l6-8v8"/>',
     noise: '<path d="M2.5 13c1.6-4 3-4.5 4.3-1.5s2.4 3.5 3.8.5 2-6.5 3.9-5 1.8 6.5 3.7 6 2-3.5 3.3-4"/>',   /* a smooth wander, as noise moves (review 7f3ba62015 r-2) */
     random: '<path d="M2.5 14h3.2V9h3.2v8h3.2v-6h3.2v4h3.2V8h2.5"/>',
+    take: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.500 8.5h.01M12 12h.01M8.5 15.500h.01M15.500 15.500h.01" stroke-width="2.6"/>',
     bass: EQ(0), mid: EQ(1), high: EQ(2), level: EQ(3),
     beat: '<path d="M6 5v11M12 5v11M18 5v11"' + B + '/><path d="M3.5 20h17"' + T + "/>",
     fx: '<path d="M4 12h16M7.5 8.5 4 12l3.5 3.5M16.5 8.5 20 12l-3.5 3.5"/>',
@@ -85,6 +88,15 @@
     ".sa-trk.sa-on .sa-seg,.sa-trk.sa-on .sa-dot{display:block}",
     ".sa-trk.sa-on input[type=range]::-webkit-slider-thumb{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--sa-acc)}",
     ".sa-trk.sa-on input[type=range]::-moz-range-thumb{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--sa-acc)}",
+    /* low and high on the slider itself */
+    ".sa-hit{position:absolute;inset:-8px 0;display:none;touch-action:pan-y;cursor:ew-resize;z-index:4}",
+    ".sa-trk.sa-ends .sa-hit{display:block}",
+    ".sa-trk.sa-ends .sa-seg{height:4px;margin-top:-2px;border-radius:2px}",
+    ".sa-trk.sa-ends input[type=range]::-webkit-slider-thumb{opacity:0}",
+    ".sa-trk.sa-ends input[type=range]::-moz-range-thumb{opacity:0}",
+    ".sa-grip{position:absolute;top:50%;width:9px;height:22px;margin:-11px 0 0 -4.5px;border-radius:4px;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.5)}",
+    ".sa-grip::after{content:'';position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:rgb(0 0 0/.4)}",
+    ".sa-grip:focus-visible{outline:2px solid var(--sa-acc);outline-offset:2px}",
     /* the editor */
     ".sa-ed{border-left:1px solid var(--sa-acc);margin:2px 0 10px 4px;padding:6px 0 6px 10px;display:grid;gap:6px}",
     ".sa-ed[hidden]{display:none}",
@@ -110,7 +122,8 @@
   }
 
   /* ---- the motion ---- */
-  function hash1(n) { n = (n << 13) ^ n; return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 0x7fffffff; }
+  /* whole-number multiplication (imul): plain * loses the low digits of large seeds, and noise and random sat at 0 (18 Dec 2026) */
+  function hash1(n) { n = (n << 13) ^ n; return ((Math.imul(n, Math.imul(Math.imul(n, n), 15731) + 789221) + 1376312589) & 0x7fffffff) / 0x7fffffff; }
   function seedOf(k) { var h = 7, s = String(k); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
   function shape(m, t, seed, signals) {
     if (!m) return 0;
@@ -171,17 +184,40 @@
     };
   }
 
+  /* LOW AND HIGH ON THE SLIDER (Dimitry, 18 Dec 2026: "the adjustments to have min and max values built into the slider").
+     While Auto is on the thumb gives way to two grips. Drag one to set that end; drag the band to move both. Each grip is a
+     slider of its own for keyboards and screen readers. The slider underneath keeps the keyboard for the whole range. */
+  function ends(track, o) {
+    injectCSS(); var deco = decorate(track), hit = document.createElement("div"); hit.className = "sa-hit"; track.appendChild(hit);
+    var TH = 7, g = ["low", "high"].map(function (n, i) {
+      var e = document.createElement("span"); e.className = "sa-grip"; e.tabIndex = 0; e.setAttribute("role", "slider"); e.setAttribute("aria-label", o.label + ", " + n);
+      e.setAttribute("aria-valuemin", "0"); e.setAttribute("aria-valuemax", "100"); hit.appendChild(e);
+      e.addEventListener("keydown", function (k) { var d = /Right|Up/.test(k.key) ? 1 : /Left|Down/.test(k.key) ? -1 : 0; if (!/^Arrow/.test(k.key)) return; k.preventDefault(); k.stopPropagation(); var r = at(); r[i] += d * (k.shiftKey ? 0.1 : 0.02); put(r, i, true); });
+      return e; });
+    function at() { var q = o.get(); return q ? [clamp01(q.baseN + Math.min(q.m.lo, q.m.hi)), clamp01(q.baseN + Math.max(q.m.lo, q.m.hi))] : [0, 1]; }
+    function put(r, which, done) { var a = clamp01(r[0]), b = clamp01(r[1]); if (which === 0) a = Math.min(a, b); if (which === 1) b = Math.max(a, b); var c = (a + b) / 2; o.set(a - c, b - c, c, done); }
+    var drag = null, N = function (e) { var r = hit.getBoundingClientRect(); return (e.clientX - r.left - TH) / Math.max(1, r.width - 2 * TH); };
+    hit.addEventListener("pointerdown", function (e) { if (e.button > 0) return; var w = hit.getBoundingClientRect().width, n = N(e), r = at(), da = Math.abs(n - r[0]) * w, db = Math.abs(n - r[1]) * w, inside = n > r[0] && n < r[1];
+      var reach = Math.min(22, Math.max(8, (r[1] - r[0]) * w * 0.3)), k = inside && da > reach && db > reach ? 2 : da < db || da === db && n < r[0] ? 0 : 1; drag = { k: k, n: n, r: r, x: e.clientX, on: false }; try { hit.setPointerCapture(e.pointerId); } catch (_) {} });
+    hit.addEventListener("pointermove", function (e) { if (!drag) return; if (!drag.on && Math.abs(e.clientX - drag.x) < 3) return; drag.on = true; var d = N(e) - drag.n, r = drag.r.slice();
+      if (drag.k === 2) { d = Math.max(-r[0], Math.min(1 - r[1], d)); r[0] += d; r[1] += d; } else r[drag.k] += d; put(r, drag.k, false); });
+    ["pointerup", "pointercancel"].forEach(function (t) { hit.addEventListener(t, function () { if (drag && drag.on) { var r = at(); put(r, 2, true); } drag = null; }); });
+    return { paint: function (liveN) { var q = o.get(), on = !!q; track.classList.toggle("sa-ends", on); deco.paint({ on: on, m: q && q.m, baseN: q ? q.baseN : 0, liveN: liveN == null ? (q ? q.baseN : 0) : liveN }); if (!on) return;
+      var r = at(); g.forEach(function (e, i) { e.style.left = "calc(" + TH + "px + (100% - " + 2 * TH + "px) * " + r[i].toFixed(4) + ")"; e.setAttribute("aria-valuenow", Math.round(r[i] * 100)); e.setAttribute("aria-valuetext", o.fmt ? o.fmt(r[i]) : Math.round(r[i] * 100) + "%"); }); } };
+  }
+
   /* ---- the editor ----
      opts: { label, get: () => model|null, set: model|null → void, families: [[name, [[value,label],…]],…] extra families
              (sound, finger, the tool's followers), spread: bool, fmt: n => text (shows lo/hi in the control's units),
-             onChange: () => void } */
+             onChange: () => void,
+             first: families shown before the motions, motion: false leaves the motions out, ends: true leaves out low, high and phase (they are on the slider) } */
   function editor(host, opts) {
     injectCSS(); host.classList.add("sa-ed");
     var stash = null;
     function draw() {
       var m = opts.get(), cur = m || stash || { shape: "sine", lo: -0.25, hi: 0.25, per: 4, ph: 0, sp: 0 };
       host.innerHTML = "";
-      var fams = [["move", MOTION]].concat(opts.families || []);
+      var fams = (opts.first || []).concat(opts.motion === false ? [] : [["move", MOTION]], opts.families || []);
       fams.forEach(function (f) {
         var row = document.createElement("div"); row.className = "sa-fam"; row.setAttribute("role", "group");
         row.setAttribute("aria-label", opts.label + " Auto, " + f[0]);
@@ -195,7 +231,7 @@
           b.onclick = function () {
             var was = opts.get() || stash, sigNow = !MOTION_SET[p[0]], sigWas = was && !MOTION_SET[was.shape];
             var n = was ? { shape: p[0], lo: was.lo, hi: was.hi, per: was.per || 4, ph: was.ph || 0, sp: was.sp || 0 } : { shape: p[0], lo: sigNow ? 0 : -0.25, hi: 0.25, per: 4, ph: 0, sp: 0 };
-            if (was && sigNow !== sigWas) { var w = Math.abs(n.hi - n.lo); n.lo = sigNow ? 0 : -w / 2; n.hi = sigNow ? w : w / 2; }
+            if (was && sigNow !== sigWas && !opts.ends) { var w = Math.abs(n.hi - n.lo); n.lo = sigNow ? 0 : -w / 2; n.hi = sigNow ? w : w / 2; }
             opts.set(n); draw(); opts.onChange && opts.onChange();
           };
           row.appendChild(b);
@@ -212,14 +248,14 @@
         w.appendChild(s); r.appendChild(l); r.appendChild(w); r.appendChild(o); host.appendChild(r); return r;
       }
       var fmt = opts.fmt || function (n) { return (n >= 0 ? "+" : "") + Math.round(n * 100) + "%"; };
-      sub("low", -1, 1, 0.01, cur.lo, function (t, v) { t.lo = v; }, fmt, "low end of the range");
-      sub("high", -1, 1, 0.01, cur.hi, function (t, v) { t.hi = v; }, fmt, "high end of the range");
+      if (!opts.ends) sub("low", -1, 1, 0.01, cur.lo, function (t, v) { t.lo = v; }, fmt, "low end of the range");
+      if (!opts.ends) sub("high", -1, 1, 0.01, cur.hi, function (t, v) { t.hi = v; }, fmt, "high end of the range");
       var motion = MOTION_SET[cur.shape];
       if (motion) {
         /* period on a log scale, 0.1 to 60 seconds, so short and long are both easy to reach */
         var lp = function (s) { return Math.log(Math.max(0.1, s)) ; };
         sub("period", Math.log(0.1).toFixed(4), Math.log(60).toFixed(4), 0.001, lp(cur.per || 4), function (t, v) { t.per = +Math.exp(v).toFixed(2); }, function (v) { var s = Math.exp(v); return (s < 10 ? s.toFixed(1) : Math.round(s)) + "s"; }, "period in seconds");
-        sub("phase", 0, 1, 0.01, cur.ph || 0, function (t, v) { t.ph = v; }, function (v) { return Math.round(v * 360) + "°"; }, "phase");
+        if (!opts.ends) sub("phase", 0, 1, 0.01, cur.ph || 0, function (t, v) { t.ph = v; }, function (v) { return Math.round(v * 360) + "°"; }, "phase");
       }
       if (opts.spread) sub("spread", 0, 1, 0.01, cur.sp || 0, function (t, v) { t.sp = v; }, function (v) { return Math.round(v * 100) + "%"; }, "spread between copies");
       if (m) {
@@ -234,5 +270,5 @@
   }
 
   window.SurfaceAuto = { ICON: ICON, MOTION: MOTION, icon: aIcon, ICONS: AICON, isMotion: function (s) { return !!MOTION_SET[s]; },
-    shape: shape, apply: apply, migrate: migrate, seed: seedOf, button: button, lead: lead, decorate: decorate, editor: editor, css: injectCSS };
+    shape: shape, apply: apply, migrate: migrate, seed: seedOf, button: button, lead: lead, decorate: decorate, ends: ends, editor: editor, css: injectCSS };
 })();
