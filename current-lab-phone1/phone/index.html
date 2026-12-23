@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Current · phone</title>
+<!-- The phone's side of Current's phone input (Dimitry, 22 Dec 2026). Opened from the QR code on the screen: ?room=CODE.
+     Only tilt, shakes and finger places leave this page: no camera, no microphone, nothing kept. Kit: surface/phone.js -->
+<link rel="stylesheet" href="../vendor/fonts.css">
+<style>
+:root{color-scheme:dark;--acc:#55b8c9;--fg:#e8f1f2;--dim:#9aa6a8;--line:#2c3538}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:"Instrument Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 8px;min-height:44px}
+header .sc-word{height:13px;width:auto;fill:currentColor;display:block}
+#st{font-size:14px;color:var(--dim);text-align:right}
+main{position:relative;flex:1;margin:4px 12px;border:1px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+footer{display:flex;padding:10px 12px 14px}
+button{font:inherit;font-size:17px;min-height:56px;color:var(--fg);background:#0b0f10;border:1px solid var(--line);border-radius:14px;padding:0 18px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#level{flex:1}
+#start{position:absolute;inset:0;z-index:2;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px;text-align:center}
+#start[hidden]{display:none}
+#start h1{font-weight:500;font-size:26px;line-height:1.2;margin:0}
+#start p{margin:0;color:var(--dim);font-size:16px;line-height:1.5;max-width:30ch}
+#go{background:var(--acc);border-color:var(--acc);color:#000;font-size:20px;font-weight:600;min-width:200px;min-height:64px}
+#code{font:500 26px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase;width:9em;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b0f10;color:var(--fg)}
+</style>
+</head>
+<body>
+<header><span role="img" aria-label="CHAMY·XYZ"><svg xmlns="http://www.w3.org/2000/svg" class="sc-word" viewBox="462 836 996 132" aria-hidden="true" focusable="false"><path d="M527.95,939.9c15.92,0,28.23-9.35,32.66-24.62h23.14c-5.41,28.06-27.57,46.6-55.79,46.6-33.81,0-59.24-25.76-59.24-59.73s25.44-60.06,59.24-60.06c27.73,0,49.72,18.05,55.3,44.96h-22.97c-4.92-14.28-17.07-22.97-32.33-22.97-20.51,0-35.94,16.41-35.94,38.07s15.42,37.74,35.94,37.74h0Z"/><path d="M619.18,844.55v45.13h46.11v-45.13h22.97v114.87h-22.97v-48.41h-46.11v48.41h-22.97v-114.87h22.97Z"/><path d="M697.94,959.42l33.15-114.87h45.95l34.3,114.87h-24.78l-6.4-22.97h-51.69l-6.24,22.97h-24.29ZM774.58,916.43l-14.28-51.69h-12.14l-14.11,51.69h40.53Z"/><path d="M819.54,959.42v-114.87h53.17l25.93,95.18h11.16l28.88-95.18h50.22v114.87h-23.3v-92.23h-11.32l-27.9,91.57h-44.47l-24.61-91.57h-14.28v92.23h-23.47,0Z"/><path d="M997.74,844.55h24.45l27.9,47.76,27.9-47.76h24.45l-40.7,68.6v24.94h22.81v21.33h-69.09v-21.33h22.65v-25.11l-40.37-68.43Z"/><path d="M1126.72,890.5c6.4,0,11.98,5.58,11.98,11.98s-5.58,12.14-11.98,12.14-12.14-5.58-12.14-12.14,5.58-11.98,12.14-11.98Z"/><path d="M1185.13,899.2l-33.97-54.65h25.93l21.99,36.92,22.15-36.92h25.11l-33.48,55.47,36.43,59.41h-25.76l-24.29-41.03-24.62,41.03h-25.76l36.27-60.22h0Z"/><path d="M1253.07,844.55h24.45l27.9,47.76,27.9-47.76h24.45l-40.7,68.6v24.94h22.81v21.33h-69.09v-21.33h22.65v-25.11l-40.37-68.43Z"/><path d="M1429.3,872.12v-6.24h-61.7v-21.33h81.72v36.27l-63.84,51.04v6.23h65.8v21.33h-86.32v-35.45l64.33-51.85h0Z"/></svg></span><span id="st" role="status">connecting</span></header>
+<main id="pad" role="application" aria-label="Tilt the phone to steer the field. Fingers here pull it."><canvas id="cv" aria-hidden="true"></canvas></main>
+<footer><button id="level" type="button">This is level</button></footer>
+<div id="start"><h1>Play the field<br>with this phone</h1>
+<p id="say">Hold it the way that feels comfortable, then tap. That becomes level.</p>
+<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="The six characters on the screen" placeholder="CODE" hidden>
+<button id="go" type="button">Start</button></div>
+<script src="../surface/phone.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},code='',typed=false,missT=0,P=null,tilted=false,flash=0;
+try{code=SurfacePhone.clean(new URL(location.href).searchParams.get('room'))}catch(e){}
+if(code.length<6){$('code').hidden=false;$('say').textContent='Type the six characters the screen shows, then tap.';$('st').textContent=''}
+/* the same public address and publishable key as Current's rooms */
+var CFG={url:'wss://ofvwgdniibxpuncdzjhm.supabase.co/realtime/v1/websocket',key:'sb_publishable_7ihrmtQig6LMpHfNdhMhoQ_ow4quDUp'};
+var WORDS={connecting:'connecting',open:'connected',reconnecting:'reconnecting',busy:'another phone is playing',gone:'the screen closed',left:''};
+function say(){var s=P?P.state():'connecting';$('st').textContent=(WORDS[s]||s)+(s==='open'&&P.path()==='internet'?' over the internet':'')+(s==='open'&&!tilted?' · touch only':'')}
+function connect(){if(P)return;P=SurfacePhone.play(code,CFG);P.on('state',say);P.on('path',say);P.on('shake',function(){flash=1});P.bind($('pad'))}
+if(code.length===6)connect();
+var lock=null;function awake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&$('start').hidden)awake()});
+$('go').onclick=function(){
+  if(code.length<6){code=SurfacePhone.clean($('code').value);if(code.length<6){code='';$('code').focus();return}typed=true}
+  connect();var m=P.motion();   // first thing in the tap: iPhone only asks here
+  m.then(function(ok){tilted=ok;if(ok)P.level();else{$('level').textContent='Tilt is off: fingers still play';$('level').disabled=true}say()});
+  $('start').hidden=true;awake();
+  if(typed){clearTimeout(missT);missT=setTimeout(function(){if(!P||P.state()!=='connecting')return;P.leave();P=null;code='';$('start').hidden=false;$('say').textContent='No screen answered to that code. Check the six characters and try again.';$('st').textContent='';$('code').focus()},7000)}};
+$('code').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('level').onclick=function(){if(P)P.level()};
+addEventListener('pagehide',function(e){if(P&&!e.persisted)P.leave()});
+/* the pad: a bubble that rolls the way the field goes, and the fingers */
+var cv=$('cv'),g=cv.getContext('2d'),bx=0,by=0;
+function frame(){var d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  g.clearRect(0,0,w,h);var R=Math.min(w,h)*.38,cx=w/2,cy=h/2,t=P?P.tilt():[0,0];bx+=(t[0]-bx)*.25;by+=(t[1]-by)*.25;flash*=.92;
+  g.lineWidth=d;g.strokeStyle='#2c3538';[1,.5].forEach(function(k){g.beginPath();g.arc(cx,cy,R*k,0,7);g.stroke()});g.beginPath();g.moveTo(cx-R,cy);g.lineTo(cx+R,cy);g.moveTo(cx,cy-R);g.lineTo(cx,cy+R);g.stroke();
+  var l=Math.hypot(bx,by),q=l>1?1/l:1;g.fillStyle=tilted?'#55b8c9':'#2c3538';g.beginPath();g.arc(cx+bx*q*R,cy+by*q*R,(18+flash*26)*d,0,7);g.fill();
+  if(P)P.fingers().forEach(function(f){g.strokeStyle='#ff6fa5';g.lineWidth=3*d;g.beginPath();g.arc(f.x*w,f.y*h,38*d,0,7);g.stroke()});
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
