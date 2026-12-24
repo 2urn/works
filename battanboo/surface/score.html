@@ -4,39 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Score</title>
-<!-- Surface · Score window (Dimitry, 5 Dec 2026): the tool's live score in standard notation, for players of acoustic
-     instruments. Opened by SurfaceScore.open(); it listens on the channel named in ?ch= and draws the pass that is
-     playing (Now) over the one that comes next (Next), with a line that follows the music. Paper is white by default:
-     it is for reading at a stand. -->
-<style>
-:root{--paper:#fbfaf6;--ink:#141414;--muted:#6b6b66;--line:#d9d6cc;--accent:#c88a00;color-scheme:light}
-html.dark{--paper:#121314;--ink:#ecebe6;--muted:#9a9a94;--line:#2c2d2f;--accent:#ffcc00;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#cred{flex:1 0 100%;order:-1;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}#cred b{font-size:20px;font-weight:600;letter-spacing:.01em}#cred span{font-size:14px;opacity:.75}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
-h1{margin:0;font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
-.st{color:var(--muted);font-variant-numeric:tabular-nums}
-.sp{flex:1}
-label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-select,button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer}
-button[aria-pressed="true"]{border-color:var(--ink)}
-button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-main{padding:8px 16px 40px}
-section{position:relative;margin:0 0 18px}
-h2{margin:10px 0 2px;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-h2 b{color:var(--ink)}
-.why{margin:2px 0 4px;color:var(--accent);font-weight:600}
-#next .sheet{opacity:.62}
-.sheet{position:relative;overflow:hidden}
-.sheet svg{display:block}
-html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
-.cur{position:absolute;width:3px;margin-left:-1px;border-radius:2px;background:var(--accent);opacity:.85;pointer-events:none;transition:left .08s linear}
-.cur[hidden]{display:none}
-.wait{padding:60px 0;text-align:center;color:var(--muted)}
-.sc-empty{color:var(--muted);font-style:italic;margin:16px 0}
-@media (prefers-reduced-motion:reduce){.cur{transition:none}}
-</style>
+
+<style>:root{--paper:#fbfaf6;--ink:#141414;--muted:#6b6b66;--line:#d9d6cc;--accent:#c88a00;color-scheme:light}html.dark{--paper:#121314;--ink:#ecebe6;--muted:#9a9a94;--line:#2c2d2f;--accent:#ffcc00;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}#cred{flex:1 0 100%;order:-1;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}#cred b{font-size:20px;font-weight:600;letter-spacing:.01em}#cred span{font-size:14px;opacity:.75}header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}h1{margin:0;font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.st{color:var(--muted);font-variant-numeric:tabular-nums}.sp{flex:1}label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}select,button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer}button[aria-pressed=true]{border-color:var(--ink)}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}main{padding:8px 16px 40px}section{position:relative;margin:0 0 18px}h2{margin:10px 0 2px;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}h2 b{color:var(--ink)}.why{margin:2px 0 4px;color:var(--accent);font-weight:600}#next .sheet{opacity:.62}.sheet{position:relative;overflow:hidden}.sheet svg{display:block}html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}.cur{position:absolute;width:3px;margin-left:-1px;border-radius:2px;background:var(--accent);opacity:.85;pointer-events:none;transition:left .08s linear}.cur[hidden]{display:none}.wait{padding:60px 0;text-align:center;color:var(--muted)}.sc-empty{color:var(--muted);font-style:italic;margin:16px 0}@media(prefers-reduced-motion:reduce){.cur{transition:none}}</style>
 </head>
 <body>
 <header>
@@ -52,47 +21,6 @@ html.dark .sheet svg{filter:invert(1) hue-rotate(180deg)}
   <section id="next" aria-label="Next: the pass that comes after"><h2>Next <b id="nextId"></b></h2><p class="why" id="nextWhy" hidden></p><div class="sheet" id="nextSheet"></div></section>
 </main>
 <script src="score.js"></script>
-<script>
-(function(){
-  var Q=new URLSearchParams(location.search),CH=Q.get('ch')||'surface-score',TITLE=Q.get('title')||'Score';
-  var $=function(id){return document.getElementById(id)};
-  $('ttl').textContent=TITLE+' · Score';document.title=TITLE+' · Score';
-  var PREF={};try{PREF=JSON.parse(localStorage.getItem('surface.score')||'{}')||{}}catch(e){}
-  function save(){try{localStorage.setItem('surface.score',JSON.stringify(PREF))}catch(e){}}
-  if(PREF.size)$('size').value=PREF.size;if(PREF.dark){document.documentElement.classList.add('dark');$('dark').setAttribute('aria-pressed','true')}
-  if(PREF.follow===false)$('follow').setAttribute('aria-pressed','false');
-  var L=SurfaceScore.link(CH),NOW=null,NEXT=null,MAPNOW=null,POS=-1,tm=0;
-  function opts(){return{width:$('now').clientWidth,scale:+$('size').value||1,only:$('part').value||null,ink:'#141414'}}
-  function partsSync(P){var s=$('part'),v=s.value,have={};[].forEach.call(s.options,function(o){have[o.value]=1});(P.parts||[]).forEach(function(p){if(!have[p.id]){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)}});s.value=v}
-  function why(el,t){el.hidden=!t;el.textContent=t||''}
-  function render(){
-    if(NOW){partsSync(NOW);$('nowId').textContent='· pass '+NOW.id;why($('nowWhy'),NOW.note);MAPNOW=SurfaceScore.draw($('nowSheet'),NOW,opts());cursor()}
-    if(NEXT){partsSync(NEXT);$('nextId').textContent='· pass '+NEXT.id;why($('nextWhy'),NEXT.note);SurfaceScore.draw($('nextSheet'),NEXT,opts())}
-    else{$('nextSheet').innerHTML='';why($('nextWhy'),'')}
-    if(NOW)$('st').textContent='♩ = '+Math.round(NOW.tempo||0)+(NOW.lenSec?' · '+NOW.lenSec.toFixed(1)+' s a pass':'');
-  }
-  function soon(){clearTimeout(tm);tm=setTimeout(render,30)}
-  function cursor(){var c=$('cur');if($('follow').getAttribute('aria-pressed')!=='true'||!MAPNOW||POS<0){c.hidden=true;return}var a=MAPNOW.at(POS);if(!a){c.hidden=true;return}var sh=$('nowSheet');c.hidden=false;c.style.left=(sh.offsetLeft+a.x)+'px';c.style.top=(sh.offsetTop+a.top)+'px';c.style.height=(a.bottom-a.top)+'px'}
-  L.on(function(m){if(!m||!m.type)return;
-    if(m.type==='pass'){if(m.which==='now'){NOW=m.pass;POS=-1}else NEXT=m.pass;soon()}
-    else if(m.type==='pos'){POS=m.q;cursor()}
-    else if(m.type==='stop'){POS=-1;cursor();$('st').textContent='Stopped'}
-    else if(m.type==='bye'){$('st').textContent='The instrument closed or reloaded. This window reconnects when it opens again.'}
-    /* the instrument came back (a reload, an update, a reset) or answers a hello with nothing playing: say hello again
-       so it resends, and say we are connected (Dimitry, 5 Dec 13:40: "the score screen lost connection") */
-    /* the piece's title and composer, at the top (Battanboo 5 Dec: "title + composer at top" of the players' window) */
-    else if(m.type==='credits'){var t=String(m.title||'').slice(0,120),by=String(m.by||'').slice(0,120);$('cred').hidden=!(t||by);$('crT').textContent=t;$('crB').textContent=by;if(t)document.title=t+(by?' · '+by:'')}
-    else if(m.type==='hi'){L.post({type:'hello'});if(!NOW)$('st').textContent='Connected. Start the music and the score appears.'}
-    else if(m.type==='ready'){if(!NOW||!m.playing)$('st').textContent=m.playing?'Connected. The next pass appears as it starts.':'Connected. Start the music and the score appears.'}});
-  SurfaceScore.ready().then(function(){L.post({type:'hello'});render()},function(e){$('nowSheet').innerHTML='<div class="wait">The notation could not load: '+e.message+'</div>'});
-  $('size').onchange=function(){PREF.size=this.value;save();render()};$('part').onchange=render;
-  $('follow').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',String(on));PREF.follow=on;save();cursor()};
-  $('dark').onclick=function(){var on=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',on);this.setAttribute('aria-pressed',String(on));PREF.dark=on;save()};
-  var rw=0;addEventListener('resize',function(){clearTimeout(rw);rw=setTimeout(render,120)});
-  /* still waiting after a while: ask again (an instrument that opened later, or missed the first hello) */
-  setInterval(function(){if(!NOW&&document.visibilityState!=='hidden')L.post({type:'hello'})},3000);
-  window.__score={now:function(){return NOW},next:function(){return NEXT},pos:function(){return POS}};
-})();
-</script>
+<script>(function(){var v=new URLSearchParams(location.search),T=v.get("ch")||"surface-score",y=v.get("title")||"Score";var t=function(e){return document.getElementById(e)};t("ttl").textContent=y+" · Score";document.title=y+" · Score";var i={};try{i=JSON.parse(localStorage.getItem("surface.score")||"{}")||{}}catch(e){}function f(){try{localStorage.setItem("surface.score",JSON.stringify(i))}catch(e){}}if(i.size)t("size").value=i.size;if(i.dark){document.documentElement.classList.add("dark");t("dark").setAttribute("aria-pressed","true")}if(i.follow===false)t("follow").setAttribute("aria-pressed","false");var u=SurfaceScore.link(T),o=null,s=null,p=null,a=-1,w=0;function x(){return{width:t("now").clientWidth,scale:+t("size").value||1,only:t("part").value||null,ink:"#141414"}}function g(e){var n=t("part"),r=n.value,m={};[].forEach.call(n.options,function(l){m[l.value]=1});(e.parts||[]).forEach(function(l){if(!m[l.id]){var S=document.createElement("option");S.value=l.id;S.textContent=l.name;n.appendChild(S)}});n.value=r}function h(e,n){e.hidden=!n;e.textContent=n||""}function c(){if(o){g(o);t("nowId").textContent="· pass "+o.id;h(t("nowWhy"),o.note);p=SurfaceScore.draw(t("nowSheet"),o,x());d()}if(s){g(s);t("nextId").textContent="· pass "+s.id;h(t("nextWhy"),s.note);SurfaceScore.draw(t("nextSheet"),s,x())}else{t("nextSheet").innerHTML="";h(t("nextWhy"),"")}if(o)t("st").textContent="♩ = "+Math.round(o.tempo||0)+(o.lenSec?" · "+o.lenSec.toFixed(1)+" s a pass":"")}function k(){clearTimeout(w);w=setTimeout(c,30)}function d(){var e=t("cur");if(t("follow").getAttribute("aria-pressed")!=="true"||!p||a<0){e.hidden=true;return}var n=p.at(a);if(!n){e.hidden=true;return}var r=t("nowSheet");e.hidden=false;e.style.left=r.offsetLeft+n.x+"px";e.style.top=r.offsetTop+n.top+"px";e.style.height=n.bottom-n.top+"px"}u.on(function(e){if(!e||!e.type)return;if(e.type==="pass"){if(e.which==="now"){o=e.pass;a=-1}else s=e.pass;k()}else if(e.type==="pos"){a=e.q;d()}else if(e.type==="stop"){a=-1;d();t("st").textContent="Stopped"}else if(e.type==="bye"){t("st").textContent="The instrument closed or reloaded. This window reconnects when it opens again."}else if(e.type==="credits"){var n=String(e.title||"").slice(0,120),r=String(e.by||"").slice(0,120);t("cred").hidden=!(n||r);t("crT").textContent=n;t("crB").textContent=r;if(n)document.title=n+(r?" · "+r:"")}else if(e.type==="hi"){u.post({type:"hello"});if(!o)t("st").textContent="Connected. Start the music and the score appears."}else if(e.type==="ready"){if(!o||!e.playing)t("st").textContent=e.playing?"Connected. The next pass appears as it starts.":"Connected. Start the music and the score appears."}});SurfaceScore.ready().then(function(){u.post({type:"hello"});c()},function(e){t("nowSheet").innerHTML='<div class="wait">The notation could not load: '+e.message+"</div>"});t("size").onchange=function(){i.size=this.value;f();c()};t("part").onchange=c;t("follow").onclick=function(){var e=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",String(e));i.follow=e;f();d()};t("dark").onclick=function(){var e=!document.documentElement.classList.contains("dark");document.documentElement.classList.toggle("dark",e);this.setAttribute("aria-pressed",String(e));i.dark=e;f()};var C=0;addEventListener("resize",function(){clearTimeout(C);C=setTimeout(c,120)});setInterval(function(){if(!o&&document.visibilityState!=="hidden")u.post({type:"hello"})},3e3);window.__score={now:function(){return o},next:function(){return s},pos:function(){return a}}})();</script>
 </body>
 </html>
